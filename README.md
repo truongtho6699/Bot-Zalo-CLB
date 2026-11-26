@@ -1,0 +1,48 @@
+# Bot Zalo CLB Kết nối
+
+Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm quen khoảng 5.000 hội viên. Hội viên tạo hồ sơ, xem gợi ý theo tiêu chí hai chiều, gửi lời mời có ảnh mờ và mở hồ sơ đầy đủ khi hai bên đồng ý. Ban quản trị duyệt hồ sơ, quản lý gói và xử lý vi phạm. Thông báo gửi cho hội viên qua Zalo Bot của CLB.
+
+> Trạng thái: đang hoàn thiện tài liệu và chốt phạm vi với CLB. Chưa có mã nguồn ứng dụng.
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Đặc tả kỹ thuật](docs/dac-ta-ky-thuat.md) | Quyết định đã chốt, kiến trúc, ma trận quyền, 16 màn hình, luồng nghiệp vụ, thuật toán ghép đôi, xử lý ảnh, cấu trúc Google Sheets, API, job định kỳ, thông báo Zalo Bot, kế hoạch triển khai |
+| [Tài liệu nghiệp vụ](docs/nghiep-vu/01-tai-lieu-nghiep-vu.md) | Bản giới thiệu cho Ban quản trị CLB: giá trị, luồng vận hành, giao diện, quy định hội viên, bảo mật, chi phí vận hành, phương án mở rộng |
+| [Timeline](docs/nghiep-vu/02-timeline.md) | Kế hoạch 7–14 ngày theo từng ngày, tiêu chí chất lượng, phân công |
+| [Lịch sử phiên bản](docs/nghiep-vu/03-lich-su-phien-ban.md) | Nhật ký thay đổi, quyết định QĐ01–QĐ06, chi tiết đề xuất CR-001 đến CR-005 |
+| [Đề xuất phương án 15 triệu](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md) | Phương án 1 (gói cơ bản) và Phương án 2 (đủ V1, hỗ trợ 1 triệu/tháng), so sánh, báo giá phần mở rộng, chi tiết CR |
+| [Script Figma](design/figma-scripter/) | Script chạy bằng plugin Scripter để hoàn thiện Design System trong Figma |
+
+Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 26/11/2026; khi bản gốc thay đổi cần xuất lại.
+
+## Kiến trúc V1
+
+```mermaid
+flowchart LR
+    APP["Zalo Mini App<br/>React + zmp-ui + zmp-sdk"] --> GAS["Google Apps Script<br/>API + job định kỳ"]
+    GAS --> SHEETS["Google Sheets<br/>CLB_Data"]
+    GAS --> DRIVE["Google Drive<br/>ảnh gốc + ảnh mờ"]
+    GAS --> GRAPH["Zalo Graph API"]
+    GAS -->|sendMessage| BOT["Zalo Bot"]
+    BOT -->|webhook| CF["Cloudflare Worker"] --> GAS
+```
+
+- **Frontend:** Zalo Mini App (React, TypeScript, ZaUI `zmp-ui`, `zmp-sdk`, Vite).
+- **Backend:** Google Apps Script Web App chạy dưới tài khoản Google của CLB, quản lý mã bằng `clasp` + Git.
+- **Dữ liệu:** Google Sheets (`CLB_Data`, `CLB_Stats`); ảnh trên Google Drive của CLB.
+- **Thông báo:** Zalo Bot Platform. Hội viên bật thông báo một lần trong Mini App bằng mã liên kết; webhook của bot đi qua Cloudflare Worker để kiểm tra secret.
+
+## Quy tắc chính
+
+- Gửi tối đa 5 và nhận tối đa 5 lời mời mỗi ngày; lời mời hết hạn sau 5 ngày; bị từ chối thì chờ 30 ngày mới mời lại cùng người.
+- Tối đa 5 kết nối được chấp thuận trọn đời (CR-005: áp dụng cho hội viên nam, chờ CLB chốt cho hội viên nữ); Admin cấp lượt bổ sung.
+- Trước khi đồng ý chỉ thấy ảnh mờ, tuổi, địa bàn; sau khi đồng ý mở hồ sơ đầy đủ và SĐT Zalo.
+- Hội viên từ 18 tuổi, đồng ý điều khoản theo Luật Bảo vệ dữ liệu cá nhân 91/2025 và Nghị định 356/2025.
+
+## Quyền sở hữu
+
+Tài khoản Zalo (Mini App, Bot), Google Sheet dữ liệu và kho ảnh thuộc CLB. Mã nguồn theo điều khoản của phương án được chọn trong [đề xuất](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md).
+
+Không đưa token, secret hay dữ liệu hội viên thật vào repo này. Secret lưu trong Script Properties của Apps Script và biến môi trường của Worker.

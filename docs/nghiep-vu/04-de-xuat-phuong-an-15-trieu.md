@@ -1,0 +1,148 @@
+# PHƯƠNG ÁN TRIỂN KHAI MỚI
+
+## Hai lựa chọn cho giai đoạn đầu của Zalo Mini App CLB Kết nối
+
+Tài liệu trao đổi với Ban quản trị CLB \| Cập nhật 26/11/2026 \| Số tiền tính bằng đồng Việt Nam
+
+# 1\. Tóm tắt
+
+Đề xuất triển khai đề xuất hai phương án với cùng mức phí xây dựng để CLB lựa chọn:
+
+* **Phương án 1 – Gói cơ bản:** thu gọn phạm vi cho vừa ngân sách, quản trị trên Google Sheet, không phát sinh phí hằng tháng, bàn giao mã nguồn khi nghiệm thu.  
+* **Phương án 2 – Đầy đủ chức năng V1:** giữ toàn bộ chức năng theo tài liệu nghiệp vụ; CLB trả phí hỗ trợ 1.000.000 đồng/tháng từ tháng thứ 2 cho đến khi triển khai giai đoạn nâng cấp tiếp theo.
+
+Các phần triển khai thêm ngoài phạm vi được báo giá riêng ở mục 5\.
+
+# 2\. Phương án 1: Gói cơ bản 15 triệu
+
+Mục tiêu là CLB vận hành được ngay luồng chính từ đăng ký đến kết nối. Thay cho màn hình quản trị trong ứng dụng, Ban quản trị thao tác trên Google Sheet của CLB.
+
+## Chức năng có trong gói
+
+* Đăng nhập bằng Zalo, khách để lại thông tin đăng ký, kích hoạt hội viên bằng mã kích hoạt.  
+* Đồng ý điều khoản, kiểm tra đủ 18 tuổi, tạo hồ sơ 3 bước, tải 1–5 ảnh; ảnh được làm mờ trước khi kết nối.  
+* Gợi ý hồ sơ theo tiêu chí hai chiều, lọc theo năm sinh và tỉnh/thành.  
+* Lời mời: gửi và nhận tối đa 5 lời mời/ngày, hết hạn sau 5 ngày, chờ 30 ngày sau khi bị từ chối, lọc nội dung lời nhắn.  
+* Kết nối: giới hạn 5 kết nối trọn đời theo cấu hình CLB chốt (CR-005), báo hết lượt theo đúng câu chữ ở CR-004, mở hồ sơ đầy đủ và số Zalo khi hai bên đồng ý.  
+* Hủy kết nối, chặn, báo cáo vi phạm (ghi vào Google Sheet), yêu cầu xóa tài khoản.  
+* Thông báo trong ứng dụng: chấm đỏ ở tab Lời mời khi có lời mời mới.  
+* Quản trị trên Google Sheet: duyệt hồ sơ, chọn gói và hạn sử dụng, cấp lượt bổ sung, khóa tài khoản; tạo mã kích hoạt bằng menu riêng trong Sheet.
+
+## Chưa có trong gói
+
+* Màn hình quản trị trong Mini App và vai trò CTV.  
+* Thông báo qua Zalo Bot (kết quả duyệt, lời mời mới, nhắc gia hạn).  
+* Nhập dữ liệu hội viên cũ.  
+* Tìm kiếm theo từ khóa và báo cáo thống kê nâng cao.  
+* Trò chuyện trực tiếp trong Mini App (CR-001), website, Telegram Mini App.
+
+Các hạng mục này có thể bổ sung sau theo bảng giá ở mục 5\.
+
+## Điều kiện
+
+* Thanh toán 50% khi ký hợp đồng, 50% khi nghiệm thu.  
+* Thời gian khoảng 10 ngày làm việc kể từ khi CLB cung cấp đủ tài khoản và nội dung, chưa gồm thời gian Zalo xét duyệt.  
+* Bảo hành 1 tháng cho lỗi của chức năng đã bàn giao. Sau thời gian này, hỗ trợ tính theo lần phát sinh.  
+* Bàn giao mã nguồn cho CLB khi nghiệm thu và thanh toán đủ.
+
+# 3\. Phương án 2: Đầy đủ chức năng V1, phí hỗ trợ 1 triệu/tháng
+
+CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cùng mức phí xây dựng 15 triệu đồng. Phần chi phí còn lại được bù dần qua phí hỗ trợ hằng tháng và các giai đoạn nâng cấp sau này.
+
+## Chức năng có trong gói
+
+* Toàn bộ chức năng của Phương án 1\.  
+* Màn hình quản trị trong Mini App: duyệt hồ sơ, quản lý khách đăng ký, kích hoạt, gia hạn, khóa và mở khóa, cấp lượt bổ sung, xử lý báo cáo, nhật ký thao tác.  
+* Phân quyền Owner, Admin và CTV.  
+* Thông báo qua Zalo Bot của CLB: khi vào Mini App, hội viên bấm "Bật thông báo" và nhắn bot một lần để liên kết mã hồ sơ với Zalo ID; từ đó bot tự gửi kết quả duyệt hồ sơ, lời mời mới, kết nối thành công, lời mời sắp hết hạn và nhắc gia hạn gói.  
+* Nhập dữ liệu hội viên cũ theo mẫu, giữ nguyên mã hồ sơ và gửi mã kích hoạt cho từng người.  
+* Tìm kiếm chủ động theo năm sinh, khu vực và nội dung được phép; cập nhật trạng thái hai bên sau khi từ chối.  
+* Báo cáo tổng hợp trên Google Sheet: hội viên mới, còn hạn, sắp hết hạn, khách đăng ký, lời mời, kết nối và thực thu.  
+* Sao lưu dữ liệu tự động hằng tuần.  
+* **Không bao gồm:** trò chuyện trực tiếp trong Mini App, website và Telegram Mini App không thuộc phạm vi này và được báo giá ở mục 5\.
+
+## Phí hỗ trợ hằng tháng 1 triệu đồng
+
+* Bắt đầu từ tháng thứ 2 sau khi đưa vào sử dụng. Tháng đầu là thời gian bảo hành, không tính phí.  
+* Áp dụng cho đến khi CLB triển khai giai đoạn nâng cấp tiếp theo. Khi đó hai bên thống nhất lại mức hỗ trợ trong hợp đồng mới.  
+* **Bao gồm:** sửa lỗi; cập nhật khi Zalo hoặc Google thay đổi nền tảng; theo dõi vận hành và sao lưu; hỗ trợ Admin sử dụng; điều chỉnh cấu hình nhỏ như gói, giới hạn lượt, danh mục (tối đa 2 giờ mỗi tháng).  
+* **Không bao gồm:** chức năng mới, thay đổi luồng nghiệp vụ, phí nền tảng Zalo, tin nhắn và hạ tầng.  
+* Nếu CLB ngừng trả phí hỗ trợ, ứng dụng vẫn hoạt động bình thường; lỗi phát sinh và yêu cầu hỗ trợ khi đó tính theo lần.
+
+## Quyền sở hữu và cam kết
+
+* Tài khoản Mini App, Zalo Bot, Google Sheet dữ liệu và kho ảnh thuộc CLB. CLB có thể thu hồi quyền truy cập của đơn vị triển khai bất kỳ lúc nào.  
+* Mã nguồn thuộc đơn vị triển khai; CLB được quyền sử dụng ứng dụng không thời hạn.  
+* Mã nguồn được bàn giao cho CLB khi nghiệm thu giai đoạn nâng cấp tiếp theo, hoặc khi CLB trả phí mua lại mã nguồn 8.000.000 đồng.  
+* Nếu đơn vị triển khai ngừng hỗ trợ hoặc không phản hồi quá 30 ngày, mã nguồn được bàn giao miễn phí cho CLB.  
+* Đơn vị triển khai cam kết bảo mật, không sao chép hoặc sử dụng dữ liệu hội viên ngoài mục đích vận hành ứng dụng.
+
+## Điều kiện
+
+* Thanh toán 50% khi ký hợp đồng, 50% khi nghiệm thu.  
+* Thời gian khoảng 14 ngày làm việc theo thẻ Timeline, chưa gồm thời gian Zalo xét duyệt.  
+* Bảo hành tháng đầu tiên sau khi đưa vào sử dụng.
+
+# 4\. So sánh hai phương án
+
+Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu tính khi chưa triển khai thêm hạng mục nào.
+
+| Tiêu chí | Phương án 1 – Gói cơ bản | Phương án 2 – Đầy đủ V1 |
+| :---- | :---- | :---- |
+| Phí xây dựng | 15.000.000 đ | 15.000.000 đ |
+| Phí hằng tháng | Không. Sau bảo hành, hỗ trợ tính theo lần | 1.000.000 đ/tháng từ tháng thứ 2 đến khi triển khai nâng cấp |
+| Tổng chi phí 12 tháng đầu | 15.000.000 đ, cộng hỗ trợ phát sinh nếu có | 26.000.000 đ (15 triệu \+ 11 tháng hỗ trợ) |
+| Hồ sơ, gợi ý, lời mời, kết nối | Có | Có |
+| Tìm kiếm chủ động | Lọc năm sinh, tỉnh/thành | Năm sinh, khu vực, nội dung được phép |
+| Quản trị | Trên Google Sheet | Trong Mini App, phân quyền Owner, Admin, CTV |
+| Thông báo qua Zalo Bot | Không | Có |
+| Nhập dữ liệu hội viên cũ | Không | Có |
+| Thời gian triển khai | Khoảng 10 ngày làm việc | Khoảng 14 ngày làm việc |
+| Mã nguồn | Bàn giao khi nghiệm thu | Bàn giao theo điều kiện ở mục 3 |
+| Phù hợp khi | CLB muốn chạy thử với chi phí cố định | CLB vận hành lâu dài, có nhiều hội viên cũ và đội CTV |
+
+# 5\. Báo giá các phần triển khai thêm
+
+Chi phí dự kiến, chốt chính thức sau khi khảo sát chi tiết từng hạng mục. Chưa gồm phí nền tảng Zalo, tin nhắn, hạ tầng và thuế.
+
+| Hạng mục | Nội dung | Chi phí dự kiến (đồng) |
+| :---- | :---- | :---- |
+| Màn hình quản trị trong Mini App và phân quyền CTV | Dành cho Phương án 1 | 4.000.000 – 5.000.000 |
+| Thông báo qua Zalo Bot | Dành cho Phương án 1 | 2.000.000 – 3.000.000 |
+| Nhập dữ liệu hội viên cũ | Dành cho Phương án 1; tùy độ sạch của dữ liệu | 2.000.000 – 3.000.000 |
+| Tìm kiếm theo từ khóa, báo cáo thống kê | Dành cho Phương án 1 | 2.000.000 – 3.000.000 |
+| Trò chuyện trực tiếp trong Mini App (CR-001) | Tin văn bản, trạng thái đã đọc, thông báo, chặn và báo cáo; gồm chuyển dữ liệu sang hạ tầng chuyên dụng | 10.000.000 – 14.000.000 |
+| Chuyển sang cơ sở dữ liệu chuyên dụng | Khi vượt khoảng 3.000 hội viên, nếu chưa làm cùng hạng mục trò chuyện | 5.000.000 – 7.000.000 |
+| Web quản trị trên máy tính | Duyệt hồ sơ, quản lý gói, phân công, báo cáo | 6.000.000 – 8.000.000 |
+| Website giới thiệu và khu vực hội viên | Trang công khai, đăng ký, khu hội viên đăng nhập | 8.000.000 – 12.000.000 |
+| Telegram Mini App | Dùng chung hồ sơ, lời mời và kết nối với Zalo | 8.000.000 – 10.000.000 |
+| Mua lại mã nguồn | Dành cho Phương án 2 | 8.000.000 |
+| Thay đổi nhỏ ngoài phạm vi | Tính theo ngày công | 1.500.000/ngày |
+
+# 6\. Chi phí CLB tự chi trả
+
+* Phí Zalo Bot hoặc Zalo OA nếu Zalo áp dụng thu phí tại thời điểm triển khai (tài liệu Zalo Bot hiện chưa nêu phí gửi tin).  
+* Dung lượng Google Drive nếu ảnh vượt 15 GB miễn phí (dự kiến khoảng 7,5 GB cho 5.000 hội viên).  
+* Hạ tầng cơ sở dữ liệu khi triển khai trò chuyện trực tiếp hoặc vượt khoảng 3.000 hội viên, ước khoảng 25 USD/tháng.  
+* Tên miền khi triển khai website.
+
+# 7\. Chi tiết các đề xuất thay đổi CR-001 đến CR-005
+
+Năm đề xuất dưới đây đến từ góp ý của Dương Thùy ngày 26/11/2026. Bảng ghi cách xử lý, phạm vi trong từng phương án và điểm CLB cần chốt trước khi ký hợp đồng.
+
+| Mã và nội dung | Cách xử lý đề xuất | Phạm vi trong hai phương án | CLB cần xác nhận |
+| :---- | :---- | :---- | :---- |
+| CR-001 – Trò chuyện trực tiếp trong Mini App | Sau khi hai bên đồng ý kết nối, hội viên nhắn tin văn bản ngay trong Mini App; số Zalo không tự hiện, mỗi người tự chia sẻ khi thấy phù hợp. Có trạng thái đã đọc, thông báo, chặn và báo cáo. Tin nhắn phải lưu ở cơ sở dữ liệu chuyên dụng vì Google Sheet không đáp ứng được. | Chưa có trong cả hai phương án. Báo giá riêng 10–14 triệu đồng (mục 5). Trong V1, hai người liên hệ qua số Zalo sau khi kết nối. | Có làm trò chuyện ở giai đoạn sau không; khi đã có trò chuyện thì còn mở số Zalo ngay sau kết nối không; tin nhắn được lưu bao lâu. |
+| CR-002 – Tìm kiếm hội viên chủ động | Thêm tab Tìm kiếm lọc theo năm sinh, khu vực và nội dung được phép tìm. Kết quả chỉ hiện ảnh mờ, mã hồ sơ, năm sinh và khu vực; chỉ gồm hồ sơ đã duyệt, còn hạn, chưa chặn nhau. | Phương án 1: chỉ có bộ lọc năm sinh và tỉnh/thành trong màn Gợi ý. Phương án 2: đủ tab Tìm kiếm. | Tìm kiếm là tab riêng hay nằm trong Gợi ý; những trường nào được tìm theo từ khóa; tối đa bao nhiêu kết quả mỗi lần. |
+| CR-003 – Trạng thái sau khi từ chối | Khi một bên từ chối, lời mời ở cả hai phía chuyển sang “Đã từ chối” và cả hai tiếp tục quan tâm hồ sơ khác nếu còn lượt. Lượt gửi trong ngày không được hoàn. Cùng một cặp phải chờ 30 ngày mới mời lại. | Có trong cả hai phương án. | Có hoàn lượt gửi trong ngày khi bị từ chối không (đề xuất: không); có giữ thời gian chờ 30 ngày cho cùng cặp không. |
+| CR-004 – Thông báo khi hết lượt kết nối | Hội viên đã đủ lượt kết nối bấm “Quan tâm”: máy chủ chặn, không tạo lời mời và hiện đúng câu “Bạn đã hết lượt kết nối, vui lòng liên hệ Admin để được hỗ trợ”. Admin có thể cấp lượt bổ sung. | Có trong cả hai phương án. Phương án 1 cấp lượt trên Google Sheet, Phương án 2 cấp trong màn quản trị. | “Quan tâm” có phải tên mới của nút “Gửi lời mời” không; Admin được cấp tối đa bao nhiêu lượt bổ sung cho một người. |
+| CR-005 – Giới hạn 5 kết nối trọn đời cho hội viên nam | Hội viên nam tối đa 5 kết nối được chấp thuận trọn đời; hủy kết nối không hoàn lượt, gia hạn gói không cộng lượt. Giới hạn đặt trong cấu hình theo giới tính, CLB đổi số lượt không cần sửa mã nguồn. | Có trong cả hai phương án. | Hội viên nữ không giới hạn hay có số lượt riêng; giới hạn 5 lời mời/ngày có áp dụng như nhau không; kết nối cùng giới tính tính theo giới tính của ai; kết nối cũ của hội viên chuyển sang có tính vào lượt không. |
+
+Nguyên văn góp ý và lịch sử thay đổi của từng mã xem [thẻ Lịch sử phiên bản](03-lich-su-phien-ban.md), mục 5\.
+
+# 8\. Bước tiếp theo
+
+* CLB chọn Phương án 1 hoặc Phương án 2\.  
+* CLB xác nhận các đề xuất CR-001 đến CR-005 theo mục 7, đặc biệt giới hạn kết nối cho hội viên nữ (CR-005).  
+* CLB cung cấp tài khoản Google, Mini App, Zalo Bot tạo bằng tài khoản Zalo của CLB, logo, bảng giá gói và mẫu dữ liệu.  
+* Hai bên ký hợp đồng và CLB thanh toán đợt 1 (50%).
