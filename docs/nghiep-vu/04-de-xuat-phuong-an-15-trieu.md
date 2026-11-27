@@ -9,7 +9,7 @@ Tài liệu trao đổi với Ban quản trị CLB \| Cập nhật 26/11/2026 \|
 Đề xuất triển khai đề xuất hai phương án với cùng mức phí xây dựng để CLB lựa chọn:
 
 * **Phương án 1 – Gói cơ bản:** thu gọn phạm vi cho vừa ngân sách, quản trị trên Google Sheet, không phát sinh phí hằng tháng, bàn giao mã nguồn khi nghiệm thu.  
-* **Phương án 2 – Đầy đủ chức năng V1:** giữ toàn bộ chức năng theo tài liệu nghiệp vụ; CLB trả phí hỗ trợ 1.000.000 đồng/tháng từ tháng thứ 2 cho đến khi triển khai giai đoạn nâng cấp tiếp theo.
+* **Phương án 2 – Đầy đủ chức năng V1:** giữ toàn bộ chức năng theo tài liệu nghiệp vụ; CLB trả phí hỗ trợ 1.000.000 đồng/tháng trong 11 tháng (từ tháng thứ 2 đến hết tháng thứ 12); hết thời hạn này được bàn giao đầy đủ mã nguồn và tài liệu.
 
 Các phần triển khai thêm ngoài phạm vi được báo giá riêng ở mục 5\.
 
@@ -45,9 +45,9 @@ Các hạng mục này có thể bổ sung sau theo bảng giá ở mục 5\.
 * Bảo hành 1 tháng cho lỗi của chức năng đã bàn giao. Sau thời gian này, hỗ trợ tính theo lần phát sinh.  
 * Bàn giao mã nguồn cho CLB khi nghiệm thu và thanh toán đủ.
 
-# 3\. Phương án 2: Đầy đủ chức năng V1, phí hỗ trợ 1 triệu/tháng
+# 3\. Phương án 2: Đầy đủ chức năng V1, phí hỗ trợ 1 triệu/tháng trong 11 tháng
 
-CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cùng mức phí xây dựng 15 triệu đồng. Phần chi phí còn lại được bù dần qua phí hỗ trợ hằng tháng và các giai đoạn nâng cấp sau này.
+CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cùng mức phí xây dựng 15 triệu đồng. Phần chi phí còn lại được bù qua 11 tháng phí hỗ trợ; hết 11 tháng, CLB nhận đầy đủ mã nguồn và tài liệu.
 
 ## Chức năng có trong gói
 
@@ -61,19 +61,25 @@ CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cù
 * Sao lưu dữ liệu tự động hằng tuần.  
 * **Không bao gồm:** trò chuyện trực tiếp trong Mini App, website và Telegram Mini App không thuộc phạm vi này và được báo giá ở mục 5\.
 
-## Phí hỗ trợ hằng tháng 1 triệu đồng
+## Phí hỗ trợ hằng tháng 1 triệu đồng trong 11 tháng
 
 * Bắt đầu từ tháng thứ 2 sau khi đưa vào sử dụng. Tháng đầu là thời gian bảo hành, không tính phí.  
-* Áp dụng cho đến khi CLB triển khai giai đoạn nâng cấp tiếp theo. Khi đó hai bên thống nhất lại mức hỗ trợ trong hợp đồng mới.  
+* Áp dụng trong 11 tháng, từ tháng thứ 2 đến hết tháng thứ 12, tổng 11.000.000 đồng. Nếu CLB triển khai giai đoạn nâng cấp trong thời gian này, hai bên thống nhất lại mức hỗ trợ trong hợp đồng mới.  
 * **Bao gồm:** sửa lỗi; cập nhật khi Zalo hoặc Google thay đổi nền tảng; theo dõi vận hành và sao lưu; hỗ trợ Admin sử dụng; điều chỉnh cấu hình nhỏ như gói, giới hạn lượt, danh mục (tối đa 2 giờ mỗi tháng).  
 * **Không bao gồm:** chức năng mới, thay đổi luồng nghiệp vụ, phí nền tảng Zalo, tin nhắn và hạ tầng.  
-* Nếu CLB ngừng trả phí hỗ trợ, ứng dụng vẫn hoạt động bình thường; lỗi phát sinh và yêu cầu hỗ trợ khi đó tính theo lần.
+* Nếu CLB ngừng trả phí hỗ trợ trước khi đủ 11 tháng, ứng dụng vẫn hoạt động bình thường; lỗi phát sinh và yêu cầu hỗ trợ khi đó tính theo lần. Muốn nhận mã nguồn, CLB trả phần phí hỗ trợ còn lại hoặc phí mua lại 8.000.000 đồng, tùy khoản nào thấp hơn.
+
+## Sau 11 tháng hỗ trợ
+
+* Hết 11 tháng, đơn vị triển khai bàn giao đầy đủ cho CLB, không thu thêm phí: mã nguồn Mini App và Apps Script, quyền quản trị dự án, tài liệu kỹ thuật, hướng dẫn cài đặt, triển khai và vận hành.  
+* Việc bàn giao áp dụng cả khi CLB không có nhu cầu triển khai giai đoạn nâng cấp nào sau đó.  
+* Sau bàn giao, CLB tự chọn: ký tiếp hợp đồng hỗ trợ hằng tháng với mức thống nhất lại, gọi hỗ trợ theo lần, hoặc tự vận hành hay thuê đơn vị khác. CLB không bắt buộc ký tiếp.
 
 ## Quyền sở hữu và cam kết
 
 * Tài khoản Mini App, Zalo Bot, Google Sheet dữ liệu và kho ảnh thuộc CLB. CLB có thể thu hồi quyền truy cập của đơn vị triển khai bất kỳ lúc nào.  
-* Mã nguồn thuộc đơn vị triển khai; CLB được quyền sử dụng ứng dụng không thời hạn.  
-* Mã nguồn được bàn giao cho CLB khi nghiệm thu giai đoạn nâng cấp tiếp theo, hoặc khi CLB trả phí mua lại mã nguồn 8.000.000 đồng.  
+* Trong 11 tháng hỗ trợ, mã nguồn do đơn vị triển khai quản lý; CLB được quyền sử dụng ứng dụng không thời hạn.  
+* Mã nguồn và tài liệu được bàn giao đầy đủ cho CLB khi hết 11 tháng hỗ trợ, hoặc khi nghiệm thu giai đoạn nâng cấp tiếp theo nếu đến trước. CLB muốn nhận sớm hơn thì trả phí mua lại mã nguồn 8.000.000 đồng.  
 * Nếu đơn vị triển khai ngừng hỗ trợ hoặc không phản hồi quá 30 ngày, mã nguồn được bàn giao miễn phí cho CLB.  
 * Đơn vị triển khai cam kết bảo mật, không sao chép hoặc sử dụng dữ liệu hội viên ngoài mục đích vận hành ứng dụng.
 
@@ -90,7 +96,7 @@ Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu 
 | Tiêu chí | Phương án 1 – Gói cơ bản | Phương án 2 – Đầy đủ V1 |
 | :---- | :---- | :---- |
 | Phí xây dựng | 15.000.000 đ | 15.000.000 đ |
-| Phí hằng tháng | Không. Sau bảo hành, hỗ trợ tính theo lần | 1.000.000 đ/tháng từ tháng thứ 2 đến khi triển khai nâng cấp |
+| Phí hằng tháng | Không. Sau bảo hành, hỗ trợ tính theo lần | 1.000.000 đ/tháng, từ tháng thứ 2 đến tháng thứ 12 (11 tháng) |
 | Tổng chi phí 12 tháng đầu | 15.000.000 đ, cộng hỗ trợ phát sinh nếu có | 26.000.000 đ (15 triệu \+ 11 tháng hỗ trợ) |
 | Hồ sơ, gợi ý, lời mời, kết nối | Có | Có |
 | Tìm kiếm chủ động | Lọc năm sinh, tỉnh/thành | Năm sinh, khu vực, nội dung được phép |
@@ -98,7 +104,7 @@ Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu 
 | Thông báo qua Zalo Bot | Không | Có |
 | Nhập dữ liệu hội viên cũ | Không | Có |
 | Thời gian triển khai | Khoảng 10 ngày làm việc | Khoảng 14 ngày làm việc |
-| Mã nguồn | Bàn giao khi nghiệm thu | Bàn giao theo điều kiện ở mục 3 |
+| Mã nguồn | Bàn giao khi nghiệm thu | Bàn giao đầy đủ mã nguồn và tài liệu sau 11 tháng hỗ trợ |
 | Phù hợp khi | CLB muốn chạy thử với chi phí cố định | CLB vận hành lâu dài, có nhiều hội viên cũ và đội CTV |
 
 # 5\. Báo giá các phần triển khai thêm
@@ -116,7 +122,7 @@ Chi phí dự kiến, chốt chính thức sau khi khảo sát chi tiết từng
 | Web quản trị trên máy tính | Duyệt hồ sơ, quản lý gói, phân công, báo cáo | 6.000.000 – 8.000.000 |
 | Website giới thiệu và khu vực hội viên | Trang công khai, đăng ký, khu hội viên đăng nhập | 8.000.000 – 12.000.000 |
 | Telegram Mini App | Dùng chung hồ sơ, lời mời và kết nối với Zalo | 8.000.000 – 10.000.000 |
-| Mua lại mã nguồn | Dành cho Phương án 2 | 8.000.000 |
+| Mua lại mã nguồn | Phương án 2, khi CLB muốn nhận mã nguồn trước khi hết 11 tháng hỗ trợ | 8.000.000 |
 | Thay đổi nhỏ ngoài phạm vi | Tính theo ngày công | 1.500.000/ngày |
 
 # 6\. Chi phí CLB tự chi trả

@@ -12,10 +12,10 @@ Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm que
 | [Tài liệu nghiệp vụ](docs/nghiep-vu/01-tai-lieu-nghiep-vu.md) | Bản giới thiệu cho Ban quản trị CLB: giá trị, luồng vận hành, giao diện, quy định hội viên, bảo mật, chi phí vận hành, phương án mở rộng |
 | [Timeline](docs/nghiep-vu/02-timeline.md) | Kế hoạch 7–14 ngày theo từng ngày, tiêu chí chất lượng, phân công |
 | [Lịch sử phiên bản](docs/nghiep-vu/03-lich-su-phien-ban.md) | Nhật ký thay đổi, quyết định QĐ01–QĐ06, chi tiết đề xuất CR-001 đến CR-005 |
-| [Đề xuất phương án 15 triệu](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md) | Phương án 1 (gói cơ bản) và Phương án 2 (đủ V1, hỗ trợ 1 triệu/tháng), so sánh, báo giá phần mở rộng, chi tiết CR |
+| [Đề xuất phương án 15 triệu](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md) | Phương án 1 (gói cơ bản) và Phương án 2 (đủ V1, hỗ trợ 1 triệu/tháng trong 11 tháng rồi bàn giao mã nguồn), so sánh, báo giá phần mở rộng, chi tiết CR |
 | [Script Figma](design/figma-scripter/) | Script chạy bằng plugin Scripter để hoàn thiện Design System trong Figma |
 
-Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 26/11/2026; khi bản gốc thay đổi cần xuất lại.
+Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 27/11/2026; khi bản gốc thay đổi cần xuất lại.
 
 ## Kiến trúc V1
 

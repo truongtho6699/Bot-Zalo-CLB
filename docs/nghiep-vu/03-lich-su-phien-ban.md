@@ -18,6 +18,10 @@ Cập nhật thay đổi theo cmt từ Duong Thùy
 
 Thay kênh thông báo Zalo OA bằng Zalo Bot của CLB. Hội viên bấm “Bật thông báo” trong Mini App, gửi mã liên kết dùng một lần cho bot; hệ thống lưu mã hồ sơ, Zalo ID và chat\_id của bot vào sheet NotifyChannels. Bot gửi kết quả duyệt, lời mời mới, kết nối thành công, lời mời sắp hết hạn và nhắc gia hạn. Đã cập nhật thẻ Tài liệu, Timeline, Đề xuất mới và đặc tả kỹ thuật. Trạng thái: Đề xuất, chờ CLB xác nhận và chạy thử bot.
 
+## 27/11/2026 – V2.2 \| Phí hỗ trợ 11 tháng và bàn giao mã nguồn
+
+Phương án 2: phí hỗ trợ 1.000.000 đồng/tháng tính trong 11 tháng, từ tháng thứ 2 đến hết tháng thứ 12 (tổng 11.000.000 đồng). Hết 11 tháng, nếu CLB không triển khai thêm, đơn vị triển khai vẫn bàn giao đầy đủ mã nguồn và tài liệu; CLB tự chọn ký tiếp hỗ trợ hoặc không. Cập nhật thẻ Đề xuất mới. Trạng thái: Đề xuất, chờ CLB xác nhận.
+
 # 2\. Quyết định cần theo dõi
 
 QĐ01 – Phạm vi cơ sở: Zalo Mini App, quản lý hội viên, hồ sơ, lời mời, kết nối, quản trị và báo cáo; chat/web/Telegram là phần mở rộng.
