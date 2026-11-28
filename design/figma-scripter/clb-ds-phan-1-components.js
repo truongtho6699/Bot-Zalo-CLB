@@ -2,6 +2,7 @@
 // CLB Kết nối — Design System v1 — PHẦN 1: hoàn thiện Components
 // Chạy bằng plugin "Scripter" trong file Figma "CLB Kết nối — Mini App V1.1".
 // Script an toàn khi chạy lại: phần nào đã có thì bỏ qua.
+// v1.1 (28/11/2026): sửa lỗi "Grouped nodes must be in the same page as the parent".
 // Tạo mới: Profile card (5 biến thể), Photo uploader, Empty state (3), Dialog (2)
 // Sửa: chữ mặc định của Quota tile và Toast.
 // =====================================================================
@@ -29,6 +30,14 @@ const foundPage = figma.root.children.find(p => p.name === '🎨 Foundations & I
 if (!compPage || !foundPage) throw new Error('Không thấy trang "🧩 Components" hoặc "🎨 Foundations & Icons".');
 await compPage.loadAsync();
 await foundPage.loadAsync();
+// Mọi node mới được tạo trên trang hiện tại, nên chuyển sang trang Components trước.
+await figma.setCurrentPageAsync(compPage);
+
+// Gom biến thể: đưa từng component về trang Components rồi mới combine.
+function combine(comps) {
+  for (const c of comps) if (c.parent !== compPage) compPage.appendChild(c);
+  return figma.combineAsVariants(comps, compPage);
+}
 
 // ---------- Helper ----------
 function frame(dir, name) {
@@ -218,7 +227,7 @@ if (!exists('Profile card')) {
     if (t.name === 'Review') { addBtn('Outline', 'Yêu cầu sửa'); addBtn('Primary', 'Duyệt'); }
     comps.push(c);
   }
-  const set = figma.combineAsVariants(comps, compPage);
+  const set = combine(comps);
   set.name = 'Profile card';
   layoutSet(set, 3, 390);
   const kCode = set.addComponentProperty('Code', 'TEXT', '#2045');
@@ -288,7 +297,7 @@ if (!exists('Empty state')) {
     c.appendChild(inst('Button', 'Style=Secondary, Size=Medium, State=Default', { Label: it.btn }));
     comps.push(c);
   }
-  const set = figma.combineAsVariants(comps, compPage);
+  const set = combine(comps);
   set.name = 'Empty state';
   layoutSet(set, 3, 390);
   set.description = 'Trạng thái rỗng: không có gợi ý, chưa có lời mời, đã hết 5/5 lượt kết nối. Luôn kèm một hành động tiếp theo.';
@@ -321,7 +330,7 @@ if (!exists('Dialog')) {
     acts.appendChild(g); fillW(g);
     comps.push(c);
   }
-  const set = figma.combineAsVariants(comps, compPage);
+  const set = combine(comps);
   set.name = 'Dialog';
   layoutSet(set, 2, 380);
   set.description = 'Hộp thoại xác nhận, đặt giữa màn hình trên lớp nền bg/scrim. Confirm cho hành động dùng lượt (đồng ý kết nối, gửi lời mời). Danger cho hành động không hoàn tác (hủy kết nối, chặn, xóa tài khoản).';
