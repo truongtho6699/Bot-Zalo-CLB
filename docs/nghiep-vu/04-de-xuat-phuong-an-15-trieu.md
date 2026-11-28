@@ -9,7 +9,7 @@ Tài liệu trao đổi với Ban quản trị CLB \| Cập nhật 26/11/2026 \|
 Đề xuất triển khai đề xuất hai phương án với cùng mức phí xây dựng để CLB lựa chọn:
 
 * **Phương án 1 – Gói cơ bản:** thu gọn phạm vi cho vừa ngân sách, quản trị trên Google Sheet, không phát sinh phí hằng tháng, bàn giao mã nguồn khi nghiệm thu.  
-* **Phương án 2 – Đầy đủ chức năng V1:** giữ toàn bộ chức năng theo tài liệu nghiệp vụ; CLB trả phí hỗ trợ 1.000.000 đồng/tháng trong 11 tháng (từ tháng thứ 2 đến hết tháng thứ 12); hết thời hạn này được bàn giao đầy đủ mã nguồn và tài liệu.
+* **Phương án 2 – Đầy đủ chức năng V1:** giữ toàn bộ chức năng theo tài liệu nghiệp vụ; CLB trả phí hỗ trợ 1.000.000 đồng/tháng trong 11 tháng (từ tháng thứ 2 đến hết tháng thứ 12); mã nguồn nằm trong kho của CLB từ đầu, hết thời hạn này CLB nhận toàn quyền mã nguồn và đầy đủ tài liệu.
 
 Các phần triển khai thêm ngoài phạm vi được báo giá riêng ở mục 5\.
 
@@ -63,24 +63,33 @@ CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cù
 
 ## Phí hỗ trợ hằng tháng 1 triệu đồng trong 11 tháng
 
-* Bắt đầu từ tháng thứ 2 sau khi đưa vào sử dụng. Tháng đầu là thời gian bảo hành, không tính phí.  
+* Bắt đầu từ tháng thứ 2 sau khi đưa vào sử dụng, thanh toán đầu mỗi tháng. Tháng đầu là thời gian bảo hành, không tính phí. Tháng chưa thanh toán thì tạm ngừng hỗ trợ.  
 * Áp dụng trong 11 tháng, từ tháng thứ 2 đến hết tháng thứ 12, tổng 11.000.000 đồng. Nếu CLB triển khai giai đoạn nâng cấp trong thời gian này, hai bên thống nhất lại mức hỗ trợ trong hợp đồng mới.  
 * **Bao gồm:** sửa lỗi; cập nhật khi Zalo hoặc Google thay đổi nền tảng; theo dõi vận hành và sao lưu; hỗ trợ Admin sử dụng; điều chỉnh cấu hình nhỏ như gói, giới hạn lượt, danh mục (tối đa 2 giờ mỗi tháng).  
 * **Không bao gồm:** chức năng mới, thay đổi luồng nghiệp vụ, phí nền tảng Zalo, tin nhắn và hạ tầng.  
-* Nếu CLB ngừng trả phí hỗ trợ trước khi đủ 11 tháng, ứng dụng vẫn hoạt động bình thường; lỗi phát sinh và yêu cầu hỗ trợ khi đó tính theo lần. Muốn nhận mã nguồn, CLB trả phần phí hỗ trợ còn lại hoặc phí mua lại 8.000.000 đồng, tùy khoản nào thấp hơn.
+* Nếu CLB ngừng trả phí hỗ trợ trước khi đủ 11 tháng, ứng dụng vẫn hoạt động bình thường; lỗi phát sinh và yêu cầu hỗ trợ khi đó tính theo lần. Muốn tự sửa hoặc thuê bên khác phát triển tiếp, CLB trả phần phí hỗ trợ còn lại hoặc phí mua lại 8.000.000 đồng, tùy khoản nào thấp hơn.
 
 ## Sau 11 tháng hỗ trợ
 
-* Hết 11 tháng, đơn vị triển khai bàn giao đầy đủ cho CLB, không thu thêm phí: mã nguồn Mini App và Apps Script, quyền quản trị dự án, tài liệu kỹ thuật, hướng dẫn cài đặt, triển khai và vận hành.  
+* Hết 11 tháng, đơn vị triển khai chuyển toàn bộ quyền tác giả mã nguồn cho CLB và bàn giao đầy đủ tài liệu kỹ thuật, hướng dẫn cài đặt, triển khai và vận hành, không thu thêm phí.  
 * Việc bàn giao áp dụng cả khi CLB không có nhu cầu triển khai giai đoạn nâng cấp nào sau đó.  
 * Sau bàn giao, CLB tự chọn: ký tiếp hợp đồng hỗ trợ hằng tháng với mức thống nhất lại, gọi hỗ trợ theo lần, hoặc tự vận hành hay thuê đơn vị khác. CLB không bắt buộc ký tiếp.
 
+## Cam kết an toàn vận hành
+
+* Áp dụng cho cả hai phương án. Mục tiêu: CLB tự kiểm soát ứng dụng, không phụ thuộc vào đơn vị triển khai.  
+* Ứng dụng chạy hoàn toàn trên tài khoản của CLB: Apps Script, Google Sheet, Drive, Zalo Mini App, Zalo Bot và máy chủ trung gian của bot. Đơn vị triển khai chỉ được cấp quyền cộng tác; CLB thu hồi bất kỳ lúc nào mà ứng dụng vẫn chạy.  
+* Mỗi lần cập nhật đều lưu phiên bản. Chủ tài khoản CLB tự quay về phiên bản trước trong vài phút theo hướng dẫn kèm theo.  
+* Dữ liệu sao lưu hằng tuần vào thư mục Drive mà đơn vị triển khai chỉ có quyền xem; Google Sheet giữ lịch sử phiên bản để khôi phục khi cần.  
+* Các khóa bí mật (khóa ứng dụng Zalo, mã bot) lưu trong tài khoản CLB. Khi ngừng hợp tác, CLB tự cắt quyền và đổi khóa theo quy trình khoảng 1 giờ, có hướng dẫn từng bước.  
+* Đơn vị triển khai cam kết không cài mã ẩn, cửa hậu hay cơ chế khóa ứng dụng. CLB được thuê bên thứ ba kiểm tra mã nguồn bất kỳ lúc nào.
+
 ## Quyền sở hữu và cam kết
 
-* Tài khoản Mini App, Zalo Bot, Google Sheet dữ liệu và kho ảnh thuộc CLB. CLB có thể thu hồi quyền truy cập của đơn vị triển khai bất kỳ lúc nào.  
-* Trong 11 tháng hỗ trợ, mã nguồn do đơn vị triển khai quản lý; CLB được quyền sử dụng ứng dụng không thời hạn.  
-* Mã nguồn và tài liệu được bàn giao đầy đủ cho CLB khi hết 11 tháng hỗ trợ, hoặc khi nghiệm thu giai đoạn nâng cấp tiếp theo nếu đến trước. CLB muốn nhận sớm hơn thì trả phí mua lại mã nguồn 8.000.000 đồng.  
-* Nếu đơn vị triển khai ngừng hỗ trợ hoặc không phản hồi quá 30 ngày, mã nguồn được bàn giao miễn phí cho CLB.  
+* Tài khoản Mini App, Zalo Bot, Google Sheet dữ liệu, kho ảnh và kho mã nguồn (GitHub) thuộc CLB. CLB có thể thu hồi quyền truy cập của đơn vị triển khai bất kỳ lúc nào.  
+* Mã nguồn được cập nhật vào kho đứng tên CLB sau mỗi lần phát hành; CLB luôn có bản mới nhất và được dùng để vận hành ứng dụng không thời hạn.  
+* Đơn vị triển khai giữ quyền tác giả mã nguồn cho đến khi hết 11 tháng hỗ trợ, khi nghiệm thu giai đoạn nâng cấp tiếp theo, hoặc khi CLB trả phần phí còn lại hay phí mua lại 8.000.000 đồng (tùy khoản thấp hơn), mốc nào đến trước. Trước thời điểm đó CLB không giao mã nguồn cho bên khác chỉnh sửa hay phát triển tiếp.  
+* Nếu lỗi làm ứng dụng không dùng được mà đơn vị triển khai không xử lý trong 7 ngày, hoặc đơn vị triển khai ngừng hỗ trợ, toàn bộ quyền mã nguồn chuyển cho CLB ngay, không thu thêm phí.  
 * Đơn vị triển khai cam kết bảo mật, không sao chép hoặc sử dụng dữ liệu hội viên ngoài mục đích vận hành ứng dụng.
 
 ## Điều kiện
@@ -104,7 +113,7 @@ Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu 
 | Thông báo qua Zalo Bot | Không | Có |
 | Nhập dữ liệu hội viên cũ | Không | Có |
 | Thời gian triển khai | Khoảng 10 ngày làm việc | Khoảng 14 ngày làm việc |
-| Mã nguồn | Bàn giao khi nghiệm thu | Bàn giao đầy đủ mã nguồn và tài liệu sau 11 tháng hỗ trợ |
+| Mã nguồn | Bàn giao khi nghiệm thu | Nằm trong kho của CLB từ đầu; chuyển toàn quyền sau 11 tháng hỗ trợ |
 | Phù hợp khi | CLB muốn chạy thử với chi phí cố định | CLB vận hành lâu dài, có nhiều hội viên cũ và đội CTV |
 
 # 5\. Báo giá các phần triển khai thêm
@@ -112,7 +121,7 @@ Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu 
 Chi phí dự kiến, chốt chính thức sau khi khảo sát chi tiết từng hạng mục. Chưa gồm phí nền tảng Zalo, tin nhắn, hạ tầng và thuế.
 
 | Hạng mục | Nội dung | Chi phí dự kiến (đồng) |
-| :---- | :---- | :---- |
+| ----- | ----- | ----- |
 | Màn hình quản trị trong Mini App và phân quyền CTV | Dành cho Phương án 1 | 4.000.000 – 5.000.000 |
 | Thông báo qua Zalo Bot | Dành cho Phương án 1 | 2.000.000 – 3.000.000 |
 | Nhập dữ liệu hội viên cũ | Dành cho Phương án 1; tùy độ sạch của dữ liệu | 2.000.000 – 3.000.000 |
@@ -122,7 +131,7 @@ Chi phí dự kiến, chốt chính thức sau khi khảo sát chi tiết từng
 | Web quản trị trên máy tính | Duyệt hồ sơ, quản lý gói, phân công, báo cáo | 6.000.000 – 8.000.000 |
 | Website giới thiệu và khu vực hội viên | Trang công khai, đăng ký, khu hội viên đăng nhập | 8.000.000 – 12.000.000 |
 | Telegram Mini App | Dùng chung hồ sơ, lời mời và kết nối với Zalo | 8.000.000 – 10.000.000 |
-| Mua lại mã nguồn | Phương án 2, khi CLB muốn nhận mã nguồn trước khi hết 11 tháng hỗ trợ | 8.000.000 |
+| Mua lại mã nguồn | Phương án 2, khi CLB muốn toàn quyền mã nguồn trước khi hết 11 tháng hỗ trợ | 8.000.000 |
 | Thay đổi nhỏ ngoài phạm vi | Tính theo ngày công | 1.500.000/ngày |
 
 # 6\. Chi phí CLB tự chi trả

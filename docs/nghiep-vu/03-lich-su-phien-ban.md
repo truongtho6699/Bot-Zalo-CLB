@@ -22,6 +22,10 @@ Thay kênh thông báo Zalo OA bằng Zalo Bot của CLB. Hội viên bấm “B
 
 Phương án 2: phí hỗ trợ 1.000.000 đồng/tháng tính trong 11 tháng, từ tháng thứ 2 đến hết tháng thứ 12 (tổng 11.000.000 đồng). Hết 11 tháng, nếu CLB không triển khai thêm, đơn vị triển khai vẫn bàn giao đầy đủ mã nguồn và tài liệu; CLB tự chọn ký tiếp hỗ trợ hoặc không. Cập nhật thẻ Đề xuất mới. Trạng thái: Đề xuất, chờ CLB xác nhận.
 
+## 28/11/2026 – V2.3 \| Mã nguồn trong kho của CLB, cam kết an toàn vận hành
+
+Phương án 2 chuyển sang mô hình CLB sở hữu kho mã nguồn ngay từ đầu; đơn vị triển khai giữ quyền tác giả cho đến khi hết 11 tháng hỗ trợ hoặc CLB trả phí mua lại. Thêm cam kết an toàn vận hành (ứng dụng chạy trên tài khoản CLB, quay về phiên bản trước, sao lưu, đổi khóa, không cài mã ẩn), rút thời hạn bàn giao khi đơn vị triển khai không xử lý lỗi nghiêm trọng từ 30 ngày xuống 7 ngày, phí hỗ trợ trả đầu mỗi tháng. Trạng thái: Đề xuất, chờ CLB xác nhận.
+
 # 2\. Quyết định cần theo dõi
 
 QĐ01 – Phạm vi cơ sở: Zalo Mini App, quản lý hội viên, hồ sơ, lời mời, kết nối, quản trị và báo cáo; chat/web/Telegram là phần mở rộng.

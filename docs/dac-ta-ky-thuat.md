@@ -1,6 +1,6 @@
 # Đặc tả kỹ thuật – Zalo Mini App CLB kết nối (v1)
 
-Cập nhật: 26/11/2026 · Bản gốc: [Claude Docs](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW)
+Cập nhật: 28/11/2026 · Bản gốc: [Claude Docs](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW)
 
 ## Các quyết định đã chốt
 
@@ -9,7 +9,7 @@ Phiên bản 1 dùng Google Sheets + Apps Script + Drive, chạy trên tài kho�
 | Chủ đề | Quyết định |
 | --- | --- |
 | Công nghệ | Phương án A: Zalo Mini App + Apps Script + Google Sheets + Google Drive. Không chat trong app. Code tách lớp API để sau này có thể chuyển backend |
-| Chủ sở hữu | Mọi tài khoản (Google, Mini App, Zalo Bot) đứng tên CLB |
+| Chủ sở hữu | Mọi tài khoản (Google, Mini App, Zalo Bot, Cloudflare, GitHub) đứng tên CLB. Apps Script tạo trong tài khoản Google của CLB, mã nguồn ở kho GitHub của CLB; lập trình viên chỉ có quyền cộng tác và CLB tự cắt được (xem mục Quy trình cắt quyền) |
 | Thu phí | Thu bên ngoài app. Admin chọn gói khi kích hoạt, ngày hết hạn tự tính theo gói |
 | Vai trò | Khách, Member, CTV, Admin (nhiều admin) |
 | Cấp quyền | Admin nâng khách lên member, hoặc tạo sẵn tài khoản kèm mã kích hoạt gửi cho người dùng |
@@ -458,6 +458,20 @@ Các tiêu chí đặc biệt như tôn giáo, hút thuốc… chỉ chấm đư
 8. **M7 – Gửi Zalo duyệt và ra mắt**: nộp Mini App kèm mô tả “app nội bộ hội viên CLB, có duyệt hồ sơ”.
 
 **Khi nào cần chuyển sang Supabase:** khi app chậm hơn ngưỡng trên một cách thường xuyên, khi gặp lỗi `SERVER_BUSY` nhiều, hoặc khi CLB muốn có chat trong app. Do app chỉ gọi backend qua `api.ts`, lúc chuyển chỉ cần viết lại phần backend.
+
+## Quy trình CLB tự cắt quyền lập trình viên
+
+Chủ tài khoản CLB làm theo thứ tự dưới đây, mất khoảng 1 giờ; ứng dụng không gián đoạn vì mọi thứ đều chạy trên tài khoản CLB. Tên menu cụ thể kiểm tra lại và chụp màn hình khi bàn giao.
+
+1. **Google:** bỏ quyền chia sẻ của lập trình viên trên file `CLB_Data`, `CLB_Stats`, thư mục ảnh, thư mục `Backup/` và dự án Apps Script.
+2. **Apps Script:** vào Deploy → Manage deployments, kiểm tra bản đang chạy là bản mong muốn và chạy dưới tài khoản CLB. Nếu nghi ngờ bản mới nhất, chọn lại phiên bản trước.
+3. **Zalo Mini App:** gỡ lập trình viên khỏi danh sách thành viên của ứng dụng; nếu cần, chọn lại phiên bản đã duyệt trước đó.
+4. **Khóa ứng dụng Zalo:** tạo lại secret key trên trang quản lý ứng dụng Zalo, dán vào Script Properties.
+5. **Zalo Bot:** đặt lại token bot, dán token mới vào Script Properties và biến môi trường của Cloudflare Worker, đổi `secret_token` của webhook, rồi gọi lại `setWebhook`.
+6. **Cloudflare và GitHub:** gỡ lập trình viên khỏi tài khoản Cloudflare và kho mã nguồn.
+7. **Kiểm tra:** đăng nhập Mini App, gửi thử một lời mời giữa hai tài khoản thử, kiểm tra bot nhận được thông báo.
+
+Lập trình viên không được viết mã kiểm tra bản quyền, hẹn giờ tắt hay gọi ra máy chủ riêng của mình; mọi URL bên ngoài mà ứng dụng gọi chỉ gồm Zalo, Google và Worker của CLB.
 
 ## Việc còn mở cần CLB cung cấp
 

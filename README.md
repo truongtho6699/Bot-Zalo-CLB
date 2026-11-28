@@ -15,7 +15,7 @@ Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm que
 | [Đề xuất phương án 15 triệu](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md) | Phương án 1 (gói cơ bản) và Phương án 2 (đủ V1, hỗ trợ 1 triệu/tháng trong 11 tháng rồi bàn giao mã nguồn), so sánh, báo giá phần mở rộng, chi tiết CR |
 | [Script Figma](design/figma-scripter/) | Script chạy bằng plugin Scripter để hoàn thiện Design System trong Figma |
 
-Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 27/11/2026; khi bản gốc thay đổi cần xuất lại.
+Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 28/11/2026; khi bản gốc thay đổi cần xuất lại.
 
 ## Kiến trúc V1
 
@@ -43,6 +43,6 @@ flowchart LR
 
 ## Quyền sở hữu
 
-Tài khoản Zalo (Mini App, Bot), Google Sheet dữ liệu và kho ảnh thuộc CLB. Mã nguồn theo điều khoản của phương án được chọn trong [đề xuất](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md).
+Tài khoản Zalo (Mini App, Bot), Google Sheet dữ liệu và kho ảnh thuộc CLB. Kho mã nguồn đứng tên CLB; quyền tác giả và điều kiện chuyển quyền theo [đề xuất](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md).
 
 Không đưa token, secret hay dữ liệu hội viên thật vào repo này. Secret lưu trong Script Properties của Apps Script và biến môi trường của Worker.
