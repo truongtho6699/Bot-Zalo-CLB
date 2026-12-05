@@ -2,12 +2,24 @@
 
 /** Gọi Graph API của Zalo để lấy Zalo ID từ access token của Mini App. */
 function zaloMe_(accessToken) {
-  const res = UrlFetchApp.fetch('https://graph.zalo.me/v2.0/me?fields=id,name,picture', {
-    headers: { access_token: accessToken }, muteHttpExceptions: true,
-  });
-  const body = parseJson_(res.getContentText(), {});
-  if (res.getResponseCode() !== 200 || !body.id) throw apiError_('UNAUTHORIZED', 'Không xác minh được tài khoản Zalo');
-  return { id: String(body.id), name: body.name || '', avatar: (body.picture && body.picture.data && body.picture.data.url) || '' };
+  const headers = { access_token: accessToken };
+  const appSecret = secret_('ZALO_APP_SECRET');
+  if (appSecret) {
+    const sig = Utilities.computeHmacSha256Signature(accessToken, appSecret);
+    headers.appsecret_proof = sig.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+  }
+  // Token lấy không cần người dùng đồng ý chỉ đọc được id; tên/ảnh cần quyền scope.userInfo.
+  let last = null;
+  for (const fields of ['id,name,picture', 'id']) {
+    const res = UrlFetchApp.fetch('https://graph.zalo.me/v2.0/me?fields=' + fields, { headers: headers, muteHttpExceptions: true });
+    const body = parseJson_(res.getContentText(), {});
+    if (res.getResponseCode() === 200 && body.id) {
+      return { id: String(body.id), name: body.name || '', avatar: (body.picture && body.picture.data && body.picture.data.url) || '' };
+    }
+    last = { http: res.getResponseCode(), error: body.error, message: body.message };
+  }
+  log_('zalo', 'me_failed', '', JSON.stringify(last).slice(0, 300));
+  throw apiError_('UNAUTHORIZED', 'Không xác minh được tài khoản Zalo (mã ' + (last && (last.error || last.http)) + ')');
 }
 
 /** Đổi token getPhoneNumber thành số điện thoại. Cần ZALO_APP_SECRET trong Script Properties. */
@@ -45,7 +57,7 @@ function apiAuthLogin_(ctx, data) {
   const token = randomToken_();
   const hash = sha256_(token);
   insert_('Sessions', { token_hash: hash, zalo_id: z.id, member_code: member ? member.member_code : '', expires_at: addDaysIso_(SESSION_HOURS / 24) });
-  CacheService.getScriptCache().put('s_' + hash, JSON.stringify({ zalo_id: z.id }), SESSION_HOURS * 3600);
+  CacheService.getScriptCache().put('s_' + hash, JSON.stringify({ zalo_id: z.id }), 21600);
   return { session_token: token, account: accountInfo_(z.id, z.name) };
 }
 

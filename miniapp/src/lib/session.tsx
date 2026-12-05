@@ -1,6 +1,6 @@
 /** Phiên đăng nhập, thông tin tài khoản và danh mục dùng chung toàn app. */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getAccessToken } from 'zmp-sdk/apis';
+import { getAccessToken, nativeStorage } from 'zmp-sdk/apis';
 import { api, errorText, setSessionToken, setUnauthorizedHandler } from './api';
 
 export type Quota = {
@@ -27,6 +27,22 @@ type Ctx = {
 };
 
 const SessionContext = createContext<Ctx>(null as any);
+
+/** Lưu phiên và danh mục trên máy để mở app lần sau hiện ngay, không chờ máy chủ. */
+const KEY = 'gkn_session_v1';
+const META_TTL = 6 * 3600 * 1000;
+type Saved = { token: string; account: Account; meta: Meta | null; metaAt: number };
+function loadSaved(): Saved | null {
+  try { const raw = nativeStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) {
+    try { const raw = window.localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e2) { return null; }
+  }
+}
+function save(v: Saved | null) {
+  const raw = v ? JSON.stringify(v) : '';
+  try { if (v) nativeStorage.setItem(KEY, raw); else nativeStorage.removeItem(KEY); } catch (e) {
+    try { if (v) window.localStorage.setItem(KEY, raw); else window.localStorage.removeItem(KEY); } catch (e2) { /* bỏ qua */ }
+  }
+}
 export const useSession = () => useContext(SessionContext);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -35,33 +51,64 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
 
+  const saved = React.useRef<Saved | null>(loadSaved());
+
+  const persist = (token: string, acc: Account, m: Meta | null, metaAt?: number) => {
+    saved.current = { token, account: acc, meta: m, metaAt: metaAt || (saved.current && m === saved.current.meta ? saved.current.metaAt : Date.now()) };
+    save(saved.current);
+  };
+
+  /** Đăng nhập đầy đủ bằng access token Zalo. */
   const login = useCallback(async () => {
     setError('');
     try {
       const accessToken = await getAccessToken();
+      const cachedMeta = saved.current && saved.current.meta && Date.now() - saved.current.metaAt < META_TTL ? saved.current.meta : null;
       const [res, m] = await Promise.all([
         api<{ session_token: string; account: Account }>('auth.login', { access_token: accessToken }),
-        api<Meta>('meta.catalogs'),
+        cachedMeta ? Promise.resolve(cachedMeta) : api<Meta>('meta.catalogs'),
       ]);
       setSessionToken(res.session_token);
       setAccount(res.account);
       setMeta(m);
+      persist(res.session_token, res.account, m, cachedMeta ? saved.current!.metaAt : Date.now());
     } catch (e) {
+      save(null); saved.current = null;
       setError(errorText(e));
     } finally {
       setReady(true);
     }
   }, []);
 
+  /** Mở app: có phiên đã lưu thì hiện ngay, cập nhật ngầm; hết phiên thì đăng nhập lại. */
+  const start = useCallback(async () => {
+    const s0 = saved.current;
+    if (!s0 || !s0.token || !s0.account) return login();
+    setSessionToken(s0.token);
+    setAccount(s0.account);
+    setMeta(s0.meta);
+    setReady(true);
+    try {
+      const needMeta = !s0.meta || Date.now() - s0.metaAt > META_TTL;
+      const [me, m] = await Promise.all([api<Account>('auth.me'), needMeta ? api<Meta>('meta.catalogs') : Promise.resolve(s0.meta)]);
+      setAccount(me); setMeta(m);
+      persist(s0.token, me, m, needMeta ? Date.now() : s0.metaAt);
+    } catch (e: any) {
+      if (e && e.code === 'UNAUTHORIZED') { setReady(false); return login(); }
+      // Lỗi mạng tạm thời: giữ dữ liệu đã lưu
+    }
+  }, [login]);
+
   const refresh = useCallback(async () => {
     const me = await api<Account>('auth.me');
     setAccount(me);
+    if (saved.current) persist(saved.current.token, me, saved.current.meta, saved.current.metaAt);
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => { login(); });
-    login();
-  }, [login]);
+    setUnauthorizedHandler(() => { save(null); saved.current = null; login(); });
+    start();
+  }, [login, start]);
 
   const label = useCallback((catalog: string, code: string) => {
     const list = meta?.catalogs?.[catalog] || [];

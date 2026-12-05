@@ -70,5 +70,5 @@ const ROLE = { GUEST: 'guest', MEMBER: 'member', CTV: 'ctv', ADMIN: 'admin', OWN
 const STAFF_ROLES = [ROLE.CTV, ROLE.ADMIN, ROLE.OWNER];
 const ADMIN_ROLES = [ROLE.ADMIN, ROLE.OWNER];
 
-const SESSION_HOURS = 12;
+const SESSION_HOURS = 168; // 7 ngày; app lưu phiên trên máy để mở lại không phải đăng nhập
 const TZ = 'Asia/Ho_Chi_Minh';
