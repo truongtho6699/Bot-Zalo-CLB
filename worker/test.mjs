@@ -1,0 +1,16 @@
+import worker from './src/index.js';
+import assert from 'node:assert';
+const forwarded = [];
+globalThis.fetch = async (url, init) => { forwarded.push({ url, body: JSON.parse(init.body) }); return new Response('{"ok":true}'); };
+const env = { BOT_SECRET_TOKEN: 's3cret', GAS_URL: 'https://script.google.com/macros/s/X/exec', BOT_FORWARD_KEY: 'fwd' };
+const waits = [];
+const ctx = { waitUntil: p => waits.push(p) };
+const req = (headers, body, path = '/zalo-bot') => new Request('https://w.example' + path, { method: 'POST', headers, body: JSON.stringify(body) });
+assert.equal((await worker.fetch(req({}, {}), env, ctx)).status, 403);
+assert.equal((await worker.fetch(req({ 'X-Bot-Api-Secret-Token': 'sai' }, {}), env, ctx)).status, 403);
+const upd = { message: { chat: { id: 'C1' }, text: 'KN-12-ABCD' } };
+assert.equal((await worker.fetch(req({ 'X-Bot-Api-Secret-Token': 's3cret' }, upd), env, ctx)).status, 200);
+await Promise.all(waits);
+assert.deepEqual(forwarded[0].body, { action: 'bot.webhook', key: 'fwd', update: upd });
+assert.equal((await worker.fetch(new Request('https://w.example/health'), env, ctx)).status, 200);
+console.log('Worker: 5 kiểm tra đạt');

@@ -1,0 +1,8 @@
+name = "clb-bot-bridge"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+# Không ghi khóa ở đây. Đặt bằng:
+#   npx wrangler secret put BOT_SECRET_TOKEN
+#   npx wrangler secret put GAS_URL
+#   npx wrangler secret put BOT_FORWARD_KEY

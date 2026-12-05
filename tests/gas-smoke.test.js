@@ -1,0 +1,266 @@
+/**
+ * Chạy thử toàn bộ Apps Script trên Node với Google Sheets/Drive giả lập trong bộ nhớ.
+ * node tests/gas-smoke.test.js
+ * Không gọi mạng thật: Zalo Graph và Bot API được giả lập.
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const crypto = require('crypto');
+const assert = require('assert');
+
+// ---------- Giả lập dịch vụ Google ----------
+function makeSheet(name) {
+  const data = []; // mảng 2 chiều, dòng 1 = tiêu đề
+  const width = () => data.reduce((m, r) => Math.max(m, r.length), 0);
+  const range = (r, c, nr = 1, nc = 1) => ({
+    getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => {
+      const v = (data[r - 1 + i] || [])[c - 1 + j]; return v === undefined ? '' : v;
+    })),
+    setValues: (vals) => { vals.forEach((row, i) => row.forEach((v, j) => { data[r - 1 + i] = data[r - 1 + i] || []; data[r - 1 + i][c - 1 + j] = v; })); return range(r, c, nr, nc); },
+    setValue: (v) => { data[r - 1] = data[r - 1] || []; data[r - 1][c - 1] = v; },
+    clearContent: () => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) if (data[r - 1 + i]) data[r - 1 + i][c - 1 + j] = ''; },
+    setFontWeight() { return this; }, setBackground() { return this; }, setNumberFormat() { return this; },
+  });
+  return {
+    _data: data, getName: () => name,
+    getLastRow: () => { for (let i = data.length - 1; i >= 0; i--) if ((data[i] || []).some(v => v !== '' && v !== undefined)) return i + 1; return 0; },
+    getLastColumn: width, getMaxRows: () => 1000,
+    getRange: range,
+    appendRow(row) { data[this.getLastRow()] = row.slice(); },
+    deleteRow(r) { data.splice(r - 1, 1); },
+    clearContents() { data.length = 0; },
+    setFrozenRows() {},
+  };
+}
+function makeSpreadsheet(id) {
+  const sheets = {};
+  return {
+    getId: () => id, getSheetByName: n => sheets[n] || null,
+    insertSheet: n => (sheets[n] = makeSheet(n)), getSheets: () => Object.values(sheets),
+    deleteSheet: s => delete sheets[s.getName()], toast() {}, _sheets: sheets,
+  };
+}
+const files = {};
+let fileSeq = 0;
+function makeFolder(name) {
+  const children = {};
+  const f = {
+    getId: () => 'folder_' + name, getName: () => name,
+    getFoldersByName: n => { let used = false; return { hasNext: () => !used && !!children[n], next: () => { used = true; return children[n]; } }; },
+    createFolder: n => (children[n] = makeFolder(n)),
+    createFile: blob => { const id = 'file' + (++fileSeq); files[id] = { id, blob, sharing: 'private', trashed: false, created: new Date() }; return { getId: () => id }; },
+    getFiles: () => { const list = []; let i = 0; return { hasNext: () => i < list.length, next: () => list[i++] }; },
+  };
+  return f;
+}
+const mainSS = makeSpreadsheet('SS_MAIN');
+const props = {};
+const cacheStore = {};
+const sentBot = [];
+let zaloUsers = {}; // access_token → {id,name}
+
+const sandbox = {
+  console,
+  SpreadsheetApp: {
+    getActiveSpreadsheet: () => mainSS, openById: id => { if (id === 'SS_MAIN') return mainSS; throw new Error('not found'); },
+    create: n => makeSpreadsheet('SS_' + n), flush() {}, getUi: () => ({}), getActiveSheet: () => null,
+  },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = String(v); }, remove: k => delete cacheStore[k] }) },
+  LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+  Utilities: {
+    formatDate(d, tz, fmt) {
+      const v = new Date(d.getTime() + 7 * 36e5);
+      const p = n => String(n).padStart(2, '0');
+      return fmt.replace("'T'", 'T').replace('yyyy', v.getUTCFullYear()).replace('MM', p(v.getUTCMonth() + 1)).replace('dd', p(v.getUTCDate()))
+        .replace('HH', p(v.getUTCHours())).replace('mm', p(v.getUTCMinutes())).replace('ss', p(v.getUTCSeconds()));
+    },
+    getUuid: () => crypto.randomUUID(),
+    computeDigest: (alg, s) => Array.from(crypto.createHash('sha256').update(s, 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
+    DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
+    base64Decode: s => Array.from(Buffer.from(s, 'base64')),
+    base64Encode: b => Buffer.from(b).toString('base64'),
+    newBlob: (bytes, type, name) => ({ bytes, type, name, getBytes: () => bytes, setName(n) { this.name = n; return this; } }),
+  },
+  DriveApp: {
+    createFolder: n => makeFolder(n), getFolderById: id => { if (id && id.indexOf('folder_') === 0) return makeFolder(id.slice(7)); throw new Error('no folder'); },
+    getFileById: id => { const f = files[id]; if (!f) throw new Error('no file'); return {
+      setSharing: () => { f.sharing = 'public'; }, setTrashed: t => { f.trashed = t; }, getBlob: () => f.blob, getId: () => id,
+      makeCopy: () => ({}),
+    }; },
+    Access: { ANYONE_WITH_LINK: 'a' }, Permission: { VIEW: 'v' },
+  },
+  UrlFetchApp: {
+    fetch(url, opt) {
+      opt = opt || {};
+      const resp = (code, body) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(body), getBlob: () => sandbox.Utilities.newBlob([1, 2, 3], 'image/jpeg', 'x') });
+      if (url.indexOf('graph.zalo.me/v2.0/me/info') >= 0) return resp(200, { data: { number: '84912345678' } });
+      if (url.indexOf('graph.zalo.me/v2.0/me') >= 0) { const u = zaloUsers[opt.headers.access_token]; return u ? resp(200, u) : resp(401, { error: 1 }); }
+      if (url.indexOf('bot-api.zaloplatforms.com') >= 0) { sentBot.push(JSON.parse(opt.payload)); return resp(200, { ok: true }); }
+      return resp(200, {});
+    },
+  },
+  ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; }, getContent: () => s }), MimeType: { JSON: 'json' } },
+  Session: { getActiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
+  ScriptApp: {
+    getProjectTriggers: () => [], deleteTrigger() {}, WeekDay: { SUNDAY: 'SUN' },
+    newTrigger: () => { const b = { timeBased: () => b, everyHours: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, inTimezone: () => b, onWeekDay: () => b, create: () => ({}) }; return b; },
+  },
+};
+vm.createContext(sandbox);
+const gasDir = path.join(__dirname, '..', 'gas');
+const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
+vm.runInContext(src + '\n;this.__g = { doPost, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, installTriggers, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+const G = sandbox.__g;
+G.toast_ = () => {};
+
+// ---------- Tiện ích gọi API ----------
+function call(action, data, token) {
+  const out = G.doPost({ postData: { contents: JSON.stringify({ action, token, data }) } });
+  return JSON.parse(out.getContent());
+}
+function ok(action, data, token) {
+  const r = call(action, data, token);
+  if (!r.ok) throw new Error(action + ' → ' + JSON.stringify(r.error));
+  return r.data;
+}
+function err(action, data, token) {
+  const r = call(action, data, token);
+  assert(!r.ok, action + ' lẽ ra phải lỗi');
+  return r.error.code;
+}
+const IMG = Buffer.from('fake-jpeg').toString('base64');
+let passed = 0;
+function step(name, fn) { fn(); passed++; console.log('  ✓ ' + name); }
+
+// ---------- Kịch bản ----------
+console.log('Smoke test Apps Script');
+step('Cài đặt lần đầu tạo đủ tab và danh mục', () => {
+  sandbox.ss_ && 0;
+  vm.runInContext('ss_().toast = function(){}', sandbox);
+  G.menuSetup();
+  assert(mainSS.getSheetByName('Members'));
+  assert(G.rows_('Catalogs').filter(r => r.catalog === 'province').length === 34);
+  assert.strictEqual(G.rows_('Config').find(r => r.key === 'max_connections_lifetime_female').value, '10');
+  G.setCfg_('owner_zalo_id', 'Z_OWNER');
+  G.setCfg_('show_match_score', 'FALSE');
+});
+
+zaloUsers = { t_owner: { id: 'Z_OWNER', name: 'Chủ CLB' }, t_a: { id: 'Z_A', name: 'An' }, t_b: { id: 'Z_B', name: 'Bình' }, t_guest: { id: 'Z_G', name: 'Khách' } };
+let owner, a, b, guest, codeA, codeB;
+step('Đăng nhập: owner, khách', () => {
+  owner = ok('auth.login', { access_token: 't_owner' }).session_token;
+  guest = ok('auth.login', { access_token: 't_guest' });
+  assert.strictEqual(guest.account.role, 'guest');
+  guest = guest.session_token;
+  assert.strictEqual(err('auth.login', { access_token: 'bad' }), 'UNAUTHORIZED');
+});
+step('Khách để lại thông tin, không xem được gợi ý', () => {
+  ok('lead.create', { full_name: 'Khách Một', phone: '0901234567', gender: 'male', consent: true, photo: IMG }, guest);
+  assert.strictEqual(err('match.list', {}, guest), 'FORBIDDEN');
+  assert.strictEqual(err('admin.lead.list', {}, guest), 'FORBIDDEN');
+});
+step('Admin tạo 2 hội viên kèm mã kích hoạt; khách nhập mã', () => {
+  const ra = ok('admin.member.create', { full_name: 'Nguyễn Văn An', phone: '0911111111', gender: 'male', package_code: 'G6' }, owner);
+  const rb = ok('admin.member.create', { full_name: 'Trần Thị Bình', phone: '0922222222', gender: 'female', package_code: 'G6' }, owner);
+  codeA = ra.member_code; codeB = rb.member_code;
+  assert(ra.message.indexOf(ra.activation_code) > 0);
+  a = ok('auth.login', { access_token: 't_a' }).session_token;
+  b = ok('auth.login', { access_token: 't_b' }).session_token;
+  assert.strictEqual(err('auth.activate', { code: 'SAIMA' }, a), 'INVALID_CODE');
+  ok('auth.activate', { code: ra.activation_code }, a);
+  ok('auth.activate', { code: rb.activation_code }, b);
+  assert.strictEqual(err('auth.activate', { code: ra.activation_code }, b), 'INVALID_CODE');
+});
+step('Phải đồng ý điều khoản trước khi lưu hồ sơ', () => {
+  assert.strictEqual(err('profile.save', { profile: { display_name: 'An' } }, a), 'CONSENT_REQUIRED');
+  ok('consent.accept', {}, a); ok('consent.accept', {}, b);
+});
+function fillProfile(tok, gender, seeking, name, birth) {
+  ok('photo.upload', { position: 1, original: IMG, blur: IMG, blur_light: IMG }, tok);
+  return ok('profile.save', { profile: { display_name: name, gender, seeking_genders: [seeking], birth_date: birth, province_code: 'P01',
+    zalo_phone: '0911111111', height_cm: 170, marital: 'single', bio: 'Thích đọc sách, đi bộ', photo_visibility: 'blur' },
+  criteria: { age: { level: 'important', min: 25, max: 40 }, province: { level: 'nice', values: ['P01'] } }, submit: true }, tok);
+}
+step('Hồ sơ: chặn dưới 18 tuổi, chặn số điện thoại trong giới thiệu, gửi duyệt', () => {
+  assert.strictEqual(err('profile.save', { profile: { birth_date: '2015-01-01' } }, a), 'VALIDATION');
+  assert.strictEqual(err('profile.save', { profile: { bio: 'gọi em 0912345678 nhé' } }, a), 'MESSAGE_REJECTED');
+  assert.strictEqual(fillProfile(a, 'male', 'female', 'An', '1992-05-10').profile.review_status, 'pending');
+  assert.strictEqual(fillProfile(b, 'female', 'male', 'Bình', '1994-08-20').profile.review_status, 'pending');
+  assert.strictEqual(err('invite.send', { to: codeB }, a), 'PROFILE_NOT_APPROVED');
+});
+step('Admin duyệt hồ sơ; gợi ý tính lại', () => {
+  const list = ok('admin.review.list', {}, owner);
+  assert.strictEqual(list.length, 2);
+  ok('admin.review.decide', { member_code: codeA, approve: true }, owner);
+  ok('admin.review.decide', { member_code: codeB, approve: true }, owner);
+  G.jobRecomputeQueue();
+  const m = ok('match.list', {}, a);
+  assert(m.items.length === 1 && String(m.items[0].member_code) === codeB, 'An phải thấy Bình: ' + JSON.stringify(m));
+  const card = m.items[0];
+  assert(!card.full_name && card.score === undefined, 'Không lộ tên và % hợp');
+});
+let inv;
+step('Gửi lời mời, nhận, chấp nhận → kết nối, lộ link Zalo', () => {
+  assert.strictEqual(err('invite.send', { to: codeB, message: 'kết bạn zalo 0912345678' }, a), 'MESSAGE_REJECTED');
+  ok('invite.send', { to: codeB, message: 'Chào Bình, mình muốn làm quen' }, a);
+  assert(err('invite.send', { to: codeB }, a));
+  const lst = ok('invite.list', {}, b);
+  inv = (lst.received || lst.incoming || lst.items || [])[0];
+  assert(inv, 'Bình có lời mời: ' + JSON.stringify(lst));
+  ok('invite.respond', { inv_id: inv.inv_id, accept: true }, b);
+  const conns = ok('conn.list', {}, a);
+  const c = (conns.items || conns)[0];
+  assert(c, 'Có kết nối');
+  const prof = ok('conn.profile', { member_code: codeB }, a);
+  assert(JSON.stringify(prof).indexOf('zalo.me/') > 0);
+});
+step('Hạn mức: nữ 10, nam 4', () => {
+  const sb = ok('admin.member.stats', { member_code: codeB }, owner);
+  const sa = ok('admin.member.stats', { member_code: codeA }, owner);
+  assert.strictEqual(sb.connections, '1/10');
+  assert.strictEqual(sa.connections, '1/4');
+  assert.strictEqual(sa.invites_sent, 1);
+});
+step('Sự kiện: khách chỉ thấy sự kiện đã diễn ra; hội viên đăng ký', () => {
+  const future = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10) + 'T19:00:00';
+  const past = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10) + 'T19:00:00';
+  const evF = ok('admin.event.save', { title: 'Giao lưu cuối tuần', start_at: future, location: 'Hà Nội', capacity: 30, status: 'open' }, owner);
+  ok('admin.event.save', { title: 'Picnic tháng trước', start_at: past, location: 'Ba Vì', status: 'closed', recap: 'Vui', recap_photos: [IMG] }, owner);
+  const forGuest = ok('event.list', {}, guest);
+  assert(forGuest.upcoming.length === 0 && forGuest.past.length === 1 && !forGuest.can_register, 'Khách chỉ thấy đã diễn ra');
+  const forMember = ok('event.list', {}, a);
+  assert(forMember.upcoming.length === 1 && forMember.can_register);
+  assert.strictEqual(err('event.register', { event_id: evF.event_id }, guest), 'FORBIDDEN');
+  ok('event.register', { event_id: evF.event_id }, a);
+  assert(err('event.register', { event_id: evF.event_id }, a));
+});
+step('Thông báo qua Zalo Bot: liên kết bằng mã, gửi tin trong hàng đợi', () => {
+  props.ZALO_BOT_TOKEN = 'bot-test'; props.BOT_FORWARD_KEY = 'fwd';
+  const lc = ok('notify.linkCode', {}, a);
+  const code = lc.code || lc.link_code;
+  assert(/^KN-/.test(code), JSON.stringify(lc));
+  const bad = G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'sai', update: {} }) } });
+  assert.strictEqual(JSON.parse(bad.getContent()).ok, false, 'Sai khóa phải bị từ chối');
+  G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'fwd', update: { message: { chat: { id: 'CHAT_A' }, text: code } } }) } });
+  assert(ok('notify.status', {}, a).enabled || ok('notify.status', {}, a).status === 'active', 'Đã bật thông báo');
+  ok('admin.member.bonus', { member_code: codeA, add: 1 }, owner);
+  G.jobSendNotifications();
+  assert(sentBot.some(m => m.chat_id === 'CHAT_A'), 'Có tin bot gửi tới An');
+});
+step('Admin khóa tài khoản → không gọi được API', () => {
+  ok('admin.member.lock', { member_code: codeA, reason: 'thử' }, owner);
+  assert.strictEqual(err('invite.list', {}, a), 'FORBIDDEN');
+  ok('admin.member.unlock', { member_code: codeA }, owner);
+});
+step('Job định kỳ và báo cáo chạy không lỗi', () => {
+  G.jobExpireInvitations(); G.jobMemberships(); G.jobEvents(); G.jobCleanup(); G.jobRecomputeSuggestions(); G.installTriggers();
+  G.jobBuildStats();
+});
+step('Xóa tài khoản: cần xác nhận XOA', () => {
+  assert(err('account.delete', { confirm: 'x' }, b));
+  ok('account.delete', { confirm: 'XOA' }, b);
+  assert(!G.rows_('Profiles').some(p => String(p.member_code) === codeB));
+});
+console.log('\n' + passed + ' bước đạt.');
