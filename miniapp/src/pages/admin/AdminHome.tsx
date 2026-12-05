@@ -1,12 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Icon, useNavigate } from 'zmp-ui';
-import { useSession } from '../../lib/session';
-import { Empty, Screen } from '../../components/ui';
+import { api } from '../../lib/api';
+import { Account, useSession } from '../../lib/session';
+import { Btn, Empty, Field, Screen, TextInput, useAction } from '../../components/ui';
 
 export default function AdminHome() {
-  const { isStaff, isAdmin, account } = useSession();
+  const { isStaff, isAdmin, account, setAccountData } = useSession();
   const navigate = useNavigate();
+  const { busy, run } = useAction();
+  const [pin, setPin] = useState('');
   if (!isStaff) return <Screen title="Quản trị"><Empty text="Bạn không có quyền vào trang này." /></Screen>;
+  if (!account?.elevated) {
+    return (
+      <Screen title="Quản trị CLB" back={!!account?.member_code} nav={!account?.member_code}>
+        {account?.pin_set === false
+          ? <div className="alert">Tài khoản chưa có PIN quản trị. Chủ CLB mở Google Sheet → menu Góc Kết Nối → Đặt PIN quản trị.</div>
+          : <div className="muted" style={{ marginBottom: 12 }}>Nhập PIN quản trị để mở các chức năng quản lý (hiệu lực 6 giờ).</div>}
+        <Field label="PIN"><TextInput type="password" inputMode="numeric" value={pin} onChange={v => setPin(v.replace(/\D/g, ''))} maxLength={12} /></Field>
+        <Btn busy={busy} disabled={pin.length < 6} onClick={async () => {
+          const r = await run(() => api<Account>('auth.pin', { pin }));
+          if (r) { setAccountData(r); setPin(''); }
+        }}>Mở khóa</Btn>
+      </Screen>
+    );
+  }
   const items = [
     { to: '/admin/review', icon: 'zi-user-check', t: 'Duyệt hồ sơ', d: 'Hồ sơ mới hoặc vừa sửa' },
     { to: '/admin/leads', icon: 'zi-add-user', t: 'Khách đăng ký', d: 'Liên hệ, tư vấn, nâng hội viên' },

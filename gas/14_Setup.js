@@ -15,6 +15,9 @@ function onOpen() {
     .addItem('Tạo mã kích hoạt cho hội viên đang chọn (tab Members)', 'menuActivationCode')
     .addItem('Cộng lượt kết nối cho hội viên đang chọn (tab Members)', 'menuBonus')
     .addSeparator()
+    .addItem('Đặt PIN quản trị cho chủ CLB', 'menuSetOwnerPin')
+    .addItem('Đặt PIN quản trị cho CTV/admin đang chọn (tab Members)', 'menuSetStaffPin')
+    .addSeparator()
     .addItem('Nhập dữ liệu hội viên cũ (tab Import_Legacy)', 'menuImportLegacy')
     .addItem('Cập nhật báo cáo ngay', 'jobBuildStats')
     .addItem('Tính lại toàn bộ gợi ý', 'menuRecomputeAll')
@@ -137,6 +140,26 @@ function menuBonus() {
   const res = apiAdminMemberBonus_(sheetCtx_(), { member_code: m.member_code, add: Number(r.getResponseText()) });
   toast_('Lượt: ' + res.quota.connections_used + '/' + res.quota.connections_max);
 }
+function askPin_(who) {
+  const r = ui_().prompt('PIN quản trị cho ' + who, 'Nhập 6–12 chữ số. Người này nhập PIN trong Mini App để mở trang quản trị.', ui_().ButtonSet.OK_CANCEL);
+  return r.getSelectedButton() === ui_().Button.OK ? r.getResponseText().trim() : '';
+}
+function menuSetOwnerPin() {
+  const zid = String(cfg_('owner_zalo_id') || '');
+  if (!zid) throw new Error('Chưa có owner_zalo_id trong tab Config');
+  const pin = askPin_('chủ CLB'); if (!pin) return;
+  setStaffPin_(zid, pin);
+  toast_('Đã đặt PIN cho chủ CLB');
+}
+function menuSetStaffPin() {
+  const m = selectedRecord_('Members');
+  if (STAFF_ROLES.indexOf(m.role) < 0) throw new Error('Hội viên #' + m.member_code + ' không phải CTV/admin (cột role)');
+  if (!m.zalo_id) throw new Error('Hội viên #' + m.member_code + ' chưa kích hoạt Zalo');
+  const pin = askPin_('#' + m.member_code + ' ' + m.full_name); if (!pin) return;
+  setStaffPin_(String(m.zalo_id), pin);
+  toast_('Đã đặt PIN cho #' + m.member_code);
+}
+
 function menuRecomputeAll() {
   jobRecomputeSuggestions();
   toast_('Đã tính lượt đầu. Nếu còn người chưa tính, hệ thống tự chạy tiếp sau 1 phút.');

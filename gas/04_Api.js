@@ -10,6 +10,7 @@
 const ROUTES = {
   'auth.login': { fn: apiAuthLogin_, auth: 'none', write: true },
   'auth.me': { fn: apiAuthMe_, auth: 'login' },
+  'auth.pin': { fn: apiAuthPin_, auth: 'login' },
   'auth.phone': { fn: apiAuthPhone_, auth: 'login', write: true },
   'auth.activate': { fn: apiAuthActivate_, auth: 'login', write: true },
   'meta.catalogs': { fn: apiMetaCatalogs_, auth: 'none' },
@@ -82,9 +83,9 @@ function doPost(e) {
     if (route.write) {
       const lock = LockService.getScriptLock();
       if (!lock.tryLock(20000)) throw apiError_('SERVER_BUSY', 'Hệ thống đang bận, vui lòng thử lại');
-      try { result = route.fn(ctx, data); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+      try { result = route.fn(ctx, data, req.token); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
     } else {
-      result = route.fn(ctx, data);
+      result = route.fn(ctx, data, req.token);
     }
     return jsonOut_({ ok: true, data: result === undefined ? null : result });
   } catch (err) {
@@ -112,6 +113,7 @@ function authorize_(route, token) {
     case 'admin': if (ADMIN_ROLES.indexOf(ctx.role) < 0) throw apiError_('FORBIDDEN', 'Chỉ admin'); break;
     case 'owner': if (ctx.role !== ROLE.OWNER) throw apiError_('FORBIDDEN', 'Chỉ admin chính'); break;
   }
+  if (['staff', 'admin', 'owner'].indexOf(route.auth) >= 0 && !ctx.elevated) throw apiError_('PIN_REQUIRED', 'Nhập PIN quản trị để tiếp tục');
   if (route.terms && m && !hasCurrentTerms_(m.member_code)) throw apiError_('CONSENT_REQUIRED', 'Vui lòng đồng ý điều khoản trước');
   return ctx;
 }

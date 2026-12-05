@@ -32,7 +32,7 @@ function zaloPhone_(accessToken, phoneToken) {
   });
   const body = parseJson_(res.getContentText(), {});
   const num = body && body.data && body.data.number;
-  if (!num) throw apiError_('VALIDATION', 'Không lấy được số điện thoại từ Zalo');
+  if (!num) throw apiError_('VALIDATION', 'Zalo chưa cho lấy số tự động. Vui lòng nhập số điện thoại tay.');
   return normalizePhone_(num);
 }
 
@@ -52,22 +52,64 @@ function isActiveMember_(member) {
 }
 
 /** auth.login: nhận access token Zalo, trả session_token và thông tin tài khoản. */
+/**
+ * auth.login. Zalo chặn API thông tin người dùng khi gọi từ IP ngoài Việt Nam (lỗi -501),
+ * mà máy chủ Google đặt ở nước ngoài, nên app gửi ID người dùng lấy bằng getUserID() trên máy.
+ * Bảo vệ: hội viên phải kích hoạt bằng mã một lần; vai trò quản trị phải nhập PIN (auth.pin).
+ * Nếu Config zalo_verify = TRUE (khi có máy chủ chuyển tiếp ở Việt Nam) thì xác minh qua Zalo.
+ */
 function apiAuthLogin_(ctx, data) {
-  if (!data.access_token) throw apiError_('VALIDATION', 'Thiếu access_token');
-  const z = zaloMe_(data.access_token);
-  const member = memberByZalo_(z.id);
+  let zid = String(data.user_id || '').trim();
+  let name = '';
+  if (bool_(cfg_('zalo_verify')) && data.access_token) {
+    const z = zaloMe_(data.access_token);
+    zid = z.id; name = z.name;
+  }
+  if (!/^[0-9]{6,32}$/.test(zid)) throw apiError_('UNAUTHORIZED', 'Không lấy được ID Zalo. Hãy mở app trong Zalo và thử lại.');
+  const member = memberByZalo_(zid);
   const token = randomToken_();
   const hash = sha256_(token);
-  insert_('Sessions', { token_hash: hash, zalo_id: z.id, member_code: member ? member.member_code : '', expires_at: addDaysIso_(SESSION_HOURS / 24) });
-  CacheService.getScriptCache().put('s_' + hash, JSON.stringify({ zalo_id: z.id }), 21600);
-  return { session_token: token, account: accountInfo_(z.id, z.name) };
+  insert_('Sessions', { token_hash: hash, zalo_id: zid, member_code: member ? member.member_code : '', expires_at: addDaysIso_(SESSION_HOURS / 24) });
+  CacheService.getScriptCache().put('s_' + hash, JSON.stringify({ zalo_id: zid }), 21600);
+  return { session_token: token, account: accountInfo_(zid, name, false) };
+}
+
+/** PIN quản trị: lưu băm trong Script Properties theo Zalo ID, đặt từ menu trên Google Sheet. */
+function pinKey_(zaloId) { return 'PIN_' + zaloId; }
+function hasPin_(zaloId) { return !!PropertiesService.getScriptProperties().getProperty(pinKey_(zaloId)); }
+
+/** auth.pin: nhập PIN để mở quyền quản trị trong 6 giờ. Sai 5 lần khóa 30 phút. */
+function apiAuthPin_(ctx, data, token) {
+  if (STAFF_ROLES.indexOf(ctx.role) < 0) throw apiError_('FORBIDDEN', 'Tài khoản không có quyền quản trị');
+  const stored = PropertiesService.getScriptProperties().getProperty(pinKey_(ctx.zaloId));
+  if (!stored) throw apiError_('PIN_NOT_SET', 'Chưa có PIN. Chủ CLB đặt PIN cho bạn trên Google Sheet (menu Góc Kết Nối).');
+  const cache = CacheService.getScriptCache();
+  const fk = 'pin_fail_' + ctx.zaloId;
+  const fails = Number(cache.get(fk) || 0);
+  if (fails >= 5) throw apiError_('RATE_LIMITED', 'Nhập sai PIN quá 5 lần. Thử lại sau 30 phút.');
+  if (sha256_(ctx.zaloId + ':' + String(data.pin || '')) !== stored) {
+    cache.put(fk, String(fails + 1), 1800);
+    log_(ctx.zaloId, 'pin_failed', ctx.code, '');
+    throw apiError_('INVALID_PIN', 'PIN không đúng');
+  }
+  cache.remove(fk);
+  cache.put('elev_' + sha256_(token), '1', 21600);
+  log_(ctx.zaloId, 'pin_ok', ctx.code, '');
+  return accountInfo_(ctx.zaloId, '', true);
+}
+
+/** Đặt PIN (gọi từ menu Sheet). */
+function setStaffPin_(zaloId, pin) {
+  if (!/^[0-9]{6,12}$/.test(String(pin))) throw new Error('PIN phải là 6–12 chữ số');
+  PropertiesService.getScriptProperties().setProperty(pinKey_(zaloId), sha256_(zaloId + ':' + pin));
 }
 
 /** Thông tin tài khoản trả về cho app: vai trò, hạn, trạng thái hồ sơ, điều khoản. */
-function accountInfo_(zaloId, zaloName) {
+function accountInfo_(zaloId, zaloName, elevated) {
   const m = memberByZalo_(zaloId);
   const role = roleOf_(m, zaloId);
   const info = { zalo_id: zaloId, name: zaloName || (m && m.full_name) || '', role: role, member_code: m ? String(m.member_code) : '' };
+  if (STAFF_ROLES.indexOf(role) >= 0) { info.elevated = !!elevated; info.pin_set = hasPin_(zaloId); }
   if (m) {
     const p = byKey_('Profiles', 'member_code', m.member_code);
     const termsOk = !!find_('Consents', r => String(r.member_code) === String(m.member_code) && r.doc_type === 'terms' && String(r.version) === cfg_('terms_version'));
@@ -102,10 +144,11 @@ function resolveSession_(token) {
     cache.put('s_' + hash, JSON.stringify({ zalo_id: zaloId }), 3600);
   }
   const member = memberByZalo_(zaloId);
-  return { zaloId: zaloId, member: member, role: roleOf_(member, zaloId), code: member ? String(member.member_code) : '' };
+  return { zaloId: zaloId, member: member, role: roleOf_(member, zaloId), code: member ? String(member.member_code) : '',
+    elevated: !!cache.get('elev_' + hash) };
 }
 
-function apiAuthMe_(ctx) { return accountInfo_(ctx.zaloId); }
+function apiAuthMe_(ctx) { return accountInfo_(ctx.zaloId, '', ctx.elevated); }
 
 /** auth.phone: lưu số điện thoại Zalo (cho khách đăng ký hoặc hội viên). */
 function apiAuthPhone_(ctx, data) {
@@ -135,7 +178,7 @@ function apiAuthActivate_(ctx, data) {
   // gắn lại phiên hiện tại
   filter_('Sessions', s => String(s.zalo_id) === String(ctx.zaloId)).forEach(s => update_('Sessions', s, { member_code: m.member_code }));
   log_(ctx.zaloId, 'activate', m.member_code, code);
-  return accountInfo_(ctx.zaloId);
+  return accountInfo_(ctx.zaloId, '', ctx.elevated);
 }
 
 /** Tạo mã kích hoạt cho một hồ sơ (dùng trong admin và menu Sheet). */

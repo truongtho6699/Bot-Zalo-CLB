@@ -151,7 +151,10 @@ Chạy thử trên máy: `npm run dev` (ngoài Zalo sẽ không có access token
 ## 4. Kiểm tra trước khi phát hành
 
 1. **Kiểm thử tự động** (máy dev): `node tests/gas-smoke.test.js` → 16 bước đạt.
-2. **Chủ CLB**: mở Mini App một lần. Trong tab `Sessions` của Sheet, lấy `zalo_id` mới nhất của bạn, dán vào `owner_zalo_id` (tab Config). Mở lại app → mục Tôi thấy **Quản trị CLB**.
+2. **Chủ CLB**: mở Mini App một lần. Trong tab `Sessions` của Sheet, lấy `zalo_id` mới nhất của bạn, dán vào `owner_zalo_id` (tab Config). Trên Sheet chọn menu **Góc Kết Nối → Đặt PIN quản trị cho chủ CLB** (6–12 chữ số). Mở lại app → mục Tôi → **Quản trị CLB** → nhập PIN.
+   CTV/admin: đặt cột `role` trong tab Members, rồi chọn dòng đó và dùng menu **Đặt PIN quản trị cho CTV/admin đang chọn**.
+
+> **Vì sao cần PIN:** Zalo chặn API xác minh người dùng khi gọi từ IP ngoài Việt Nam (lỗi -501), mà máy chủ Google Apps Script đặt ở nước ngoài. App vì vậy gửi ID Zalo lấy trên máy (`getUserID`). Hội viên vẫn phải kích hoạt bằng mã một lần; vai trò quản trị phải thêm PIN. Khi có máy chủ chuyển tiếp ở Việt Nam, đặt `zalo_verify = TRUE` trong Config để xác minh qua Zalo. Nút "Lấy số từ Zalo" cũng bị chặn vì lý do này, nên người dùng nhập số tay.
 3. **Hội viên thử**: Quản trị → Hội viên → *Tạo hội viên và mã kích hoạt* → dùng Zalo khác nhập mã → đồng ý điều khoản → hoàn thiện hồ sơ, tải ảnh chính → gửi duyệt.
 4. **Duyệt**: Quản trị → Duyệt hồ sơ. Sau tối đa 10 phút (job tính gợi ý) hội viên thấy gợi ý.
 5. **Lời mời**: gửi lời mời kèm lời nhắn có số điện thoại → phải bị chặn. Gửi lời nhắn bình thường → bên kia đồng ý → mở hồ sơ đầy đủ, ảnh gốc có watermark mã người xem, nút Nhắn Zalo.

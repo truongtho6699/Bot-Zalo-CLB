@@ -111,7 +111,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
@@ -143,18 +143,24 @@ step('Cài đặt lần đầu tạo đủ tab và danh mục', () => {
   assert(mainSS.getSheetByName('Members'));
   assert(G.rows_('Catalogs').filter(r => r.catalog === 'province').length === 34);
   assert.strictEqual(G.rows_('Config').find(r => r.key === 'max_connections_lifetime_female').value, '10');
-  G.setCfg_('owner_zalo_id', 'Z_OWNER');
+  G.setCfg_('owner_zalo_id', '1000000001');
   G.setCfg_('show_match_score', 'FALSE');
 });
 
-zaloUsers = { t_owner: { id: 'Z_OWNER', name: 'Chủ CLB' }, t_a: { id: 'Z_A', name: 'An' }, t_b: { id: 'Z_B', name: 'Bình' }, t_guest: { id: 'Z_G', name: 'Khách' } };
+zaloUsers = { t_owner: { id: '1000000001', name: 'Chủ CLB' }, t_a: { id: '1000000002', name: 'An' }, t_b: { id: '1000000003', name: 'Bình' }, t_guest: { id: '1000000004', name: 'Khách' } };
+const uid = t => ({ user_id: zaloUsers[t] ? zaloUsers[t].id : t });
 let owner, a, b, guest, codeA, codeB;
-step('Đăng nhập: owner, khách', () => {
-  owner = ok('auth.login', { access_token: 't_owner' }).session_token;
-  guest = ok('auth.login', { access_token: 't_guest' });
+step('Đăng nhập bằng ID Zalo; quản trị phải nhập PIN', () => {
+  owner = ok('auth.login', uid('t_owner')).session_token;
+  assert.strictEqual(err('admin.lead.list', {}, owner), 'PIN_REQUIRED');
+  assert.strictEqual(err('auth.pin', { pin: '123456' }, owner), 'PIN_NOT_SET');
+  G.setStaffPin_('1000000001', '246810');
+  assert.strictEqual(err('auth.pin', { pin: '000000' }, owner), 'INVALID_PIN');
+  assert(ok('auth.pin', { pin: '246810' }, owner).elevated);
+  guest = ok('auth.login', uid('t_guest'));
   assert.strictEqual(guest.account.role, 'guest');
   guest = guest.session_token;
-  assert.strictEqual(err('auth.login', { access_token: 'bad' }), 'UNAUTHORIZED');
+  assert.strictEqual(err('auth.login', { user_id: 'bad' }), 'UNAUTHORIZED');
 });
 step('Khách để lại thông tin, không xem được gợi ý', () => {
   ok('lead.create', { full_name: 'Khách Một', phone: '0901234567', gender: 'male', consent: true, photo: IMG }, guest);
@@ -166,8 +172,8 @@ step('Admin tạo 2 hội viên kèm mã kích hoạt; khách nhập mã', () =>
   const rb = ok('admin.member.create', { full_name: 'Trần Thị Bình', phone: '0922222222', gender: 'female', package_code: 'G6' }, owner);
   codeA = ra.member_code; codeB = rb.member_code;
   assert(ra.message.indexOf(ra.activation_code) > 0);
-  a = ok('auth.login', { access_token: 't_a' }).session_token;
-  b = ok('auth.login', { access_token: 't_b' }).session_token;
+  a = ok('auth.login', uid('t_a')).session_token;
+  b = ok('auth.login', uid('t_b')).session_token;
   assert.strictEqual(err('auth.activate', { code: 'SAIMA' }, a), 'INVALID_CODE');
   ok('auth.activate', { code: ra.activation_code }, a);
   ok('auth.activate', { code: rb.activation_code }, b);

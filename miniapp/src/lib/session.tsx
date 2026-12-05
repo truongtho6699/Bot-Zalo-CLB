@@ -1,6 +1,6 @@
 /** Phiên đăng nhập, thông tin tài khoản và danh mục dùng chung toàn app. */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getAccessToken, nativeStorage } from 'zmp-sdk/apis';
+import { getAccessToken, getUserID, nativeStorage } from 'zmp-sdk/apis';
 import { api, errorText, setSessionToken, setUnauthorizedHandler } from './api';
 
 export type Quota = {
@@ -11,6 +11,7 @@ export type Account = {
   zalo_id: string; name: string; role: 'guest' | 'member' | 'ctv' | 'admin' | 'owner'; member_code: string;
   status?: string; expires_at?: string; active?: boolean; gender?: string; profile_status?: string;
   terms_ok?: boolean; quota?: Quota; notify?: string; lead_status?: string;
+  elevated?: boolean; pin_set?: boolean;
 };
 export type CatalogItem = { code: string; label: string; parent: string };
 export type Meta = {
@@ -21,7 +22,7 @@ export type Meta = {
 
 type Ctx = {
   ready: boolean; error: string; account: Account | null; meta: Meta | null;
-  refresh: () => Promise<void>; relogin: () => Promise<void>;
+  refresh: () => Promise<void>; relogin: () => Promise<void>; setAccountData: (a: Account) => void;
   label: (catalog: string, code: string) => string;
   isStaff: boolean; isAdmin: boolean;
 };
@@ -62,10 +63,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async () => {
     setError('');
     try {
-      const accessToken = await getAccessToken();
+      // Zalo chặn xác minh token từ máy chủ ngoài Việt Nam, nên gửi ID người dùng lấy trên máy.
+      const userId = await getUserID({});
+      let accessToken = '';
+      try { accessToken = await getAccessToken(); } catch (e) { /* không bắt buộc */ }
       const cachedMeta = saved.current && saved.current.meta && Date.now() - saved.current.metaAt < META_TTL ? saved.current.meta : null;
       const [res, m] = await Promise.all([
-        api<{ session_token: string; account: Account }>('auth.login', { access_token: accessToken }),
+        api<{ session_token: string; account: Account }>('auth.login', { user_id: userId, access_token: accessToken }),
         cachedMeta ? Promise.resolve(cachedMeta) : api<Meta>('meta.catalogs'),
       ]);
       setSessionToken(res.session_token);
@@ -118,6 +122,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const role = account?.role || 'guest';
   const value: Ctx = {
     ready, error, account, meta, refresh, relogin: login, label,
+    setAccountData: (a: Account) => { setAccount(a); if (saved.current) persist(saved.current.token, a, saved.current.meta, saved.current.metaAt); },
     isStaff: ['ctv', 'admin', 'owner'].includes(role),
     isAdmin: ['admin', 'owner'].includes(role),
   };
