@@ -2,21 +2,23 @@
 
 /** Gọi Graph API của Zalo để lấy Zalo ID từ access token của Mini App. */
 function zaloMe_(accessToken) {
-  const headers = { access_token: accessToken };
   const appSecret = secret_('ZALO_APP_SECRET');
+  const withProof = { access_token: accessToken };
   if (appSecret) {
     const sig = Utilities.computeHmacSha256Signature(accessToken, appSecret);
-    headers.appsecret_proof = sig.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+    withProof.appsecret_proof = sig.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
   }
   // Token lấy không cần người dùng đồng ý chỉ đọc được id; tên/ảnh cần quyền scope.userInfo.
+  const tries = [[withProof, 'id,name,picture'], [withProof, 'id']];
+  if (appSecret) tries.push([{ access_token: accessToken }, 'id']);
   let last = null;
-  for (const fields of ['id,name,picture', 'id']) {
-    const res = UrlFetchApp.fetch('https://graph.zalo.me/v2.0/me?fields=' + fields, { headers: headers, muteHttpExceptions: true });
+  for (const t of tries) {
+    const res = UrlFetchApp.fetch('https://graph.zalo.me/v2.0/me?fields=' + t[1], { headers: t[0], muteHttpExceptions: true });
     const body = parseJson_(res.getContentText(), {});
     if (res.getResponseCode() === 200 && body.id) {
       return { id: String(body.id), name: body.name || '', avatar: (body.picture && body.picture.data && body.picture.data.url) || '' };
     }
-    last = { http: res.getResponseCode(), error: body.error, message: body.message };
+    last = { http: res.getResponseCode(), error: body.error, message: body.message, proof: !!t[0].appsecret_proof, fields: t[1] };
   }
   log_('zalo', 'me_failed', '', JSON.stringify(last).slice(0, 300));
   throw apiError_('UNAUTHORIZED', 'Không xác minh được tài khoản Zalo (mã ' + (last && (last.error || last.http)) + ')');
