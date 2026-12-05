@@ -15,7 +15,7 @@ Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm que
 | [Đề xuất phương án 15 triệu](docs/nghiep-vu/04-de-xuat-phuong-an-15-trieu.md) | Phương án 1 (gói cơ bản) và Phương án 2 (đủ V1, hỗ trợ 1 triệu/tháng trong 11 tháng rồi bàn giao mã nguồn), so sánh, báo giá phần mở rộng, chi tiết CR |
 | [Script Figma](design/figma-scripter/) | Script chạy bằng plugin Scripter để hoàn thiện Design System trong Figma |
 
-Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 28/11/2026; khi bản gốc thay đổi cần xuất lại.
+Bản gốc đang được chỉnh sửa ở [Claude Docs (đặc tả)](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW) và Google Docs "Tài liệu nghiệp vụ CLB Kết nối V1". Các file trong `docs/` là bản xuất ngày 05/12/2026; khi bản gốc thay đổi cần xuất lại.
 
 ## Kiến trúc V1
 
@@ -36,9 +36,11 @@ flowchart LR
 
 ## Quy tắc chính
 
-- Gửi tối đa 5 và nhận tối đa 5 lời mời mỗi ngày; lời mời hết hạn sau 5 ngày; bị từ chối thì chờ 30 ngày mới mời lại cùng người.
-- Tối đa 5 kết nối được chấp thuận trọn đời (CR-005: áp dụng cho hội viên nam, chờ CLB chốt cho hội viên nữ); Admin cấp lượt bổ sung.
-- Trước khi đồng ý chỉ thấy ảnh mờ, tuổi, địa bàn; sau khi đồng ý mở hồ sơ đầy đủ và SĐT Zalo.
+- Gửi tối đa 4 và nhận tối đa 4 lời mời mỗi ngày; lời mời hết hạn sau 5 ngày; bị từ chối thì chờ 30 ngày mới mời lại cùng người.
+- Hội viên nam tối đa 4 kết nối được chấp thuận trọn đời (mức cho hội viên nữ chờ CLB chốt); Admin cấp lượt bổ sung.
+- Trước khi đồng ý chỉ thấy ảnh theo chế độ người đăng chọn (mờ 90%, mờ nhẹ 30% hoặc công khai), tuổi, địa bàn, đoạn giới thiệu; không hiện % phù hợp. Sau khi đồng ý mở hồ sơ đầy đủ và link Zalo; không trò chuyện trong app.
+- Sự kiện: admin tạo sự kiện, hội viên đăng ký tham dự trong Mini App.
+- Quy mô: ổn định đến khoảng 3.000 hội viên; vượt mức thì chuyển sang cơ sở dữ liệu chuyên dụng.
 - Hội viên từ 18 tuổi, đồng ý điều khoản theo Luật Bảo vệ dữ liệu cá nhân 91/2025 và Nghị định 356/2025.
 
 ## Quyền sở hữu

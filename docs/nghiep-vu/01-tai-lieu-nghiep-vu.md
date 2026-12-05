@@ -15,7 +15,9 @@ CLB có ứng dụng riêng ngay trong Zalo. Hội viên chủ động cập nh�
 HỘI VIÊN → Đăng ký → Kích hoạt → Tạo hồ sơ → Chờ duyệt → Xem gợi ý → Gửi lời mời → Hai bên đồng ý → Liên hệ qua Zalo.
 
 ## Bước 1\. Tiếp nhận khách đăng ký
-* Khách: mở Mini App bằng đường dẫn hoặc mã QR; xem giới thiệu, giá gói và gửi thông tin đăng ký.  
+* Khách: mở Mini App bằng đường dẫn hoặc mã QR; xem giới thiệu, giá gói và gửi thông tin đăng ký, ảnh.  
+  * *Bổ sung thêm nút khi tải ảnh lên cho phép member lựa chọn Công khai ảnh/Làm mờ Ảnh*  
+    *\- làm mờ (mờ ít 30%)/hoặc show toàn bộ ảnh cho người dùng (đối tượng nữ).*  
 * CTV: tiếp nhận danh sách, liên hệ tư vấn và cập nhật tình trạng chăm sóc.  
 * Admin: xác nhận phí thu ngoài ứng dụng, chọn gói và kích hoạt hoặc cấp mã kích hoạt.  
 * Hệ thống: tính thời hạn gói, lưu lịch sử và chuyển khách thành hội viên.
@@ -27,12 +29,12 @@ HỘI VIÊN → Đăng ký → Kích hoạt → Tạo hồ sơ → Chờ duyệt
 
 ## Bước 3\. Gợi ý người phù hợp
 * Hội viên chọn độ tuổi, khu vực, nghề nghiệp, tính cách và những tiêu chí quan tâm; có thể đặt tiêu chí bắt buộc.  
-* Hệ thống so sánh mong muốn từ cả hai phía, gợi ý các hồ sơ phù hợp và cho phép lọc theo tuổi, tỉnh/thành.  
+* Hệ thống so sánh mong muốn từ cả hai phía, gợi ý các hồ sơ phù hợp và cho phép lọc theo giới tính, tuổi, xã,tỉnh/thành khu vực, thông tin khác.  
 * Trước khi kết nối, chỉ hiển thị mã hồ sơ, ảnh mờ, tuổi, tỉnh/thành và điểm phù hợp. Điểm này không phải xác suất thành công của mối quan hệ.
 
 ## Bước 4\. Gửi lời mời và làm quen
 * Hội viên A gửi lời mời kèm lời nhắn ngắn; hội viên B nhận và chọn đồng ý hoặc từ chối.  
-* Nếu đồng ý: hệ thống tạo kết nối, mở thông tin đã được phép chia sẻ và nút liên hệ qua Zalo. (ở mục này, hội viên có thể nói chuyện trực tiếp trên mini app không? nếu nói chuyện phù hợp thì sẽ tự share zalo?)  
+* Nếu đồng ý: hệ thống tạo kết nối, mở thông tin đã được phép chia sẻ và nút liên hệ qua Zalo. (ở mục này, hội viên có thể nói chuyện trực tiếp trên mini app không? nếu nói chuyện phù hợp thì sẽ tự share zalo?) Không nói chuyện trên mini app, chia sẻ link id zalo để liên hệ.  
 * Nếu từ chối hoặc hết hạn: không mở thông tin riêng. CLB không cần đứng giữa giới thiệu từng cặp.
 
 ## Bước 5\. Duy trì, gia hạn và xử lý phản ánh
@@ -40,7 +42,7 @@ HỘI VIÊN → Đăng ký → Kích hoạt → Tạo hồ sơ → Chờ duyệt
 * Admin xác nhận gia hạn hoặc xử lý khóa tài khoản; hội viên có thể chặn, hủy kết nối, báo cáo và yêu cầu xóa dữ liệu.
 
 # 3\. Minh họa tình huống làm quen
-Ví dụ giả lập: Hội viên A (mã 1028, 32 tuổi, Ninh Bình) tìm người 27–34 tuổi ở khu vực lân cận, coi trọng trách nhiệm gia đình. Hệ thống gợi ý B (mã 2045, 29 tuổi) với điểm minh họa 86%.
+Ví dụ giả lập: Hội viên A (mã 1028, 32 tuổi, Ninh Bình) tìm người 27–34 tuổi ở khu vực lân cận, coi trọng trách nhiệm gia đình. Hệ thống gợi ý B (mã 2045, 29 tuổi) với điểm minh họa 86% (không hiển thị điểm minh họa, hiển thị thông tin giới thiệu.
 
 A gửi lời mời → B xem hồ sơ giới hạn của A → B đồng ý → Hai bên xem ảnh rõ và thông tin được chia sẻ → Chủ động liên hệ qua Zalo.
 
@@ -111,7 +113,8 @@ Các khung trên là phác thảo bằng chữ, dữ liệu giả lập, chưa p
 * CTV: chăm sóc khách đăng ký, cập nhật trạng thái, duyệt hồ sơ được phân công; không tự nâng quyền hoặc khóa tài khoản.  
 * Admin: quản lý hội viên, gói, mã kích hoạt, gia hạn, kiểm duyệt và xử lý vi phạm.  
 * Owner: quản lý quyền Admin/CTV, cấu hình và tài khoản thuộc CLB.  
-* Báo cáo: hội viên mới/còn hạn/sắp hết hạn, khách đăng ký, tỷ lệ chuyển đổi, lời mời, kết nối và doanh thu thực thu theo xác nhận của CLB.
+* Báo cáo: hội viên mới/còn hạn/sắp hết hạn, khách đăng ký, tỷ lệ chuyển đổi, lời mời, kết nối và doanh thu thực thu theo xác nhận của CLB  
+* Tạosự kiện thời gian,địađiểm … chi memberđăngký thamdự..
 
 ## Phác thảo 3 – Màn hình quản trị
 ┌───────────────────────────────────┐
@@ -132,6 +135,16 @@ Các khung trên là phác thảo bằng chữ, dữ liệu giả lập, chưa p
 
 └───────────────────────────────────┘
 
+BỔ SUNG : Báo cáo :
+
+\-         Có bao nhiêu cặp đang kết nối ( hiển thị mã )  
+\-         Vào từng user sẽ xem được lời đề nghị kết nối bao nhiêu lần và bị từ chối bao nhiêu lần  
+\-         Xem số lượt sắp hết trong gói tham gia ( ví dụ hiển thị 3/4 )  
+\-         Hiển thị các thành viên mới ( nam/nữ ) trong tháng  
+\-         Danh sách mã hồ sơ nam hết lượt ( ví dụ hết 3 lượt thì sẽ hiển thị \*sắp hết lượt\* , còn hết 4 lượt rồi thì hiển thị \* đã hết lượt \*
+
+\- Quẩn trị tạo sự kiện: Thời gian, địa điểm, thông tin để các member đăng ký tham dự trên mini app.
+
 Dữ liệu minh họa. Giao diện quản trị trên máy tính là phương án mở rộng riêng; bản cơ sở có chức năng quản trị trong Mini App.
 
 ![Hình minh họa](images/image1.png)
@@ -144,11 +157,9 @@ Dữ liệu minh họa. Giao diện quản trị trên máy tính là phương �
 * Cách bật thông báo: trong Mini App, hội viên bấm “Bật thông báo”, hệ thống mở chat với Zalo Bot của CLB kèm mã liên kết dùng một lần (hết hạn sau 15 phút). Hội viên gửi mã cho bot, hệ thống ghép mã hồ sơ với tài khoản Zalo. Hội viên tắt thông báo bằng cách nhắn “TẮT” cho bot hoặc trong mục Tài khoản; người chưa bật vẫn thấy chấm đỏ trong ứng dụng.
 
 # 7\. Quy định hội viên theo phương án đã chốt V1
-* Gửi tối đa 5 lời mời/ngày; nhận tối đa 5 lời mời/ngày.  
+* Gửi tối đa 4 lời mời/ngày; nhận tối đa 4 lời mời/ngày.  
 * Lời mời hết hạn sau 5 ngày; sau khi bị từ chối, phải chờ 30 ngày mới được mời lại nếu đủ điều kiện. ( sau khi bị từ chối, cả 2 user thay đổi trạng thái và có thể quan tâm hồ sơ khác nếu đủ điều kiện )  
-*   
-* Tối đa 5 kết nối được chấp thuận trọn đời ( cho user nam ) , trừ lượt bổ sung do Admin cấp. Hủy không hoàn lượt, gia hạn không tự tăng lượt. ( Tối đa 5 lượt kết nối trọn đời, nếu hết 5 lượt, User bấm quan tâm, hệ thống trả về “Bạn đã hết lượt kết nối, vui lòng liên hệ Admin để được hỗ trợ”  
-*   
+* Tối đa 4 kết nối được chấp thuận trọn đời ( cho user nam ) , trừ lượt bổ sung do Admin cấp. Hủy không hoàn lượt, gia hạn không tự tăng lượt. ( Tối đa 4 lượt kết nối trọn đời, nếu hết 4 lượt, User bấm quan tâm, hệ thống trả về “Bạn đã hết lượt kết nối, vui lòng liên hệ Admin để được hỗ trợ”  
 * Hết hạn gói: không tạo kết nối mới nhưng vẫn xem kết nối còn hiệu lực.
 
 CLB cần công khai quyền lợi trước khi thu phí. Phương án đổi lượt theo gói hoặc hoàn lượt khi có gian lận là nội dung cần phê duyệt riêng.
@@ -243,3 +254,54 @@ Lộ trình đề xuất: Zalo cơ sở → Web quản trị/web hội viên →
 * Phạm vi, chi phí xây dựng, vận hành, bảo trì, nghiệm thu và lựa chọn mở rộng.
 
 Tài liệu phục vụ trao đổi và xác nhận nhu cầu. Các hạng mục mở rộng cần báo giá và nghiệm thu riêng. Chưa phải báo giá, cam kết tiến độ hay xác nhận được Zalo xét duyệt. Chi tiết kỹ thuật tham chiếu Thẻ 1 và Thẻ 2\.
+
+# 13\. Trao đổi các nội dung với CLB
+1. Tối đa bao nhiêu thành viên cho mô hình này, nếu vượt quá thì khắc phục sao? Ở đây đang dự kiến 3000 hội viên ?
+
+*→ Dự kiến hoạt động tốt ổn định ở mức 3000 hội viên, khi vượt quá nâng cấp hệ thống chuyển dữ liệu sang nền tảng khác lưu trữ được nhiều hơn không lưu trên trang tính nữa như cloudfrale, supabase* 
+
+2. Ảnh làm mờ thì mờ như nào? Ảnh sau khi 2 bên đồng ý thì hiển thị như nào ?
+
+*→ Ảnh mờ nền 90% đen, 2 bên đồng ý tự động hiển thị ảnh do hội viên tải lên, khi KH tải ảnh lên sẽ tạo ngay 1 ảnh nền mờ việc lưu trữ 2 ảnh mở/ảnh gốc khác nhau*
+
+3. Hiện tại đang sử dụng chat bot thông báo? Vậy khi nào thì cần phải chuyển sang thông báo ở zalo OA. Nếu chuyền sang OA chi phí dự kiến thế nào? Zalo Bot có phí gì không ? Có giới hạn bao nhiêu tin nhắn / user / ngày/ hay trên tổng tài khoản không?
+
+*→ Không bắt buộc phải chuyển sang OA. với tin nhắn OA gửi ra không giới hạn, chỉ mất phí.*
+
+*Chi phí gửi tin OA theo chính sách zalo hiện tại ước tính như mục 9\.*
+
+4. Phí Zalo OA trong giá kia bao gồm phí năm đầu rồi đúng ko ? Từ năm thứ 2 sẽ như thế nào? 
+
+*→ Phí OA trả nền tảng, ban đầu nên triển khai theo dang bot gửi thông tin cho KH tránh mất phí.*
+
+5. Chia rõ clb có 2 hoạt động/ 1 là giao lưu cộng đồng, 2 là giới thiệu người phù hợp ( hiển thị ở phần giới thiệu )
+
+*→ Phần này sẽ có trong mô tả tài liệu giới thiệu chương trình.*
+
+6. Việc gợi ý này có khó khăn hay phát sinh phí không? Và những mục nào phát sinh phí thì bên thiết lập nói rõ
+
+*→ Đang thiết lập miễn phí hoàn toàn, dùng code để xử lý giới thiệu không mất phí.*
+
+7. User khởi tạo 1 năm, sau 1 năm thì phương án sao? Hoặc khu user đề xuất xin thu hồi hồ sơ thì nền tảng xử lý sao ?
+
+*→ Tùy thuộc quy định của CLB, thu hồi cần xóa bỏ toàn bộ thông tin theo quy định về thông tin dữ liệu cá nhân, theo Nghị định 356/2025/NĐ-CP, yêu cầu của chủ thể dữ liệu được thực hiện trong thời hạn 20 ngày*
+
+8. Có trường hợp nào bị miss thông tin/ lỗi mạng thì sao?
+
+*→ Chưa rõ câu hỏi, trường hợp: app lỗi/mất thông tin khách hàng phía B sẽ chịu tránh nhiệm xử lý.*
+
+9. Với mini app hiện đang sử dụng này, với hiện bao nhiêu user cùng đăng nhập thì ổn định?
+
+*→ Cùng thời điểm \>100 người thao tác, hoặc phản hồi thao tác \>5s thì nâng cấp nền tảng dạng như dùng để chat. phí thêm cho nền tảng tùy từng loại 5\$-25\$/tháng.*
+
+10. Mini app này đăng nhập bằng bao nhiêu thiết bị? Và mỗi lần đăng nhập có vấn đề gì ko, có đăng nhập dc bằng pc ko? Đăng nhập có cần sao lưu lại nội dung cũ không?
+
+*→ Đăng nhập thông qua tài khoản zalo, nên chỉ đăng nhập 1 tài khoản/ 1 thiết bị theo chính sách của zalo và chỉ đăng nhập trên app điện thoại của zalo, theo chính sách zalo*
+
+11. Cần set gg sheet form thế nào
+
+*→ Không cần dùng sheet form.*
+
+12. Trong trường hợp kí hợp đồng mà nền tảng ko kiểm duyệt thì sao?
+
+*→ theo tiến độ bên B đã thực hiện nghiệm thu (bản test).*

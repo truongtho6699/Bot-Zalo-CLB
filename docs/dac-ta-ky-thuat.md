@@ -1,14 +1,14 @@
 # Đặc tả kỹ thuật – Zalo Mini App CLB kết nối (v1)
 
-Cập nhật: 28/11/2026 · Bản gốc: [Claude Docs](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW)
+Cập nhật: 05/12/2026 · Bản gốc: [Claude Docs](https://claude.ai/artifact/QUZGAyw9nLB8gd5iu3JBaW)
 
 ## Các quyết định đã chốt
 
-Phiên bản 1 dùng Google Sheets + Apps Script + Drive, chạy trên tài khoản của CLB, quy mô mục tiêu 5.000 member. Hai người làm quen qua lời mời có ảnh mờ và liên hệ với nhau qua SĐT Zalo. Bảng dưới đây là căn cứ cho mọi phần sau.
+Phiên bản 1 dùng Google Sheets + Apps Script + Drive, chạy trên tài khoản của CLB, chạy ổn định đến khoảng 3.000 member (vượt mức này, trên 100 người thao tác cùng lúc, hoặc thao tác phản hồi chậm quá 5 giây thì chuyển dữ liệu sang cơ sở dữ liệu chuyên dụng như Supabase hoặc Cloudflare D1, khoảng 5–25 USD/tháng). Hai người làm quen qua lời mời có ảnh mờ và liên hệ với nhau qua SĐT Zalo. Bảng dưới đây là căn cứ cho mọi phần sau.
 
 | Chủ đề | Quyết định |
 | --- | --- |
-| Công nghệ | Phương án A: Zalo Mini App + Apps Script + Google Sheets + Google Drive. Không chat trong app. Code tách lớp API để sau này có thể chuyển backend |
+| Công nghệ | Phương án A: Zalo Mini App + Apps Script + Google Sheets + Google Drive. Không trò chuyện trong app (CLB chốt ngày 05/12/2026: sau khi kết nối, hai bên liên hệ qua link Zalo). Code tách lớp API để sau này có thể chuyển backend |
 | Chủ sở hữu | Mọi tài khoản (Google, Mini App, Zalo Bot, Cloudflare, GitHub) đứng tên CLB. Apps Script tạo trong tài khoản Google của CLB, mã nguồn ở kho GitHub của CLB; lập trình viên chỉ có quyền cộng tác và CLB tự cắt được (xem mục Quy trình cắt quyền) |
 | Thu phí | Thu bên ngoài app. Admin chọn gói khi kích hoạt, ngày hết hạn tự tính theo gói |
 | Vai trò | Khách, Member, CTV, Admin (nhiều admin) |
@@ -19,12 +19,16 @@ Phiên bản 1 dùng Google Sheets + Apps Script + Drive, chạy trên tài kho�
 | Giới tính | Chỉ có Nam và Nữ, không có lựa chọn “Khác”. Người dùng chọn giới tính muốn làm quen: khác giới hoặc cùng giới (nam tìm nam, nữ tìm nữ) đều được |
 | Tuổi tối thiểu | 18 tuổi, kiểm tra theo ngày sinh khi tạo hồ sơ |
 | Địa bàn | Toàn quốc, theo Tỉnh + Xã/phường (đơn vị hành chính mới) |
-| Ảnh | 1–5 ảnh. Ảnh chính bắt buộc thấy rõ mặt; admin/CTV từ chối hồ sơ nếu ảnh không đạt |
+| Ảnh | 1–5 ảnh. Ảnh chính bắt buộc thấy rõ mặt; admin/CTV từ chối hồ sơ nếu ảnh không đạt. Khi tải ảnh, member chọn chế độ hiển thị: Làm mờ 90% (mặc định), Mờ nhẹ 30% hoặc Công khai |
 | Tiêu chí đặc biệt | Người dùng tự chọn từ danh sách tiêu chí tuỳ chọn (cung hoàng đạo, con giáp…) |
-| Lời mời | Gửi tối đa 5 lời mời/ngày; nhận tối đa 5 lời mời/ngày. Mỗi member tối đa 5 kết nối được chấp thuận trọn đời (gia hạn gói không tính lại, hủy kết nối không trả lượt); đủ 5 thì hết lượt giới thiệu. Hết hạn sau **5 ngày** nếu không được trả lời |
+| Lời mời | Gửi tối đa 4 lời mời/ngày; nhận tối đa 4 lời mời/ngày. Mỗi member nam tối đa 4 kết nối được chấp thuận trọn đời (mức cho member nữ chờ CLB chốt) (gia hạn gói không tính lại, hủy kết nối không trả lượt); đủ lượt thì không được giới thiệu thêm. Hết hạn sau **5 ngày** nếu không được trả lời |
 | Lời nhắn kèm lời mời | Có lọc: chặn SĐT, link, tài khoản mạng xã hội và từ ngữ thô tục |
-| Trước khi đồng ý | Hai bên như nhau: chỉ thấy ảnh mờ 90%, tuổi, địa bàn của nhau |
-| Sau khi đồng ý | Xem toàn bộ hồ sơ; liên hệ qua **SĐT Zalo** mà mỗi người tự điền (app có nút “Nhắn Zalo” mở thẳng cuộc trò chuyện) |
+| Trước khi đồng ý | Hai bên như nhau: thấy ảnh theo chế độ người đăng chọn (mặc định mờ 90%), tuổi, địa bàn và đoạn giới thiệu ngắn; không hiện % phù hợp |
+| Sau khi đồng ý | Xem toàn bộ hồ sơ; liên hệ qua **SĐT Zalo** mà mỗi người tự điền (app có nút “Nhắn Zalo” mở thẳng cuộc trò chuyện); không trò chuyện trong Mini App |
+| Hoạt động của CLB | Hai hoạt động: giao lưu cộng đồng (sự kiện) và giới thiệu người phù hợp; cả hai hiện ở màn Giới thiệu CLB |
+| Sự kiện | Admin tạo sự kiện (thời gian, địa điểm, nội dung, số chỗ); member đăng ký tham dự trong Mini App (mục Sự kiện CLB) |
+| Đăng nhập | Bằng tài khoản Zalo, chỉ trên ứng dụng Zalo điện thoại; mỗi lúc một tài khoản trên một thiết bị theo chính sách Zalo. Dữ liệu nằm trên máy chủ nên đổi máy không mất |
+| Thu hồi hồ sơ | Member yêu cầu xóa thì xóa toàn bộ dữ liệu cá nhân trong 20 ngày, hoặc 30 ngày nếu cần bên xử lý dữ liệu, bên thứ ba cùng xóa (Nghị định 356/2025). Hồ sơ hết hạn sau 1 năm xử lý theo quy định CLB |
 | Vai trò của admin trong kết nối | Không làm trung gian, không duyệt từng cặp |
 | Thông báo | Gửi qua Zalo Bot của CLB. Member bật thông báo một lần trong Mini App; Zalo OA/ZBS chỉ là phương án dự phòng |
 | Thống kê | Làm bằng công thức ngay trên Google Sheets, không làm trong app |
@@ -74,7 +78,7 @@ Server kiểm tra quyền ở mỗi lần gọi API, không dựa vào việc ap
 | Nhập mã kích hoạt | Có | — | Có | — | — |
 | Tạo, sửa hồ sơ của mình | Không | Có | Chỉ xem | — | — |
 | Xem gợi ý (thẻ mờ) | Không | Có | Không | Không | Không cần |
-| Gửi lời mời | Không | Có, 5 lời mời/ngày | Không | Không | Không |
+| Gửi lời mời | Không | Có, 4 lời mời/ngày | Không | Không | Không |
 | Trả lời lời mời đã nhận | Không | Có | Không (lời mời đang chờ tự hết hạn) | Không | Không |
 | Xem hồ sơ đầy đủ của người đã kết nối | Không | Có | Có | Không | Có |
 | Hủy kết nối, chặn, báo cáo | Không | Có | Có | Không | Có |
@@ -90,18 +94,18 @@ Mỗi thao tác của CTV và admin đều ghi vào tab `Logs`: ai làm, làm g�
 
 ## Danh sách màn hình
 
-App có 16 màn hình trong một Mini App duy nhất. Nhóm quản trị chỉ hiện với CTV và admin. Thanh điều hướng dưới của member gồm 4 tab: Gợi ý · Lời mời · Kết nối · Tôi.
+App có 19 màn hình trong một Mini App duy nhất: 16 màn hình gốc và 3 màn hình Sự kiện (17–19). Nhóm quản trị chỉ hiện với CTV và admin. Thanh điều hướng dưới của member gồm 4 tab: Gợi ý · Lời mời · Kết nối · Tôi.
 
 | # | Màn hình | Vai trò | Nội dung chính |
 | --- | --- | --- | --- |
 | 1 | Khởi động | Tất cả | Đăng nhập ngầm bằng Zalo, điều hướng theo vai trò và trạng thái hồ sơ |
-| 2 | Giới thiệu CLB | Khách | Giới thiệu, các gói và giá (chỉ để xem), nút “Đăng ký tham gia” và “Tôi có mã kích hoạt” |
+| 2 | Giới thiệu CLB | Khách | Hai hoạt động của CLB (giao lưu cộng đồng, giới thiệu người phù hợp), sự kiện sắp tới, các gói và giá (chỉ để xem), nút “Đăng ký tham gia” và “Tôi có mã kích hoạt” |
 | 3 | Đăng ký tham gia | Khách | Xin quyền lấy SĐT, họ tên, nhu cầu, gói quan tâm; đánh dấu chấp thuận điều khoản |
 | 4 | Nhập mã kích hoạt | Khách | Ô nhập 6 ký tự; sai quá 5 lần thì khóa 15 phút |
 | 5 | Chấp thuận điều khoản | Member lần đầu | Điều khoản sử dụng, chính sách bảo mật, đồng ý xử lý dữ liệu nhạy cảm; lưu phiên bản điều khoản và thời điểm |
 | 6 | Tạo / sửa hồ sơ | Member | 3 bước: thông tin bản thân → ảnh → 10 tiêu chí mong muốn. Có ô SĐT Zalo để liên hệ; kiểm tra đủ 18 tuổi |
 | 7 | Chờ duyệt / bị từ chối | Member | Trạng thái hồ sơ; nếu bị từ chối thì hiện lý do và nút sửa |
-| 8 | Gợi ý | Member | Danh sách thẻ: ảnh mờ, mã hồ sơ, tuổi, tỉnh, % phù hợp; lọc theo tuổi, tỉnh; hiện số lời mời còn lại trong ngày và số kết nối còn lại (ví dụ “Còn 3/5 kết nối”) |
+| 8 | Gợi ý | Member | Danh sách thẻ: ảnh theo chế độ hiển thị, mã hồ sơ, tuổi, tỉnh, đoạn giới thiệu ngắn (không hiện % phù hợp); lọc theo giới tính, tuổi, tỉnh, xã/phường và thông tin khác; hiện số lời mời còn lại trong ngày và số kết nối còn lại (ví dụ “Còn 3/4 kết nối”) |
 | 9 | Gửi lời mời | Member | Thẻ rút gọn của người nhận, ô lời nhắn tối đa 150 ký tự |
 | 10 | Lời mời | Member | Hai tab “Đã nhận” và “Đã gửi”, kèm trạng thái và thời gian còn lại; nút Đồng ý / Từ chối |
 | 11 | Kết nối | Member (cả khi hết hạn) | Danh sách người đã kết nối |
@@ -110,6 +114,9 @@ App có 16 màn hình trong một Mini App duy nhất. Nhóm quản trị chỉ 
 | 14 | QT – Duyệt hồ sơ | CTV, Admin | Hàng chờ duyệt, xem ảnh gốc và bản mờ, duyệt hoặc từ chối kèm lý do |
 | 15 | QT – Thành viên & lead | CTV (lead), Admin | Tìm theo tên, SĐT, mã; nâng quyền, chọn gói, gia hạn, tạo tài khoản và mã kích hoạt, khóa, gỡ liên kết |
 | 16 | QT – Báo cáo vi phạm | Admin | Danh sách báo cáo, xem hai hồ sơ liên quan, đánh dấu đã xử lý, khóa tài khoản |
+| 17 | Sự kiện | Member | Danh sách sự kiện sắp tới: thời gian, địa điểm, số chỗ còn; vào từ màn Giới thiệu, màn Tôi và thẻ nhắc trên Gợi ý |
+| 18 | Chi tiết sự kiện | Member | Nội dung, thời gian, địa điểm, hạn đăng ký; nút Đăng ký hoặc Hủy đăng ký; trạng thái của mình |
+| 19 | Quản lý sự kiện | Admin | Tạo, sửa, hủy sự kiện; danh sách đăng ký, đánh dấu có mặt |
 
 ## Luồng nghiệp vụ
 
@@ -138,7 +145,7 @@ Có 7 luồng. Luồng D (lời mời) rẽ nhánh nên có sơ đồ riêng.
 
 **D. Lời mời** (xem sơ đồ)
 
-- Kiểm tra khi gửi: người gửi còn hạn; người gửi chưa gửi đủ 5 lời mời và người nhận chưa nhận đủ 5 lời mời trong ngày (tính theo giờ Việt Nam, tính cả lời mời đã bị từ chối hoặc hết hạn); cả hai bên còn lượt kết nối (dưới 5 kết nối đã chấp thuận, tính trọn đời); hai bên chưa kết nối, không chặn nhau, không có lời mời đang chờ giữa hai người; người nhận không từ chối người gửi trong 30 ngày gần đây.
+- Kiểm tra khi gửi: người gửi còn hạn; người gửi chưa gửi đủ 4 lời mời và người nhận chưa nhận đủ 4 lời mời trong ngày (tính theo giờ Việt Nam, tính cả lời mời đã bị từ chối hoặc hết hạn); cả hai bên còn lượt kết nối (dưới mức tối đa theo giới tính, nam là 4 kết nối đã chấp thuận, tính trọn đời); hai bên chưa kết nối, không chặn nhau, không có lời mời đang chờ giữa hai người; người nhận không từ chối người gửi trong 30 ngày gần đây.
 - Nếu B cũng đang mời A thì không tạo lời mời mới, mà coi như hai bên đồng ý và kết nối luôn.
 - Lời mời không được trả lời sau **5 ngày** chuyển sang `expired`. Người gửi được mời lại sau đó.
 - Khi đồng ý, hệ thống tạo một dòng trong `Connections` và xếp hàng thông báo Zalo Bot cho người gửi.
@@ -146,7 +153,7 @@ Có 7 luồng. Luồng D (lời mời) rẽ nhánh nên có sơ đồ riêng.
 
 ```mermaid
 flowchart LR
-    S["A gửi lời mời<br/>gửi ≤ 5, nhận ≤ 5/ngày"] --> R["B nhận lời mời<br/>ảnh mờ, tuổi, địa bàn"]
+    S["A gửi lời mời<br/>gửi ≤ 4, nhận ≤ 4/ngày"] --> R["B nhận lời mời<br/>ảnh theo chế độ, tuổi, địa bàn"]
     R --> Q{"B trả lời?"}
     Q -->|đồng ý| O["Mở toàn bộ hồ sơ<br/>cả hai chiều, ảnh rõ"]
     Q -->|từ chối / hết hạn| X["Lời mời đóng lại<br/>Từ chối: 30 ngày không mời lại<br/>Im lặng 5 ngày: hết hạn"]
@@ -162,11 +169,11 @@ Lời mời chỉ kết thúc theo một trong ba cách: đồng ý, từ chối
 
 | Giới hạn | Mức | Tính thế nào | Khi chạm mức |
 | --- | --- | --- | --- |
-| Gửi lời mời | 5/ngày | Số lời mời A gửi từ 00:00 giờ Việt Nam | `invite.send` trả `DAILY_LIMIT` |
-| Nhận lời mời | 5/ngày | Số lời mời B nhận từ 00:00 | B tạm ẩn khỏi gợi ý đến hết ngày; nếu A vẫn gửi thì trả `RECEIVER_DAILY_LIMIT` (không trừ lượt của A) |
-| Kết nối được chấp thuận | 5 trọn đời | Số dòng `Connections` của người đó từ trước đến nay (không phụ thuộc gói), so với 5 + `bonus_connections`. Kết nối đã hủy **vẫn tính** | Không gửi, không nhận, không đồng ý thêm (`CONNECTION_LIMIT`); hồ sơ rời khỏi gợi ý của người khác |
+| Gửi lời mời | 4/ngày | Số lời mời A gửi từ 00:00 giờ Việt Nam | `invite.send` trả `DAILY_LIMIT` |
+| Nhận lời mời | 4/ngày | Số lời mời B nhận từ 00:00 | B tạm ẩn khỏi gợi ý đến hết ngày; nếu A vẫn gửi thì trả `RECEIVER_DAILY_LIMIT` (không trừ lượt của A) |
+| Kết nối được chấp thuận | Nam: 4 trọn đời; nữ: chờ CLB chốt | Số dòng `Connections` của người đó từ trước đến nay (không phụ thuộc gói), so với max\_connections\_lifetime theo giới tính (nam: 4) + `bonus_connections`. Kết nối đã hủy **vẫn tính** | Không gửi, không nhận, không đồng ý thêm (`CONNECTION_LIMIT`); hồ sơ rời khỏi gợi ý của người khác |
 
-Khi một người đạt kết nối thứ 5, mọi lời mời đang chờ (đã gửi và đã nhận) của họ chuyển sang `expired`, và bên kia nhận thông báo “hồ sơ không còn nhận kết nối”. Phần kiểm tra này chạy trong cùng một lần khóa (`LockService`) với thao tác đồng ý, để hai người cùng bấm đồng ý một lúc cũng không vượt quá 5. Gia hạn gói không làm mới lượt: member đã đủ 5 kết nối vẫn gia hạn được để tiếp tục xem các kết nối cũ, nhưng không được giới thiệu thêm; member cũ nhập từ dữ liệu CLB bắt đầu từ 0. Cách duy nhất để có thêm lượt là admin cộng cho từng người bằng cột `bonus_connections` trong `Members`.
+Khi một người đạt số kết nối tối đa (nam: 4), mọi lời mời đang chờ (đã gửi và đã nhận) của họ chuyển sang `expired`, và bên kia nhận thông báo “hồ sơ không còn nhận kết nối”. Phần kiểm tra này chạy trong cùng một lần khóa (`LockService`) với thao tác đồng ý, để hai người cùng bấm đồng ý một lúc cũng không vượt mức tối đa. Gia hạn gói không làm mới lượt: member đã đủ lượt kết nối vẫn gia hạn được để tiếp tục xem các kết nối cũ, nhưng không được giới thiệu thêm; member cũ nhập từ dữ liệu CLB bắt đầu từ 0. Cách duy nhất để có thêm lượt là admin cộng cho từng người bằng cột `bonus_connections` trong `Members`.
 
 **E. Hết hạn gói**
 
@@ -195,7 +202,7 @@ API chỉ trả về những trường người gọi được phép xem, không
 | Ảnh chính bản mờ | Có | — | Có |
 | Ảnh gốc (1–5 ảnh) | Không | Có, chèn mã người xem | Có |
 | Mã hồ sơ, tuổi (tính từ ngày sinh), tỉnh/TP | Có | Có | Có |
-| % phù hợp, nhãn “Cùng tỉnh” | Có | Có | — |
+| Đoạn giới thiệu ngắn, nhãn “Cùng tỉnh”; không hiện % phù hợp (điểm chỉ dùng để sắp xếp) | Có | Có | — |
 | Lời nhắn kèm lời mời | Chỉ người nhận | Có | Khi có báo cáo |
 | Xã/phường, nghề, chiều cao, hôn nhân, con cái, học vấn, thu nhập, giới thiệu | Không | Có | Có |
 | 10 tiêu chí mong muốn | Không | Có | Có |
@@ -212,7 +219,7 @@ Trước khi kết nối, người gửi và người nhận thấy nhau giống
 
 - Giới tính của B nằm trong `seeking_genders` của A, **và** giới tính của A nằm trong `seeking_genders` của B.
 - Cả hai đều còn hạn, hồ sơ `approved`, tài khoản không bị khóa hoặc xóa.
-- Hai người chưa kết nối, không chặn nhau, không có lời mời đang chờ giữa hai người. B đã đủ 5 kết nối thì bị loại khỏi gợi ý; A đã đủ 5 thì trang Gợi ý hiện thông báo hết lượt thay cho danh sách. B đã nhận đủ 5 lời mời hôm nay thì tạm ẩn khỏi gợi ý đến hết ngày.
+- Hai người chưa kết nối, không chặn nhau, không có lời mời đang chờ giữa hai người. B đã đủ lượt kết nối thì bị loại khỏi gợi ý; A đã đủ lượt thì trang Gợi ý hiện thông báo hết lượt thay cho danh sách. B đã nhận đủ 4 lời mời hôm nay thì tạm ẩn khỏi gợi ý đến hết ngày.
 - Không trượt tiêu chí nào được đặt mức `required` (đạt một nửa cũng tính là trượt).
 
 **Bước 2 – Chấm điểm một chiều**
@@ -262,6 +269,16 @@ Mỗi ảnh lưu thành hai file. Bản mờ để công khai qua link. Bản g�
 1. Chọn ảnh bằng `chooseImage({ count: 5, sourceType: ['album','camera'] })`, rồi đọc file thành blob. Cần thử trên máy thật cả iOS và Android, vì tài liệu Zalo không nói rõ cách đọc đường dẫn trả về.
 2. **Bản gốc:** vẽ lên canvas, cạnh dài tối đa 1280px, xuất JPEG chất lượng 0,8 (khoảng 200–350KB).
 3. **Bản mờ** (chỉ ảnh chính): thu nhỏ còn cạnh dài 24px, làm mờ thêm bằng box blur viết bằng JS, phóng lên 360px và xuất JPEG 0,7. Không dùng `ctx.filter`, vì một số WebView iOS không hỗ trợ. Ảnh 24px đã mất chi tiết nên không thể khôi phục lại ảnh rõ.
+
+   **Chế độ hiển thị ảnh.** Khi tải ảnh, member chọn một trong ba chế độ và sửa được ở màn Tôi; lưu ở cột `photo_visibility` của `Profiles`.
+
+   | Chế độ | Người chưa kết nối thấy | Cách tạo |
+   | --- | --- | --- |
+   | Làm mờ 90% (mặc định) | Bản mờ trên nền tối, không nhận ra người | Như bản mờ ở trên |
+   | Mờ nhẹ 30% | Thấy dáng và màu sắc, khó nhận rõ mặt | Thu nhỏ cạnh dài còn khoảng 96px, box blur nhẹ, phóng lên 360px, lưu `blur_light_file_id` |
+   | Công khai | Ảnh gốc, có watermark mã người xem | Trả qua `photo.original` cho người có hồ sơ trong danh sách gợi ý |
+
+   Theo tài liệu nghiệp vụ, Mờ nhẹ và Công khai dành cho member nữ; CLB xác nhận có mở cho member nam không. Mức mờ 30% cần cho CLB xem mẫu thật trước khi chốt. Ảnh khách gửi khi đăng ký (`Leads.photo_file_id`) chỉ CTV và admin xem.
 4. Gửi lên từng ảnh một, dạng base64, qua API `photo.upload`, để mỗi request nhỏ và có thể thử lại riêng từng ảnh.
 
 **Trên server (Drive của CLB)**
@@ -288,12 +305,12 @@ Dữ liệu nằm trong một file `CLB_Data`, khóa chính là `member_code` (s
 | `Members` | member\_code, zalo\_id, phone, full\_name, role (guest/member/ctv/admin/owner), status (active/locked/deleted), expires\_at, package\_id, consent\_version, bonus\_connections, created\_at, last\_active\_at, admin\_note | \~5.000 dòng. `zalo_id` trống với tài khoản admin tạo sẵn mà người dùng chưa kích hoạt |
 | `Sessions` | token\_hash, member\_code, created\_at, expires\_at | Chỉ lưu mã băm của token. Job hằng ngày dọn dòng hết hạn |
 | `ActivationCodes` | code, member\_code, expires\_at, used\_at, created\_by | Mã 6 ký tự, dùng một lần |
-| `Leads` | lead\_id, zalo\_id, phone, full\_name, need, package\_interest, status (new/contacted/won/lost), assignee, note, created\_at | CTV cập nhật trạng thái |
+| `Leads` | lead\_id, zalo\_id, phone, full\_name, need, package\_interest, photo\_file\_id (ảnh khách gửi khi đăng ký, chỉ CTV/admin xem), status (new/contacted/won/lost), assignee, note, created\_at | CTV cập nhật trạng thái |
 | `Packages` | package\_id, name, months, price\_vnd, active | Giá chỉ để hiển thị, không thanh toán trong app |
 | `Subscriptions` | sub\_id, member\_code, package\_id, start\_at, end\_at, amount\_vnd, created\_by, created\_at | Lịch sử kích hoạt và gia hạn, làm căn cứ cho thống kê doanh thu |
-| `Profiles` | member\_code, gender, seeking\_genders, birth\_date, province\_code, ward\_code, height\_cm, marital, has\_children, job\_group, job\_title, income\_tier, education\_tier, traits, bio, zalo\_phone, review\_status (draft/pending/approved/rejected), reject\_reason, reviewed\_by, reviewed\_at, updated\_at | Các cột nhiều giá trị lưu dạng JSON |
+| `Profiles` | member\_code, gender, seeking\_genders, birth\_date, province\_code, ward\_code, height\_cm, marital, has\_children, job\_group, job\_title, income\_tier, education\_tier, traits, bio (đoạn giới thiệu hiện trên thẻ gợi ý, tối đa 200 ký tự), photo\_visibility (blur/light/public), zalo\_phone, review\_status (draft/pending/approved/rejected), reject\_reason, reviewed\_by, reviewed\_at, updated\_at | Các cột nhiều giá trị lưu dạng JSON |
 | `Criteria` | member\_code, criteria\_json, free\_note, updated\_at | Xem ví dụ ở mục Thuật toán ghép đôi |
-| `Photos` | photo\_id, member\_code, position (1–5), original\_file\_id, blur\_file\_id, created\_at | `blur_file_id` chỉ có ở ảnh vị trí 1 |
+| `Photos` | photo\_id, member\_code, position (1–5), original\_file\_id, blur\_file\_id, blur\_light\_file\_id, created\_at | `blur_file_id` và blur\_light\_file\_id chỉ có ở ảnh vị trí 1 |
 | `Invitations` | inv\_id, from\_code, to\_code, message, status (pending/accepted/declined/expired/cancelled), created\_at, responded\_at, expires\_at | \~100.000 dòng/năm; mỗi năm lưu trữ sang file khác |
 | `Connections` | conn\_id, code\_a, code\_b, inv\_id, status (active/cancelled), created\_at, cancelled\_by, cancelled\_at | `code_a < code_b` để không bị trùng cặp |
 | `Blocks` | blocker\_code, blocked\_code, created\_at |  |
@@ -301,10 +318,12 @@ Dữ liệu nằm trong một file `CLB_Data`, khóa chính là `member_code` (s
 | `Suggestions` | member\_code, items\_json, computed\_at | `items_json`: mảng tối đa 100 phần tử `[code, score]`, khoảng 1,5KB mỗi dòng |
 | `Consents` | member\_code, doc\_type (terms/privacy/sensitive\_data), version, accepted\_at | Lưu vĩnh viễn, dùng làm bằng chứng đã đồng ý |
 | `Notifications` | notif\_id, member\_code, type, payload, channel (bot), status (queued/sent/failed/skipped), attempts, error, created\_at, sent\_at | Hàng đợi gửi tin qua Zalo Bot |
+| Events | event\_id, title, description, start\_at, end\_at, location, capacity, register\_deadline, audience (all/member), status (draft/open/closed/cancelled), created\_by, created\_at | Admin tạo trong app |
+| EventRegistrations | event\_id, member\_code, status (registered/cancelled/attended), registered\_at, updated\_at | Mỗi member một dòng cho mỗi sự kiện |
 | NotifyChannels | member\_code, zalo\_id, chat\_id, link\_code, code\_expires\_at, status (pending/active/disabled), linked\_at, last\_error | Liên kết mã hồ sơ với chat của Zalo Bot; một dòng mỗi member |
 | `Catalogs` | catalog, code, label, parent\_code, sort | Tỉnh, xã/phường, nghề, bậc thu nhập, bậc học vấn, thẻ tính cách, tiêu chí đặc biệt |
 | `ProvinceNeighbors` | province\_code, neighbor\_code | Dùng để chấm “gần đạt” cho khu vực |
-| `Config` | key, value | owner\_zalo\_id, match\_threshold=65, invites\_per\_day=5, invites\_received\_per\_day=5, max\_connections\_lifetime=5, invite\_ttl\_days=5, decline\_cooldown\_days=30, terms\_version, oa\_\* |
+| `Config` | key, value | owner\_zalo\_id, match\_threshold=65, invites\_per\_day=4, invites\_received\_per\_day=4, max\_connections\_lifetime\_male=4, max\_connections\_lifetime\_female (chờ CLB chốt), near\_quota\_warning=3, show\_match\_score=false, invite\_ttl\_days=5, decline\_cooldown\_days=30, terms\_version, oa\_\* |
 | `Logs` | ts, actor\_code, action, target\_code, detail | Mọi thao tác của CTV/admin và các lỗi |
 
 **Khóa và cache:** mọi thao tác ghi đều nằm trong `LockService.getScriptLock()`. Hai tab `Profiles` và `Photos` được đọc một lần rồi cache dạng JSON, chia thành nhiều khóa nhỏ dưới 100KB, giữ 10 phút. Khi có thay đổi thì xóa cache.
@@ -318,7 +337,7 @@ Toàn bộ API dùng chung một endpoint `doPost`, nhận body dạng `Content-
 {"action":"invite.send","token":"<session_token>","data":{"to":712,"message":"Chào bạn"}}
 // Response
 {"ok":true,"data":{"inv_id":"I-20261125-0042","remaining_today":3}}
-{"ok":false,"error":{"code":"DAILY_LIMIT","message":"Bạn đã dùng hết 5 lời mời hôm nay"}}
+{"ok":false,"error":{"code":"DAILY_LIMIT","message":"Bạn đã dùng hết 4 lời mời hôm nay"}}
 ```
 
 | Action | Vai trò | Mô tả |
@@ -331,7 +350,7 @@ Toàn bộ API dùng chung một endpoint `doPost`, nhận body dạng `Content-
 | `consent.accept` | Member | Lưu chấp thuận điều khoản theo phiên bản |
 | `profile.me` / `profile.save` | Member | Đọc / lưu hồ sơ và tiêu chí của mình |
 | `photo.upload` / `photo.delete` / `photo.reorder` | Member | Quản lý ảnh của mình |
-| `match.list` | Member còn hạn | Danh sách thẻ gợi ý, có phân trang 20 thẻ/lần và lọc theo tuổi, tỉnh |
+| `match.list` | Member còn hạn | Danh sách thẻ gợi ý, có phân trang 20 thẻ/lần và lọc theo giới tính, tuổi, tỉnh, xã/phường và thông tin khác (nghề, học vấn, tình trạng hôn nhân) |
 | `invite.send` | Member còn hạn | Gửi lời mời, kiểm tra đủ các điều kiện ở luồng D |
 | `invite.list` | Member | Lời mời đã nhận và đã gửi |
 | `invite.respond` | Member còn hạn | Đồng ý hoặc từ chối |
@@ -339,6 +358,11 @@ Toàn bộ API dùng chung một endpoint `doPost`, nhận body dạng `Content-
 | `photo.original` | Member đã kết nối, CTV, Admin | Trả base64 của một ảnh gốc |
 | `conn.cancel` / `block.add` / `report.create` | Member | Hủy kết nối, chặn, báo cáo |
 | `account.delete` | Member | Tự xóa tài khoản (bắt xác nhận hai bước trong app) |
+| event.list / event.get | Member | Sự kiện đang mở, chi tiết và trạng thái đăng ký của mình |
+| event.register / event.cancel | Member còn hạn | Đăng ký hoặc hủy; kiểm tra hạn đăng ký và số chỗ trong LockService |
+| admin.event.save / admin.event.cancel | Admin | Tạo, sửa, hủy sự kiện; hủy thì báo cho người đã đăng ký qua Zalo Bot |
+| admin.event.registrations | Admin, CTV | Danh sách đăng ký, đánh dấu có mặt |
+| admin.member.stats | Admin, CTV | Số lời mời đã gửi, số lần bị từ chối, lượt kết nối đã dùng và còn lại của một member |
 | notify.linkCode | Member | Sinh mã liên kết bot, hạn 15 phút |
 | notify.status / notify.disable | Member | Xem trạng thái liên kết, tắt thông báo |
 | bot.webhook | Worker (khóa nội bộ) | Nhận tin bot qua Cloudflare Worker; xử lý mã liên kết và lệnh BẬT/TẮT |
@@ -365,6 +389,7 @@ Toàn bộ API dùng chung một endpoint `doPost`, nhận body dạng `Content-
 | `jobSendNotifications` | 5 phút | Gửi tin `queued` trong `Notifications` qua Zalo Bot (`sendMessage`) tới `chat_id` trong `NotifyChannels`, tối đa 100 tin mỗi lần chạy; lỗi thì thử lại tối đa 3 lần |
 | `jobCleanup` | 03:00 hằng ngày | Xóa phiên hết hạn, mã kích hoạt và mã liên kết bot hết hạn, ảnh mồ côi trên Drive |
 | `jobBackup` | Chủ nhật 02:00 | Sao file `CLB_Data` vào thư mục `Backup/`, giữ 8 bản gần nhất |
+| jobEvents | 08:00 hằng ngày | Đóng đăng ký khi quá hạn hoặc hết chỗ; xếp hàng tin nhắc trước 1 ngày cho người đã đăng ký |
 
 **Thông báo qua Zalo Bot**
 
@@ -385,6 +410,7 @@ Mỗi member chỉ có một `chat_id` active; liên kết mới thay liên kế
 | Lời mời sắp hết hạn | Người nhận | “Lời mời từ hồ sơ {code} sẽ hết hạn sau 24 giờ. Mở app để trả lời.” |
 | Hồ sơ được duyệt / bị từ chối | Member | Kèm lý do nếu từ chối |
 | Gói sắp hết hạn | Member | Trước 7 ngày và trước 1 ngày |
+| Sự kiện mới, nhắc trước 1 ngày, sự kiện bị hủy | Member đã bật thông báo; tin nhắc và tin hủy chỉ gửi người đã đăng ký | “Sự kiện {tên} lúc {giờ} ngày {ngày} tại {địa điểm}. Mở app để xem chi tiết.” |
 | Liên kết bot thành công | Member | “Đã bật thông báo cho hồ sơ {code}. Nhắn TẮT để dừng.” |
 
 Nội dung tin không chứa tên, ảnh hay SĐT, chỉ mã hồ sơ và link mở Mini App, tối đa 2.000 ký tự. Member tắt thông báo ở màn Tôi hoặc nhắn “TẮT” cho bot. Code gửi tin tách riêng trong `notify.gs` (hàm `sendViaBot`), để đổi kênh sau này không phải sửa nghiệp vụ. Member chưa liên kết bot thì job đánh dấu tin là `skipped`; thông báo vẫn hiện trong app (chấm đỏ ở tab Lời mời).
@@ -399,7 +425,29 @@ File `CLB_Stats` đọc dữ liệu từ `CLB_Data` bằng `IMPORTRANGE` và dù
 - Lead theo trạng thái và theo CTV phụ trách; tỷ lệ chuyển thành member.
 - Phân bố member theo tỉnh, giới tính, độ tuổi.
 
+**Báo cáo bổ sung theo yêu cầu CLB (05/12/2026):**
+
+- Các cặp đang kết nối, hiện mã hồ sơ hai bên (từ `Connections` có `status = active`).
+- Mỗi member: số lời mời đã gửi và số lần bị từ chối (từ `Invitations`); xem trong `CLB_Stats` và màn chi tiết member của admin (`admin.member.stats`).
+- Lượt kết nối đã dùng trên tổng, ví dụ 3/4.
+- Member mới trong tháng, tách nam và nữ.
+- Danh sách mã hồ sơ nam theo lượt: dùng 3/4 ghi “sắp hết lượt”, dùng 4/4 ghi “đã hết lượt”.
+- Sự kiện: số đăng ký và số người có mặt theo từng sự kiện.
+
 Chỉ admin được chia sẻ file `CLB_Stats`. CTV không được mở file Sheets nào, chỉ làm việc qua app.
+
+## Sự kiện CLB
+
+CLB có hai hoạt động: giao lưu cộng đồng và giới thiệu người phù hợp. Sự kiện phục vụ hoạt động thứ nhất: admin tạo sự kiện, member đăng ký tham dự ngay trong Mini App.
+
+1. Admin mở màn 19, nhập tên, nội dung, thời gian bắt đầu và kết thúc, địa điểm, số chỗ (bỏ trống là không giới hạn), hạn đăng ký, đối tượng (mọi người hay chỉ member). Lưu nháp hoặc mở đăng ký.
+2. Khi mở đăng ký, `Notifications` xếp tin “Sự kiện mới” cho member đã bật thông báo Zalo Bot.
+3. Member xem ở màn 17–18, bấm Đăng ký. `event.register` kiểm tra trong `LockService`: sự kiện đang mở, chưa quá hạn, còn chỗ, member chưa đăng ký.
+4. Member hủy được trước hạn đăng ký; chỗ trống trả lại cho người khác.
+5. `jobEvents` đóng đăng ký khi quá hạn hoặc hết chỗ, và gửi tin nhắc trước 1 ngày.
+6. Tại sự kiện, admin hoặc CTV đánh dấu có mặt trong danh sách đăng ký.
+
+Sự kiện không tốn lượt lời mời hay lượt kết nối. Danh sách người đăng ký chỉ admin và CTV xem; member không thấy ai khác đăng ký, để giữ riêng tư như phần ghép đôi. Thu phí sự kiện (nếu có) làm ngoài app như phí hội viên.
 
 ## Pháp lý và điều khoản
 
@@ -499,8 +547,14 @@ Các câu hỏi thiết kế đã được CLB trả lời (ngày 25/11/2026) v�
 - [x] Quyền CTV: duyệt hồ sơ + chăm sóc lead; không nâng quyền, không khóa tài khoản.
 - [x] Thông số: 30 ngày không được mời lại sau khi bị từ chối; ngưỡng gợi ý 65%.
 - [x] Danh mục nhóm nghề, bậc thu nhập, học vấn, thẻ tính cách, tiêu chí đặc biệt: dùng bản đề xuất ở mục Danh mục đề xuất.
-- [x] Giới hạn: gửi 5 và nhận 5 lời mời mỗi ngày; tối đa 5 kết nối được chấp thuận trọn đời, hủy không trả lượt, gia hạn không tính lại.
+- [x] Giới hạn: gửi 4 và nhận 4 lời mời mỗi ngày; member nam tối đa 4 kết nối được chấp thuận trọn đời, hủy không trả lượt, gia hạn không tính lại.
 
 **Câu hỏi mới phát sinh**
 
-- [ ] Có nên báo rõ cho member đã đủ 5 kết nối trước khi họ gia hạn không? Đề xuất: màn Tôi và tin nhắc gia hạn ghi “Bạn đã dùng hết 5/5 lượt kết nối”, để tránh người dùng trả tiền gia hạn mà tưởng sẽ có thêm lượt.
+- [ ] Có nên báo rõ cho member đã đủ 4 kết nối trước khi họ gia hạn không? Đề xuất: màn Tôi và tin nhắc gia hạn ghi “Bạn đã dùng hết 4/4 lượt kết nối”, để tránh người dùng trả tiền gia hạn mà tưởng sẽ có thêm lượt.
+
+**Câu hỏi mới cần CLB chốt (05/12/2026):**
+
+- Giới hạn kết nối trọn đời của member nữ: không giới hạn, hay một mức riêng?
+- Chế độ ảnh Mờ nhẹ và Công khai chỉ cho member nữ, hay cho mọi người?
+- Sự kiện: khách chưa là member có được đăng ký không; có giới hạn số chỗ mặc định không.
