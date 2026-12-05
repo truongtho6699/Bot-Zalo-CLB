@@ -2,7 +2,17 @@
 
 Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm quen khoảng 5.000 hội viên. Hội viên tạo hồ sơ, xem gợi ý theo tiêu chí hai chiều, gửi lời mời có ảnh mờ và mở hồ sơ đầy đủ khi hai bên đồng ý. Ban quản trị duyệt hồ sơ, quản lý gói và xử lý vi phạm. Thông báo gửi cho hội viên qua Zalo Bot của CLB.
 
-> Trạng thái: đang hoàn thiện tài liệu và chốt phạm vi với CLB. Chưa có mã nguồn ứng dụng.
+> Trạng thái: đã có mã nguồn V1 đầy đủ (Apps Script, Worker, Mini App). Chờ App ID Mini App để đẩy lên Zalo. Xem [DEPLOY.md](DEPLOY.md).
+
+## Mã nguồn
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [`gas/`](gas/) | Google Apps Script gắn với Sheet `CLB_Data`: API cho Mini App, ghép đôi, lời mời, kết nối, ảnh, sự kiện, Zalo Bot, quản trị, 9 job định kỳ, menu quản trị trên Sheet, nhập hội viên cũ, báo cáo `CLB_Stats` |
+| [`worker/`](worker/) | Cloudflare Worker nhận webhook Zalo Bot, kiểm tra secret, chuyển tiếp sang Apps Script |
+| [`miniapp/`](miniapp/) | Zalo Mini App (React 18, TypeScript, zmp-ui, zmp-sdk, Vite): 21 màn hình cho khách, hội viên và quản trị; ảnh mờ tạo trên máy, ảnh gốc có watermark mã người xem |
+| [`tests/`](tests/) | `node tests/gas-smoke.test.js`: chạy toàn bộ Apps Script trên Node với Sheet/Drive giả lập (14 kịch bản) |
+| [`DEPLOY.md`](DEPLOY.md) | Hướng dẫn triển khai từng bước trên tài khoản của CLB |
 
 ## Tài liệu
 

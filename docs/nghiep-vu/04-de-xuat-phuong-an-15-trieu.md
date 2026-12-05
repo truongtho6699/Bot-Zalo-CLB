@@ -22,8 +22,8 @@ Mục tiêu là CLB vận hành được ngay luồng chính từ đăng ký đ�
 * Đăng nhập bằng Zalo, khách để lại thông tin đăng ký, kích hoạt hội viên bằng mã kích hoạt.  
 * Đồng ý điều khoản, kiểm tra đủ 18 tuổi, tạo hồ sơ 3 bước, tải 1–5 ảnh; ảnh được làm mờ trước khi kết nối.  
 * Gợi ý hồ sơ theo tiêu chí hai chiều, lọc theo năm sinh và tỉnh/thành.  
-* Lời mời: gửi và nhận tối đa 5 lời mời/ngày, hết hạn sau 5 ngày, chờ 30 ngày sau khi bị từ chối, lọc nội dung lời nhắn.  
-* Kết nối: giới hạn 5 kết nối trọn đời theo cấu hình CLB chốt (CR-005), báo hết lượt theo đúng câu chữ ở CR-004, mở hồ sơ đầy đủ và số Zalo khi hai bên đồng ý.  
+* Lời mời: gửi và nhận tối đa 4 lời mời/ngày, hết hạn sau 5 ngày, chờ 30 ngày sau khi bị từ chối, lọc nội dung lời nhắn.  
+* Kết nối: giới hạn trọn đời nam 4, nữ 10 kết nối (CLB chốt ngày 05/12/2026), báo hết lượt theo đúng câu chữ ở CR-004, mở hồ sơ đầy đủ và số Zalo khi hai bên đồng ý.  
 * Hủy kết nối, chặn, báo cáo vi phạm (ghi vào Google Sheet), yêu cầu xóa tài khoản.  
 * Thông báo trong ứng dụng: chấm đỏ ở tab Lời mời khi có lời mời mới.  
 * Quản trị trên Google Sheet: duyệt hồ sơ, chọn gói và hạn sử dụng, cấp lượt bổ sung, khóa tài khoản; tạo mã kích hoạt bằng menu riêng trong Sheet.
@@ -34,7 +34,7 @@ Mục tiêu là CLB vận hành được ngay luồng chính từ đăng ký đ�
 * Thông báo qua Zalo Bot (kết quả duyệt, lời mời mới, nhắc gia hạn).  
 * Nhập dữ liệu hội viên cũ.  
 * Tìm kiếm theo từ khóa và báo cáo thống kê nâng cao.  
-* Trò chuyện trực tiếp trong Mini App (CR-001), website, Telegram Mini App.
+* Sự kiện CLB (tạo sự kiện, hội viên đăng ký tham dự, mục sự kiện đã diễn ra), website, Telegram Mini App.
 
 Các hạng mục này có thể bổ sung sau theo bảng giá ở mục 5\.
 
@@ -59,7 +59,7 @@ CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cù
 * Tìm kiếm chủ động theo năm sinh, khu vực và nội dung được phép; cập nhật trạng thái hai bên sau khi từ chối.  
 * Báo cáo tổng hợp trên Google Sheet: hội viên mới, còn hạn, sắp hết hạn, khách đăng ký, lời mời, kết nối và thực thu.  
 * Sao lưu dữ liệu tự động hằng tuần.  
-* **Không bao gồm:** trò chuyện trực tiếp trong Mini App, website và Telegram Mini App không thuộc phạm vi này và được báo giá ở mục 5\.
+* **Không bao gồm:** Sự kiện CLB (yêu cầu bổ sung ngày 05/12/2026), website và Telegram Mini App; các hạng mục này được báo giá ở mục 5\. CLB đã chốt không làm trò chuyện trong Mini App.
 
 ## Phí hỗ trợ hằng tháng 1 triệu đồng trong 11 tháng
 
@@ -100,7 +100,7 @@ CLB có ngay toàn bộ chức năng V1 theo tài liệu nghiệp vụ với cù
 
 # 4\. So sánh hai phương án
 
-Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu tính khi chưa triển khai thêm hạng mục nào.
+Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu tính khi chưa triển khai thêm hạng mục nào, kể cả Sự kiện CLB.
 
 | Tiêu chí | Phương án 1 – Gói cơ bản | Phương án 2 – Đầy đủ V1 |
 | :---- | :---- | :---- |
@@ -112,6 +112,7 @@ Bảng dưới tóm tắt khác biệt chính. Tổng chi phí 12 tháng đầu 
 | Quản trị | Trên Google Sheet | Trong Mini App, phân quyền Owner, Admin, CTV |
 | Thông báo qua Zalo Bot | Không | Có |
 | Nhập dữ liệu hội viên cũ | Không | Có |
+| Sự kiện CLB | Báo giá thêm (mục 5); quản lý trên Google Sheet | Báo giá thêm (mục 5); quản lý trong Mini App, nhắc qua Zalo Bot |
 | Thời gian triển khai | Khoảng 10 ngày làm việc | Khoảng 14 ngày làm việc |
 | Mã nguồn | Bàn giao khi nghiệm thu | Nằm trong kho của CLB từ đầu; chuyển toàn quyền sau 11 tháng hỗ trợ |
 | Phù hợp khi | CLB muốn chạy thử với chi phí cố định | CLB vận hành lâu dài, có nhiều hội viên cũ và đội CTV |
@@ -126,7 +127,8 @@ Chi phí dự kiến, chốt chính thức sau khi khảo sát chi tiết từng
 | Thông báo qua Zalo Bot | Dành cho Phương án 1 | 2.000.000 – 3.000.000 |
 | Nhập dữ liệu hội viên cũ | Dành cho Phương án 1; tùy độ sạch của dữ liệu | 2.000.000 – 3.000.000 |
 | Tìm kiếm theo từ khóa, báo cáo thống kê | Dành cho Phương án 1 | 2.000.000 – 3.000.000 |
-| Trò chuyện trực tiếp trong Mini App (CR-001) | Tin văn bản, trạng thái đã đọc, thông báo, chặn và báo cáo; gồm chuyển dữ liệu sang hạ tầng chuyên dụng | 10.000.000 – 14.000.000 |
+| Sự kiện CLB (yêu cầu bổ sung 05/12/2026) | Admin tạo sự kiện (thời gian, địa điểm, nội dung, số chỗ); hội viên còn hạn đăng ký hoặc hủy; nhắc trước 1 ngày; mục sự kiện đã diễn ra có tóm tắt, ảnh, khách cũng xem được. Phương án 1 quản lý sự kiện trên Google Sheet, không nhắc qua Zalo Bot. | Phương án 1: 2.000.000 – 2.500.000 Phương án 2: 2.500.000 – 3.000.000 |
+| Trò chuyện trực tiếp trong Mini App (CR-001) | CLB đã chốt không làm ở giai đoạn này (05/12/2026); giữ giá để tham khảo nếu cần sau này | 10.000.000 – 14.000.000 |
 | Chuyển sang cơ sở dữ liệu chuyên dụng | Khi vượt khoảng 3.000 hội viên, nếu chưa làm cùng hạng mục trò chuyện | 5.000.000 – 7.000.000 |
 | Web quản trị trên máy tính | Duyệt hồ sơ, quản lý gói, phân công, báo cáo | 6.000.000 – 8.000.000 |
 | Website giới thiệu và khu vực hội viên | Trang công khai, đăng ký, khu hội viên đăng nhập | 8.000.000 – 12.000.000 |
@@ -147,17 +149,18 @@ Năm đề xuất dưới đây đến từ góp ý của Dương Thùy ngày 26
 
 | Mã và nội dung | Cách xử lý đề xuất | Phạm vi trong hai phương án | CLB cần xác nhận |
 | :---- | :---- | :---- | :---- |
-| CR-001 – Trò chuyện trực tiếp trong Mini App | Sau khi hai bên đồng ý kết nối, hội viên nhắn tin văn bản ngay trong Mini App; số Zalo không tự hiện, mỗi người tự chia sẻ khi thấy phù hợp. Có trạng thái đã đọc, thông báo, chặn và báo cáo. Tin nhắn phải lưu ở cơ sở dữ liệu chuyên dụng vì Google Sheet không đáp ứng được. | Chưa có trong cả hai phương án. Báo giá riêng 10–14 triệu đồng (mục 5). Trong V1, hai người liên hệ qua số Zalo sau khi kết nối. | Có làm trò chuyện ở giai đoạn sau không; khi đã có trò chuyện thì còn mở số Zalo ngay sau kết nối không; tin nhắn được lưu bao lâu. |
+| CR-001 – Trò chuyện trực tiếp trong Mini App | Sau khi hai bên đồng ý kết nối, hội viên nhắn tin văn bản ngay trong Mini App; số Zalo không tự hiện, mỗi người tự chia sẻ khi thấy phù hợp. Có trạng thái đã đọc, thông báo, chặn và báo cáo. Tin nhắn phải lưu ở cơ sở dữ liệu chuyên dụng vì Google Sheet không đáp ứng được. | CLB đã chốt ngày 05/12/2026: không làm. Sau khi kết nối, hai người liên hệ qua link Zalo. | Đã chốt. |
 | CR-002 – Tìm kiếm hội viên chủ động | Thêm tab Tìm kiếm lọc theo năm sinh, khu vực và nội dung được phép tìm. Kết quả chỉ hiện ảnh mờ, mã hồ sơ, năm sinh và khu vực; chỉ gồm hồ sơ đã duyệt, còn hạn, chưa chặn nhau. | Phương án 1: chỉ có bộ lọc năm sinh và tỉnh/thành trong màn Gợi ý. Phương án 2: đủ tab Tìm kiếm. | Tìm kiếm là tab riêng hay nằm trong Gợi ý; những trường nào được tìm theo từ khóa; tối đa bao nhiêu kết quả mỗi lần. |
 | CR-003 – Trạng thái sau khi từ chối | Khi một bên từ chối, lời mời ở cả hai phía chuyển sang “Đã từ chối” và cả hai tiếp tục quan tâm hồ sơ khác nếu còn lượt. Lượt gửi trong ngày không được hoàn. Cùng một cặp phải chờ 30 ngày mới mời lại. | Có trong cả hai phương án. | Có hoàn lượt gửi trong ngày khi bị từ chối không (đề xuất: không); có giữ thời gian chờ 30 ngày cho cùng cặp không. |
 | CR-004 – Thông báo khi hết lượt kết nối | Hội viên đã đủ lượt kết nối bấm “Quan tâm”: máy chủ chặn, không tạo lời mời và hiện đúng câu “Bạn đã hết lượt kết nối, vui lòng liên hệ Admin để được hỗ trợ”. Admin có thể cấp lượt bổ sung. | Có trong cả hai phương án. Phương án 1 cấp lượt trên Google Sheet, Phương án 2 cấp trong màn quản trị. | “Quan tâm” có phải tên mới của nút “Gửi lời mời” không; Admin được cấp tối đa bao nhiêu lượt bổ sung cho một người. |
-| CR-005 – Giới hạn 5 kết nối trọn đời cho hội viên nam | Hội viên nam tối đa 5 kết nối được chấp thuận trọn đời; hủy kết nối không hoàn lượt, gia hạn gói không cộng lượt. Giới hạn đặt trong cấu hình theo giới tính, CLB đổi số lượt không cần sửa mã nguồn. | Có trong cả hai phương án. | Hội viên nữ không giới hạn hay có số lượt riêng; giới hạn 5 lời mời/ngày có áp dụng như nhau không; kết nối cùng giới tính tính theo giới tính của ai; kết nối cũ của hội viên chuyển sang có tính vào lượt không. |
+| CR-005 – Giới hạn kết nối trọn đời theo giới tính | Hội viên nam tối đa 4, hội viên nữ tối đa 10 kết nối được chấp thuận trọn đời; hủy kết nối không hoàn lượt, gia hạn gói không cộng lượt. Giới hạn đặt trong cấu hình theo giới tính, CLB đổi số lượt không cần sửa mã nguồn. | Có trong cả hai phương án. | Đã chốt ngày 05/12/2026: nam 4, nữ 10; gửi và nhận 4 lời mời/ngày cho cả hai giới. Còn cần xác nhận: kết nối cùng giới tính tính theo giới tính của ai; kết nối cũ của hội viên chuyển sang có tính vào lượt không. |
 
-Nguyên văn góp ý và lịch sử thay đổi của từng mã xem [thẻ Lịch sử phiên bản](03-lich-su-phien-ban.md), mục 5\.
+Nguyên văn góp ý và lịch sử thay đổi của từng mã xem [thẻ Lịch sử phiên bản](), mục 5\.
 
 # 8\. Bước tiếp theo
 
 * CLB chọn Phương án 1 hoặc Phương án 2\.  
-* CLB xác nhận các đề xuất CR-001 đến CR-005 theo mục 7, đặc biệt giới hạn kết nối cho hội viên nữ (CR-005).  
+* CLB xác nhận các đề xuất CR-001 đến CR-005 theo mục 7, và phần báo giá Sự kiện CLB ở mục 5\.  
 * CLB cung cấp tài khoản Google, Mini App, Zalo Bot tạo bằng tài khoản Zalo của CLB, logo, bảng giá gói và mẫu dữ liệu.  
 * Hai bên ký hợp đồng và CLB thanh toán đợt 1 (50%).
+
