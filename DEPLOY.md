@@ -36,7 +36,7 @@ clasp push
 ```
 
 ### 1.3 Cài đặt lần đầu
-1. Quay lại Google Sheet, tải lại trang. Xuất hiện menu **CLB Kết nối**.
+1. Quay lại Google Sheet, tải lại trang. Xuất hiện menu **Góc Kết Nối**.
 2. Chọn **1. Cài đặt lần đầu**, cấp quyền khi Google hỏi (Sheets, Drive, gọi mạng ngoài, trình kích hoạt).
    Script tạo đủ các tab, danh mục 34 tỉnh/thành, gói mẫu G3/G6/G12 và thư mục `CLB_Photos` trên Drive.
 3. Sửa tab **Packages**: tên gói, số ngày, giá.
@@ -58,7 +58,7 @@ clasp push
 5. Xã/phường (không bắt buộc): thêm dòng vào tab **Catalogs** với `catalog = ward`, `code` = mã xã, `label` = tên, `parent_code` = mã tỉnh (P01…P34). Tỉnh giáp ranh cho chấm điểm: tab **ProvinceNeighbors**.
 
 ### 1.4 Khóa bí mật
-Menu **CLB Kết nối → 3. Đặt khóa bí mật**, nhập:
+Menu **Góc Kết Nối → 3. Đặt khóa bí mật**, nhập:
 
 | Khóa | Lấy ở đâu |
 |---|---|

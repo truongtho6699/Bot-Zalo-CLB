@@ -3,7 +3,7 @@
  */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('CLB Kết nối')
+  SpreadsheetApp.getUi().createMenu('Góc Kết Nối')
     .addItem('1. Cài đặt lần đầu (tạo tab, danh mục)', 'menuSetup')
     .addItem('2. Cài job định kỳ', 'menuInstallTriggers')
     .addItem('3. Đặt khóa bí mật (Zalo, Bot)', 'menuSetSecrets')
@@ -22,7 +22,7 @@ function onOpen() {
 }
 
 function ui_() { return SpreadsheetApp.getUi(); }
-function toast_(msg) { ss_().toast(msg, 'CLB Kết nối', 6); }
+function toast_(msg) { ss_().toast(msg, 'Góc Kết Nối', 6); }
 
 function menuSetup() {
   const ss = ss_();
