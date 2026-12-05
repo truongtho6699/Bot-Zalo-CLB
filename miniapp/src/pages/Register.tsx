@@ -39,11 +39,8 @@ export default function Register() {
     <Screen title="Đăng ký tham gia">
       <div className="muted" style={{ marginBottom: 12 }}>Để lại thông tin, CLB sẽ liên hệ tư vấn gói hội viên phù hợp.</div>
       <Field label="Họ tên *"><TextInput value={f.full_name} onChange={set('full_name')} /></Field>
-      <Field label="Số điện thoại *" hint={phoneToken ? 'Đã nhận số từ Zalo' : 'Bấm “Lấy từ Zalo” hoặc nhập tay'}>
-        <div className="row">
-          <TextInput type="tel" value={f.phone} onChange={set('phone')} placeholder="09xxxxxxxx" />
-          <Btn small kind="secondary" onClick={sharePhone}>Lấy từ Zalo</Btn>
-        </div>
+      <Field label="Số điện thoại *" hint="Số Zalo để CLB liên hệ tư vấn">
+        <TextInput type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="09xxxxxxxx" />
       </Field>
       <Field label="Giới tính"><SelectBox value={f.gender} onChange={set('gender')} options={[{ code: 'male', label: 'Nam' }, { code: 'female', label: 'Nữ' }]} /></Field>
       <Field label="Nơi sống"><CatalogSelect catalog="province" value={f.province_code} onChange={set('province_code')} /></Field>

@@ -3,7 +3,7 @@ import { useNavigate } from 'zmp-ui';
 import { api } from '../lib/api';
 import { dateVn, INVITE_STATUS } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Btn, Empty, ErrorBox, Loading, Screen, Seg, useAction, useLoad } from '../components/ui';
+import { Btn, Confirm, Empty, ErrorBox, Loading, Screen, Seg, useAction, useLoad } from '../components/ui';
 import { Card } from '../components/ProfileCard';
 
 type Inv = { inv_id: string; status: string; message: string; created_at: string; expires_at: string; card: Card };
@@ -12,13 +12,16 @@ export default function Invites() {
   const { account, label, refresh } = useSession();
   const navigate = useNavigate();
   const [tab, setTab] = useState<'received' | 'sent'>('received');
+  const [pending, setPending] = useState<Inv | null>(null);
   const { busy, run } = useAction();
   const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ received: Inv[]; sent: Inv[]; quota: any }>('invite.list') : Promise.resolve(null));
 
   async function respond(inv: Inv, accept: boolean) {
     const r: any = await run(() => api('invite.respond', { inv_id: inv.inv_id, accept }), accept ? 'Đã kết nối! Hồ sơ đầy đủ đã mở.' : 'Đã từ chối lời mời');
+    setPending(null);
     if (r) { reload(); refresh(); if (accept) navigate('/connection/' + inv.card.member_code); }
   }
+  const q = account?.quota;
 
   if (!account?.member_code) return <Screen title="Lời mời" back={false} nav><Empty text="Chỉ hội viên mới nhận lời mời." /></Screen>;
   const list = data ? data[tab] : [];
@@ -45,12 +48,17 @@ export default function Invites() {
           </div>
           {tab === 'received' && inv.status === 'pending' && (
             <div className="btn-row" style={{ marginTop: 10 }}>
-              <Btn kind="secondary" busy={busy} onClick={() => respond(inv, false)}>Từ chối</Btn>
-              <Btn busy={busy} onClick={() => respond(inv, true)}>Đồng ý kết nối</Btn>
+              <Btn kind="ghost" busy={busy} onClick={() => respond(inv, false)}>Từ chối</Btn>
+              <Btn busy={busy} onClick={() => setPending(inv)}>Đồng ý kết nối</Btn>
             </div>
           )}
         </div>
       ))}
+      <Confirm open={!!pending} title="Đồng ý kết nối?" okText="Đồng ý, dùng 1 lượt" busy={busy}
+        onClose={() => setPending(null)} onOk={() => pending && respond(pending, true)}>
+        {q ? <p style={{ margin: 0 }}>Bạn còn <b>{q.connections_left}/{q.connections_max}</b> lượt kết nối của gói. Đồng ý sẽ dùng <b>1 lượt</b>, sau đó còn {Math.max(0, q.connections_left - 1)}.</p> : null}
+        <p style={{ margin: '8px 0 0' }}>Hai bạn sẽ thấy hồ sơ đầy đủ, ảnh rõ và số Zalo của nhau. Lượt đã dùng không hoàn lại.</p>
+      </Confirm>
     </Screen>
   );
 }

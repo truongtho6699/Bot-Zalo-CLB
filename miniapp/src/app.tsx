@@ -2,7 +2,8 @@ import React from 'react';
 import { App, AnimationRoutes, SnackbarProvider, ZMPRouter } from 'zmp-ui';
 import { Route } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/session';
-import { Btn, Loading, TabBar } from './components/ui';
+import { Btn, TabBar } from './components/ui';
+import logo from './assets/logo.jpg';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Activate from './pages/Activate';
@@ -27,12 +28,22 @@ import AdminReports from './pages/admin/AdminReports';
 
 function Gate() {
   const { ready, error, relogin } = useSession();
-  if (!ready) return <div className="page"><Loading /></div>;
+  if (!ready) {
+    return (
+      <div className="splash" role="status" aria-live="polite">
+        <img src={logo} alt="Góc Kết Nối" />
+        <div>Đang mở Góc Kết Nối…</div>
+        <div className="dots"><i /><i /><i /></div>
+      </div>
+    );
+  }
   if (error) {
     return (
-      <div className="page" style={{ paddingTop: 80 }}>
-        <div className="alert danger">{error}</div>
-        <Btn onClick={relogin}>Thử lại</Btn>
+      <div className="splash">
+        <img src={logo} alt="Góc Kết Nối" style={{ width: 120, height: 120 }} />
+        <div className="alert danger" style={{ margin: '0 24px' }}>{error}</div>
+        <div style={{ width: 'calc(100% - 48px)' }}><Btn onClick={relogin}>Thử lại</Btn></div>
+        <div className="small" style={{ padding: '0 24px', textAlign: 'center' }}>Vẫn không vào được? Nhắn CLB qua Zalo để được hỗ trợ.</div>
       </div>
     );
   }

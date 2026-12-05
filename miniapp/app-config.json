@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Góc Kết Nối",
-    "headerColor": "#EE6A5B",
+    "headerColor": "#B23A5A",
     "textColor": "white",
     "hideIOSSafeAreaBottom": false,
     "hideAndroidBottomNavigationBar": false,

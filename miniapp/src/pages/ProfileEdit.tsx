@@ -106,7 +106,7 @@ export default function ProfileEdit() {
             <Field label="Xã/phường"><CatalogSelect catalog="ward" parent={p.province_code} value={p.ward_code} onChange={set('ward_code')} /></Field>
           )}
           <Field label="Số Zalo *" hint="Mở cho người đã kết nối để nhắn tin">
-            <div className="row"><TextInput type="tel" value={p.zalo_phone} onChange={set('zalo_phone')} /><Btn small kind="secondary" onClick={fillPhone}>Lấy từ Zalo</Btn></div>
+            <TextInput type="tel" inputMode="tel" value={p.zalo_phone} onChange={set('zalo_phone')} placeholder="09xxxxxxxx" />
           </Field>
           <div className="grid2">
             <Field label="Chiều cao (cm)"><TextInput type="number" value={p.height_cm} onChange={set('height_cm')} /></Field>

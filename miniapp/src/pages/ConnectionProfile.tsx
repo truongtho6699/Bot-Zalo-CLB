@@ -6,7 +6,7 @@ import { api } from '../lib/api';
 import { watermark } from '../lib/image';
 import { GENDER_LABEL } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Btn, ErrorBox, Loading, Screen, useAction, useLoad } from '../components/ui';
+import { Btn, Confirm, ErrorBox, Loading, Screen, useAction, useLoad } from '../components/ui';
 
 /** Hồ sơ đầy đủ của người đã kết nối: ảnh gốc có watermark, link Zalo. */
 export default function ConnectionProfile() {
@@ -16,6 +16,7 @@ export default function ConnectionProfile() {
   const { busy, run } = useAction();
   const { data, loading, error, reload } = useLoad(() => api<any>('conn.profile', { member_code: code }), [code]);
   const [imgs, setImgs] = useState<Record<number, string>>({});
+  const [ask, setAsk] = useState(false);
 
   async function showPhoto(position: number) {
     const r: any = await run(() => api('photo.original', { member_code: code, position }));
@@ -25,7 +26,7 @@ export default function ConnectionProfile() {
     }
   }
   async function cancel() {
-    if (!window.confirm('Kết thúc kết nối? Lượt kết nối đã dùng không được hoàn lại.')) return;
+    setAsk(false);
     const r = await run(() => api('conn.cancel', { member_code: code }), 'Đã kết thúc kết nối');
     if (r) navigate(-1);
   }
@@ -62,8 +63,11 @@ export default function ConnectionProfile() {
       </div>
       <div className="stack" style={{ marginTop: 14 }}>
         {p.zalo_link && <Btn onClick={() => openWebview({ url: p.zalo_link }).catch(() => window.open(p.zalo_link))}>Nhắn tin qua Zalo</Btn>}
-        <Btn kind="ghost" busy={busy} onClick={cancel}>Kết thúc kết nối</Btn>
+        <Btn kind="ghost" busy={busy} onClick={() => setAsk(true)}>Kết thúc kết nối</Btn>
       </div>
+      <Confirm open={ask} title="Kết thúc kết nối?" okText="Kết thúc" danger busy={busy} onClose={() => setAsk(false)} onOk={cancel}>
+        Hai bạn sẽ không còn xem được hồ sơ đầy đủ của nhau. Lượt kết nối đã dùng không được hoàn lại.
+      </Confirm>
     </Screen>
   );
 }

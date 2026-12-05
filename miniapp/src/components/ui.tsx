@@ -1,16 +1,40 @@
 /** Bộ thành phần giao diện dùng chung. */
 import React, { useEffect, useState } from 'react';
-import { BottomNavigation, Header, Icon, Page, Spinner, useNavigate, useSnackbar } from 'zmp-ui';
+import { BottomNavigation, Icon, Modal, Page, Spinner, useNavigate, useSnackbar } from 'zmp-ui';
+import { setNavigationBarLeftButton, setNavigationBarTitle } from 'zmp-sdk/apis';
 import { useLocation } from 'react-router-dom';
 import { errorText } from '../lib/api';
 import { CatalogItem, useSession } from '../lib/session';
 
+/**
+ * Khung một màn hình. Dùng thanh tiêu đề gốc của Zalo (đặt tiêu đề và nút trái qua API),
+ * không vẽ thêm thanh tiêu đề thứ hai trong trang.
+ */
 export function Screen({ title, back = true, nav = false, children }: { title: string; back?: boolean; nav?: boolean; children: React.ReactNode }) {
+  useEffect(() => {
+    setNavigationBarTitle({ title }).catch(() => { /* ngoài Zalo */ });
+    setNavigationBarLeftButton({ type: back ? 'back' : 'none' }).catch(() => { /* ngoài Zalo */ });
+  }, [title, back]);
   return (
     <Page className={'page' + (nav ? '' : ' no-nav')}>
-      <Header title={title} showBackIcon={back} />
-      <div style={{ paddingTop: 48 }}>{children}</div>
+      <div className="content">{children}</div>
     </Page>
+  );
+}
+
+/** Hộp xác nhận dùng chung (thay cho window.confirm, không chạy trong Zalo). */
+export function Confirm({ open, title, children, okText, cancelText = 'Để sau', danger, busy, onOk, onClose }: {
+  open: boolean; title: string; children: React.ReactNode; okText: string; cancelText?: string; danger?: boolean; busy?: boolean;
+  onOk: () => void; onClose: () => void;
+}) {
+  return (
+    <Modal visible={open} title={title} onClose={onClose}>
+      <div className="modal-body">{children}</div>
+      <div className="btn-row" style={{ marginTop: 16 }}>
+        <Btn kind="secondary" onClick={onClose}>{cancelText}</Btn>
+        <Btn kind={danger ? 'danger' : 'primary'} busy={busy} onClick={onOk}>{okText}</Btn>
+      </div>
+    </Modal>
   );
 }
 

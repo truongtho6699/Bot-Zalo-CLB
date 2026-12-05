@@ -5,6 +5,7 @@ import { useSession } from '../lib/session';
 import { Btn, CatalogSelect, Empty, ErrorBox, Field, Loading, QuotaBar, Screen, SelectBox, TextInput, useLoad } from '../components/ui';
 import { Card, ProfileCard } from '../components/ProfileCard';
 import { daysLeft, STATUS_LABEL } from '../lib/format';
+import logo from '../assets/logo.jpg';
 
 export default function Home() {
   const { account } = useSession();
@@ -19,6 +20,7 @@ function Welcome() {
   return (
     <Screen title={meta?.club_name || 'Góc Kết Nối'} back={false} nav>
       <div className="hero">
+        <img className="hero-logo" src={logo} alt="" />
         <div className="h1">Chào mừng đến {meta?.club_name || 'Góc Kết Nối'}</div>
         <div className="muted" style={{ marginTop: 6 }}>
           Nơi kết nối những người nghiêm túc tìm hiểu để tiến tới hôn nhân. Hồ sơ được CLB xác minh, ảnh được làm mờ để bảo vệ bạn.
