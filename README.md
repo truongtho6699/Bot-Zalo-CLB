@@ -37,9 +37,9 @@ flowchart LR
 ## Quy tắc chính
 
 - Gửi tối đa 4 và nhận tối đa 4 lời mời mỗi ngày; lời mời hết hạn sau 5 ngày; bị từ chối thì chờ 30 ngày mới mời lại cùng người.
-- Hội viên nam tối đa 4 kết nối được chấp thuận trọn đời (mức cho hội viên nữ chờ CLB chốt); Admin cấp lượt bổ sung.
-- Trước khi đồng ý chỉ thấy ảnh theo chế độ người đăng chọn (mờ 90%, mờ nhẹ 30% hoặc công khai), tuổi, địa bàn, đoạn giới thiệu; không hiện % phù hợp. Sau khi đồng ý mở hồ sơ đầy đủ và link Zalo; không trò chuyện trong app.
-- Sự kiện: admin tạo sự kiện, hội viên đăng ký tham dự trong Mini App.
+- Tối đa kết nối được chấp thuận trọn đời: hội viên nam 4, hội viên nữ 10; Admin cấp lượt bổ sung.
+- Trước khi đồng ý chỉ thấy ảnh theo chế độ người đăng chọn (mờ 90%, mờ nhẹ 30% hoặc công khai, áp dụng cho mọi hội viên), tuổi, địa bàn, đoạn giới thiệu; không hiện % phù hợp. Sau khi đồng ý mở hồ sơ đầy đủ và link Zalo; không trò chuyện trong app.
+- Sự kiện: admin tạo sự kiện, chỉ hội viên còn hạn được đăng ký; khách chỉ xem các sự kiện đã diễn ra.
 - Quy mô: ổn định đến khoảng 3.000 hội viên; vượt mức thì chuyển sang cơ sở dữ liệu chuyên dụng.
 - Hội viên từ 18 tuổi, đồng ý điều khoản theo Luật Bảo vệ dữ liệu cá nhân 91/2025 và Nghị định 356/2025.
 
