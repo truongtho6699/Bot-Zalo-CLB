@@ -1,0 +1,5 @@
+{
+  "type": "react",
+  "cssPreProcessor": "css",
+  "theming": { "zaui": true }
+}

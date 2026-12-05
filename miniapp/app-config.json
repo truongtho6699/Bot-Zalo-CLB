@@ -1,0 +1,15 @@
+{
+  "app": {
+    "title": "CLB Kết nối",
+    "headerColor": "#EE6A5B",
+    "textColor": "white",
+    "hideIOSSafeAreaBottom": false,
+    "hideAndroidBottomNavigationBar": false,
+    "statusBar": "normal",
+    "leftButton": "back"
+  },
+  "debug": false,
+  "listCSS": [],
+  "listSyncJS": [],
+  "listAsyncJS": []
+}

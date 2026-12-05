@@ -1,0 +1,154 @@
+/** Bộ thành phần giao diện dùng chung. */
+import React, { useEffect, useState } from 'react';
+import { BottomNavigation, Header, Icon, Page, Spinner, useNavigate, useSnackbar } from 'zmp-ui';
+import { useLocation } from 'react-router-dom';
+import { errorText } from '../lib/api';
+import { CatalogItem, useSession } from '../lib/session';
+
+export function Screen({ title, back = true, nav = false, children }: { title: string; back?: boolean; nav?: boolean; children: React.ReactNode }) {
+  return (
+    <Page className={'page' + (nav ? '' : ' no-nav')}>
+      <Header title={title} showBackIcon={back} />
+      <div style={{ paddingTop: 48 }}>{children}</div>
+    </Page>
+  );
+}
+
+export function TabBar() {
+  const { account, isStaff } = useSession();
+  const navigate = useNavigate();
+  const loc = useLocation();
+  const isMember = !!account?.member_code;
+  const tabs = isMember
+    ? [
+      { key: '/', label: 'Gợi ý', icon: 'zi-heart' },
+      { key: '/invites', label: 'Lời mời', icon: 'zi-inbox' },
+      { key: '/connections', label: 'Kết nối', icon: 'zi-chat' },
+      { key: '/events', label: 'Sự kiện', icon: 'zi-calendar' },
+      { key: '/me', label: 'Tôi', icon: 'zi-user' },
+    ]
+    : [
+      { key: '/', label: 'Trang chủ', icon: 'zi-home' },
+      { key: '/events', label: 'Sự kiện', icon: 'zi-calendar' },
+      { key: '/me', label: 'Tôi', icon: 'zi-user' },
+    ];
+  if (isStaff && !isMember) tabs.splice(2, 0, { key: '/admin', label: 'Quản trị', icon: 'zi-admin' });
+  const hidden = !tabs.some(t => t.key === loc.pathname);
+  if (hidden) return null;
+  return (
+    <BottomNavigation fixed activeKey={loc.pathname} onChange={k => navigate(k, { animate: false })}>
+      {tabs.map(t => <BottomNavigation.Item key={t.key} itemKey={t.key} label={t.label} icon={<Icon icon={t.icon as any} />} />)}
+    </BottomNavigation>
+  );
+}
+
+export function Loading() { return <div className="loading"><Spinner visible /></div>; }
+export function Empty({ text, children }: { text: string; children?: React.ReactNode }) {
+  return <div className="empty"><div style={{ fontSize: 36 }}>🌸</div><div style={{ marginTop: 8 }}>{text}</div>{children}</div>;
+}
+
+export function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; small?: boolean; busy?: boolean }) {
+  const { kind = 'primary', small, busy, className, children, disabled, ...rest } = props;
+  return (
+    <button className={['btn', kind !== 'primary' ? kind : '', small ? 'sm' : '', className || ''].join(' ')} disabled={disabled || busy} {...rest}>
+      {busy ? 'Đang xử lý…' : children}
+    </button>
+  );
+}
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return <div className="field"><label>{label}</label>{children}{hint && <div className="hint">{hint}</div>}</div>;
+}
+
+export function TextInput({ value, onChange, ...rest }: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> & { onChange: (v: string) => void }) {
+  return <input className="input" value={value ?? ''} onChange={e => onChange(e.target.value)} {...rest} />;
+}
+export function TextArea({ value, onChange, max, ...rest }: Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> & { onChange: (v: string) => void; max?: number }) {
+  return (
+    <>
+      <textarea className="input" value={value ?? ''} maxLength={max} onChange={e => onChange(e.target.value)} {...rest} />
+      {max && <div className="small" style={{ textAlign: 'right' }}>{String(value || '').length}/{max}</div>}
+    </>
+  );
+}
+
+export function SelectBox({ value, onChange, options, placeholder = 'Chọn' }: { value: string; onChange: (v: string) => void; options: { code: string; label: string }[]; placeholder?: string }) {
+  return (
+    <select className="input" value={value ?? ''} onChange={e => onChange(e.target.value)}>
+      <option value="">{placeholder}</option>
+      {options.map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
+    </select>
+  );
+}
+
+export function CatalogSelect({ catalog, value, onChange, parent, placeholder }: { catalog: string; value: string; onChange: (v: string) => void; parent?: string; placeholder?: string }) {
+  const { meta } = useSession();
+  let list: CatalogItem[] = meta?.catalogs?.[catalog] || [];
+  if (parent !== undefined) list = list.filter(x => x.parent === parent);
+  return <SelectBox value={value} onChange={onChange} options={list} placeholder={placeholder} />;
+}
+
+export function Chips({ options, value, onChange, max }: { options: { code: string; label: string }[]; value: string[]; onChange: (v: string[]) => void; max?: number }) {
+  const set = new Set(value || []);
+  return (
+    <div className="chips">
+      {options.map(o => (
+        <button type="button" key={o.code} className={'chip' + (set.has(o.code) ? ' on' : '')}
+          onClick={() => {
+            const next = new Set(set);
+            if (next.has(o.code)) next.delete(o.code);
+            else { if (max && next.size >= max) return; next.add(o.code); }
+            onChange(Array.from(next));
+          }}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export function Seg<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { key: T; label: string }[] }) {
+  return <div className="seg">{options.map(o => <button key={o.key} className={value === o.key ? 'on' : ''} onClick={() => onChange(o.key)}>{o.label}</button>)}</div>;
+}
+
+export function QuotaBar({ used, max }: { used: number; max: number }) {
+  const pct = max ? Math.min(100, Math.round(used / max * 100)) : 0;
+  return <div className="quota"><i style={{ width: pct + '%' }} /></div>;
+}
+
+/** Gọi API, hiện thông báo lỗi bằng snackbar. */
+export function useAction() {
+  const { openSnackbar } = useSnackbar();
+  const [busy, setBusy] = useState(false);
+  async function run<T>(fn: () => Promise<T>, okText?: string): Promise<T | undefined> {
+    setBusy(true);
+    try {
+      const r = await fn();
+      if (okText) openSnackbar({ text: okText, type: 'success', duration: 2500 });
+      return r;
+    } catch (e) {
+      openSnackbar({ text: errorText(e), type: 'error', duration: 4000 });
+      return undefined;
+    } finally { setBusy(false); }
+  }
+  const toast = (text: string, type: 'success' | 'error' | 'info' = 'info') => openSnackbar({ text, type, duration: 3000 });
+  return { busy, run, toast };
+}
+
+/** Tải dữ liệu một lần khi mở trang; reload() để tải lại. */
+export function useLoad<T>(fn: () => Promise<T>, deps: any[] = []) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    setLoading(true); setError('');
+    fn().then(d => { if (alive) setData(d); }).catch(e => { if (alive) setError(errorText(e)); }).finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, tick]);
+  return { data, setData, error, loading, reload: () => setTick(t => t + 1) };
+}
+
+export function ErrorBox({ text, onRetry }: { text: string; onRetry?: () => void }) {
+  return <div className="alert danger">{text}{onRetry && <div style={{ marginTop: 8 }}><Btn small kind="ghost" onClick={onRetry}>Thử lại</Btn></div>}</div>;
+}
