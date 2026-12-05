@@ -95,7 +95,8 @@ function selectedRecord_(name) {
   return rec;
 }
 function sheetCtx_() {
-  const email = Session.getActiveUser().getEmail() || 'sheet';
+  let email = 'sheet';
+  try { email = Session.getActiveUser().getEmail() || 'sheet'; } catch (e) { /* thiếu quyền userinfo.email: ghi 'sheet' */ }
   return { code: '', zaloId: 'sheet:' + email, role: ROLE.OWNER, member: null };
 }
 
