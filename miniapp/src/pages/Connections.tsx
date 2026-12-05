@@ -3,7 +3,7 @@ import { useNavigate } from 'zmp-ui';
 import { api } from '../lib/api';
 import { dayOnly } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Empty, ErrorBox, Loading, QuotaBar, Screen, useLoad } from '../components/ui';
+import { Empty, ErrorBox, QuotaBar, Screen, Skeleton, useLoad } from '../components/ui';
 import { Card } from '../components/ProfileCard';
 
 type Conn = { conn_id: string; status: string; created_at: string; member_code: string; display_name: string; card: Card | null };
@@ -18,14 +18,14 @@ export default function Connections() {
     <Screen title="Kết nối của tôi" back={false} nav>
       {q && (
         <div className="card" style={{ marginBottom: 12 }}>
-          <div className="row"><b>Đã dùng {q.connections_used}/{q.connections_max} lượt</b></div>
+          <div className="row"><b>Còn {q.connections_left} lượt kết nối</b><span className="spacer" /><span className="small">đã dùng {q.connections_used}/{q.connections_max}</span></div>
           <div style={{ marginTop: 8 }}><QuotaBar used={q.connections_used} max={q.connections_max} /></div>
         </div>
       )}
-      {loading && <Loading />}
+      {loading && !data && <Skeleton />}
       {error && <ErrorBox text={error} onRetry={reload} />}
-      {data && !data.items.length && <Empty text="Chưa có kết nối. Gửi lời mời từ trang Gợi ý nhé." />}
-      <div className="card">
+      {data && !data.items.length && <Empty text="Chưa có kết nối. Gửi lời mời từ trang Gợi ý nhé." action="Xem gợi ý" onAction={() => navigate('/')} />}
+      {data && data.items.length > 0 && <div className="card">
         {data?.items.map(c => (
           <div key={c.conn_id} className="list-item" onClick={() => c.status === 'active' && navigate('/connection/' + c.member_code)}>
             <div className="avatar" style={{ backgroundImage: c.card?.photo_url ? `url(${c.card.photo_url})` : undefined }} />
@@ -37,7 +37,7 @@ export default function Connections() {
             <span className={'badge ' + (c.status === 'active' ? 'ok' : 'gray')}>{c.status === 'active' ? 'Đang kết nối' : 'Đã kết thúc'}</span>
           </div>
         ))}
-      </div>
+      </div>}
     </Screen>
   );
 }

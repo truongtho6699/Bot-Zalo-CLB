@@ -1,7 +1,8 @@
 import React from 'react';
+import { openWebview } from 'zmp-sdk/apis';
 import { useParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { dateVn } from '../lib/format';
+import { dateVn, eventWhen, mapsUrl, seatsText } from '../lib/format';
 import { Btn, ErrorBox, Loading, Screen, useAction, useLoad } from '../components/ui';
 import { Ev } from './Events';
 
@@ -20,13 +21,14 @@ export default function EventDetail() {
       <div className="h1">{ev.title}</div>
       <div className="card" style={{ marginTop: 12 }}>
         <div className="kv">
-          <span>Thời gian</span><span>{dateVn(ev.start_at)}{ev.end_at ? ' – ' + dateVn(ev.end_at) : ''}</span>
+          <span>Thời gian</span><span>{eventWhen(ev.start_at, ev.end_at)}</span>
           <span>Địa điểm</span><span>{ev.location}</span>
-          {ev.phase === 'upcoming' && ev.capacity > 0 && <><span>Số chỗ</span><span>{ev.registered}/{ev.capacity}</span></>}
+          {ev.phase === 'upcoming' && <><span>Số chỗ</span><span>{seatsText(ev.capacity, ev.seats_left)}</span></>}
           {ev.register_deadline && ev.phase === 'upcoming' && <><span>Hạn đăng ký</span><span>{dateVn(ev.register_deadline)}</span></>}
         </div>
       </div>
-      {ev.description && <div className="card" style={{ whiteSpace: 'pre-wrap' }}>{ev.description}</div>}
+      {ev.location && <div style={{ marginTop: 10 }}><Btn small kind="secondary" onClick={() => openWebview({ url: mapsUrl(ev.location) }).catch(() => window.open(mapsUrl(ev.location)))}>Chỉ đường</Btn></div>}
+      {ev.description && <div className="card" style={{ whiteSpace: 'pre-wrap', marginTop: 10 }}>{ev.description}</div>}
       {ev.phase === 'upcoming' && (
         <div style={{ marginTop: 14 }}>
           {registered

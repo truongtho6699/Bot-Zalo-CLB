@@ -24,3 +24,29 @@ export function money(n: number | string) {
   const v = Number(n) || 0;
   return v ? v.toLocaleString('vi-VN') + 'đ' : 'Liên hệ';
 }
+
+const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+function parts(iso?: string) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return { y: m[1], mo: m[2], d: m[3], hm: m[4] ? `${m[4]}:${m[5]}` : '', wd: WEEKDAY[d.getDay()] };
+}
+/** "Thứ Bảy 20/12 · 19:00–21:30"; thêm năm nếu khác năm nay; khác ngày thì ghi đủ hai đầu. */
+export function eventWhen(start?: string, end?: string) {
+  const a = parts(start); if (!a) return '';
+  const b = parts(end);
+  const year = a.y !== String(new Date().getFullYear()) ? '/' + a.y : '';
+  const day = `${a.wd} ${a.d}/${a.mo}${year}`;
+  if (b && b.y === a.y && b.mo === a.mo && b.d === a.d) return `${day} · ${a.hm}–${b.hm}`;
+  if (b) return `${day} ${a.hm} → ${b.wd} ${b.d}/${b.mo} ${b.hm}`;
+  return a.hm ? `${day} · ${a.hm}` : day;
+}
+export function seatsText(capacity: number, seatsLeft: number | null) {
+  if (!capacity) return 'Không giới hạn chỗ';
+  if (!seatsLeft) return 'Đã đủ chỗ';
+  return `Còn ${seatsLeft} chỗ (tối đa ${capacity})`;
+}
+export function mapsUrl(place: string) {
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place);
+}

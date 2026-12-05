@@ -54,8 +54,8 @@ export default function Register() {
           ? <div className="row"><img src={photo} style={{ width: 80, borderRadius: 10 }} /><Btn small kind="ghost" onClick={() => setPhoto('')}>Bỏ ảnh</Btn></div>
           : <Btn small kind="secondary" onClick={async () => { const p = await pickCompressed(800).catch(() => null); if (p) setPhoto(p); }}>Chọn ảnh</Btn>}
       </Field>
-      <label className="row" style={{ alignItems: 'flex-start', margin: '6px 0 16px', fontSize: 13 }}>
-        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ marginTop: 3 }} />
+      <label className="check-row" style={{ margin: '6px 0 12px' }}>
+        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
         <span>Tôi đồng ý để {meta?.club_name || 'CLB'} lưu và dùng thông tin trên để liên hệ tư vấn. Tôi có thể yêu cầu xóa bất kỳ lúc nào.</span>
       </label>
       <Btn busy={busy} onClick={submit}>Gửi đăng ký</Btn>

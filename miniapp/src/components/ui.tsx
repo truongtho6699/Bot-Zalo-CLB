@@ -67,8 +67,27 @@ export function TabBar() {
 }
 
 export function Loading() { return <div className="loading"><Spinner visible /></div>; }
-export function Empty({ text, children }: { text: string; children?: React.ReactNode }) {
-  return <div className="empty"><div style={{ fontSize: 36 }}>🌸</div><div style={{ marginTop: 8 }}>{text}</div>{children}</div>;
+
+/** Khung xương khi đang tải: 'cards' cho lưới hồ sơ, 'list' cho danh sách. */
+export function Skeleton({ kind = 'list', count = 3 }: { kind?: 'cards' | 'list'; count?: number }) {
+  if (kind === 'cards') {
+    return <div className="grid2" aria-busy="true">{Array.from({ length: count }).map((_, i) => (
+      <div key={i} className="pcard"><div className="ph sk" /><div className="bd"><div className="sk-line w60" /><div className="sk-line w80" /><div className="sk-line w40" /></div></div>
+    ))}</div>;
+  }
+  return <div aria-busy="true">{Array.from({ length: count }).map((_, i) => (
+    <div key={i} className="card"><div className="row"><div className="avatar sk" /><div style={{ flex: 1 }}><div className="sk-line w60" /><div className="sk-line w80" /></div></div></div>
+  ))}</div>;
+}
+export function Empty({ text, action, onAction, children }: { text: string; action?: string; onAction?: () => void; children?: React.ReactNode }) {
+  return (
+    <div className="empty">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="var(--brand-50)" /><path d="M28 39s-10-6.2-10-13a5.6 5.6 0 0 1 10-3.4A5.6 5.6 0 0 1 38 26c0 6.8-10 13-10 13z" fill="var(--brand-300)" /></svg>
+      <div style={{ marginTop: 10 }}>{text}</div>
+      {action && onAction && <div style={{ marginTop: 14 }}><Btn small kind="secondary" onClick={onAction}>{action}</Btn></div>}
+      {children}
+    </div>
+  );
 }
 
 export function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; small?: boolean; busy?: boolean }) {

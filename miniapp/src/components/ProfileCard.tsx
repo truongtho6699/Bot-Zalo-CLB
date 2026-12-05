@@ -13,13 +13,17 @@ export function ProfileCard({ card, onClick, footer }: { card: Card; onClick?: (
   const { label } = useSession();
   return (
     <div className="pcard" onClick={onClick}>
-      <div className="ph" style={{ backgroundImage: card.photo_url ? `url(${card.photo_url})` : undefined }}>
-        <span className="tag badge gray">{MODE_TAG[card.photo_mode] || ''}</span>
-      </div>
+      {card.photo_url
+        ? <div className="ph" style={{ backgroundImage: `url(${card.photo_url})` }}><span className="tag badge gray">{MODE_TAG[card.photo_mode] || ''}</span></div>
+        : <div className="ph nophoto">
+            <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="var(--brand-300)" /><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" fill="var(--brand-300)" /></svg>
+            Chưa có ảnh
+          </div>}
       <div className="bd">
         <div className="t">#{card.member_code} · {card.age ?? '?'} tuổi</div>
         <div className="small">{GENDER_LABEL[card.gender] || ''} · {label('province', card.province_code) || 'Chưa rõ nơi ở'}</div>
         {card.job_group && <div className="small">{label('job_group', card.job_group)}</div>}
+        {card.bio && <div className="bio">{card.bio}</div>}
         {card.score !== undefined && <div className="small">Hợp {card.score}%</div>}
         {footer}
       </div>

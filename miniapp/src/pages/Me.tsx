@@ -50,9 +50,9 @@ export default function Me() {
         {isMember && <Item icon="zi-note" text="Điều khoản và chính sách dữ liệu" to="/terms" />}
       </div>
       {isMember && (
-        <div style={{ marginTop: 20 }}>
+        <div className="danger-zone">
           {!del
-            ? <Btn kind="ghost" onClick={() => setDel(true)}>Xóa tài khoản và dữ liệu</Btn>
+            ? <button className="btn link" onClick={() => setDel(true)}>Xóa tài khoản và dữ liệu</button>
             : (
               <div className="card">
                 <div className="alert danger">Hồ sơ, ảnh, tiêu chí, lời mời và kết nối sẽ bị xóa. Gói hội viên còn lại không được hoàn tiền. Không thể khôi phục.</div>

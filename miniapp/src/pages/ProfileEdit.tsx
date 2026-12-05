@@ -42,12 +42,18 @@ export default function ProfileEdit() {
   const [crit, setCrit] = useState<Record<string, Crit>>({});
   const [photos, setPhotos] = useState<any[]>([]);
   const [uploading, setUploading] = useState(0);
+  const [moreCrit, setMoreCrit] = useState(false);
+  const COMMON = ['age', 'province', 'marital', 'has_children'];
+  const showCrit = (k: string) => COMMON.includes(k) || moreCrit;
 
   useEffect(() => {
     if (!data) return;
     setP(data.profile || { seeking_genders: [], traits: [], photo_visibility: 'blur' });
     setCrit(data.criteria || {});
     setPhotos(data.photos || []);
+    const c = data.criteria || {};
+    if (Object.keys(c).some(k => !COMMON.includes(k) && c[k] && c[k].level && c[k].level !== 'none')) setMoreCrit(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
   const set = (k: string) => (v: any) => setP(x => ({ ...x, [k]: v }));
@@ -91,6 +97,23 @@ export default function ProfileEdit() {
       </div>
       {status === 'rejected' && data?.profile?.reject_reason && <div className="alert danger">CLB đề nghị sửa: {data.profile.reject_reason}</div>}
       {status === 'approved' && <div className="alert info">Đổi tên hiển thị, ngày sinh, giới tính hoặc ảnh sẽ cần CLB duyệt lại.</div>}
+      {(() => {
+        const checks: [string, boolean][] = [
+          ['Tên hiển thị', !!p.display_name], ['Giới tính', !!p.gender], ['Ngày sinh', !!p.birth_date],
+          ['Muốn làm quen', (p.seeking_genders || []).length > 0], ['Tỉnh/thành', !!p.province_code],
+          ['Số Zalo', !!p.zalo_phone], ['Ảnh chính', !!photoAt(1)],
+        ];
+        const done = checks.filter(c => c[1]).length;
+        const missing = checks.filter(c => !c[1]).map(c => c[0]);
+        if (!missing.length) return null;
+        return (
+          <div className="card progress-card" style={{ marginBottom: 12 }}>
+            <div className="row"><b>Hồ sơ hoàn thiện {Math.round(done / checks.length * 100)}%</b></div>
+            <div className="bar"><i style={{ width: (done / checks.length * 100) + '%' }} /></div>
+            <div className="small">Còn thiếu: {missing.join(', ')}. Đủ các mục này mới gửi duyệt được.</div>
+          </div>
+        );
+      })()}
       <Seg value={tab} onChange={setTab} options={[{ key: 'info', label: 'Thông tin' }, { key: 'photos', label: 'Ảnh' }, { key: 'criteria', label: 'Tiêu chí' }]} />
 
       {tab === 'info' && (
@@ -167,10 +190,10 @@ export default function ProfileEdit() {
       {tab === 'criteria' && (
         <div>
           <div className="muted" style={{ marginBottom: 10 }}>Chọn mức độ quan trọng. “Bắt buộc” sẽ loại hẳn người không đạt, nên dùng ít.</div>
-          {RANGE_CRIT.map(c => (
+          {RANGE_CRIT.filter(c => showCrit(c.key)).map(c => (
             <div className="card" key={c.key}>
               <div className="row"><b>{c.label}</b><span className="spacer" />
-                <select className="input" style={{ width: 150 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
+                <select className="input" style={{ width: 172, fontSize: 15 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
                   {LEVELS.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select></div>
               {crit[c.key] && crit[c.key].level !== 'none' && (
                 <div className="grid2" style={{ marginTop: 8 }}>
@@ -180,30 +203,33 @@ export default function ProfileEdit() {
               )}
             </div>
           ))}
-          {MIN_CRIT.map(c => (
+          {MIN_CRIT.filter(c => showCrit(c.key)).map(c => (
             <div className="card" key={c.key}>
               <div className="row"><b>{c.label}</b><span className="spacer" />
-                <select className="input" style={{ width: 150 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
+                <select className="input" style={{ width: 172, fontSize: 15 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
                   {LEVELS.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select></div>
               {crit[c.key] && crit[c.key].level !== 'none' && (
                 <div style={{ marginTop: 8 }}><CatalogSelect catalog={c.catalog} value={String(crit[c.key].min ?? '')} onChange={v => setC(c.key, { min: v ? Number(v) : undefined })} placeholder="Từ mức" /></div>
               )}
             </div>
           ))}
-          {LIST_CRIT.map(c => (
+          {LIST_CRIT.filter(c => showCrit(c.key)).map(c => (
             <div className="card" key={c.key}>
               <div className="row"><b>{c.label}</b><span className="spacer" />
-                <select className="input" style={{ width: 150 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
+                <select className="input" style={{ width: 172, fontSize: 15 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
                   {LEVELS.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select></div>
               {crit[c.key] && crit[c.key].level !== 'none' && (
                 <div style={{ marginTop: 8 }}><Chips options={cat(c.catalog)} value={crit[c.key].values || []} onChange={v => setC(c.key, { values: v })} /></div>
               )}
             </div>
           ))}
+          <div style={{ marginTop: 10 }}>
+            <Btn small kind="secondary" onClick={() => setMoreCrit(v => !v)}>{moreCrit ? 'Ẩn bớt tiêu chí' : 'Thêm tiêu chí (chiều cao, học vấn, nghề, tính cách…)'}</Btn>
+          </div>
         </div>
       )}
 
-      <div className="btn-row" style={{ marginTop: 18 }}>
+      <div className="btn-row sticky-actions">
         <Btn kind="secondary" busy={busy} onClick={() => save(false)}>Lưu</Btn>
         {status !== 'approved' && status !== 'pending' && <Btn busy={busy} onClick={() => save(true)}>Gửi duyệt</Btn>}
       </div>

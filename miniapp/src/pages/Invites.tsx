@@ -3,7 +3,7 @@ import { useNavigate } from 'zmp-ui';
 import { api } from '../lib/api';
 import { dateVn, INVITE_STATUS } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Btn, Confirm, Empty, ErrorBox, Loading, Screen, Seg, useAction, useLoad } from '../components/ui';
+import { Btn, Confirm, Empty, ErrorBox, Screen, Seg, Skeleton, useAction, useLoad } from '../components/ui';
 import { Card } from '../components/ProfileCard';
 
 type Inv = { inv_id: string; status: string; message: string; created_at: string; expires_at: string; card: Card };
@@ -31,9 +31,10 @@ export default function Invites() {
         { key: 'received', label: `Nhận được${data ? ` (${data.received.filter(i => i.status === 'pending').length})` : ''}` },
         { key: 'sent', label: 'Đã gửi' },
       ]} />
-      {loading && <Loading />}
+      {loading && !data && <Skeleton />}
       {error && <ErrorBox text={error} onRetry={reload} />}
-      {data && !list.length && <Empty text={tab === 'received' ? 'Chưa có lời mời nào.' : 'Bạn chưa gửi lời mời nào.'} />}
+      {data && !list.length && <Empty text={tab === 'received' ? 'Chưa có lời mời nào. Hoàn thiện hồ sơ và ảnh để được chú ý hơn.' : 'Bạn chưa gửi lời mời nào.'}
+        action={tab === 'received' ? 'Sửa hồ sơ' : 'Xem gợi ý'} onAction={() => navigate(tab === 'received' ? '/profile/edit' : '/')} />}
       {list.map(inv => (
         <div className="card" key={inv.inv_id}>
           <div className="row" style={{ alignItems: 'flex-start' }}>

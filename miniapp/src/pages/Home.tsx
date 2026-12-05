@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Sheet, useNavigate } from 'zmp-ui';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
-import { Btn, CatalogSelect, Empty, ErrorBox, Field, Loading, QuotaBar, Screen, SelectBox, TextInput, useLoad } from '../components/ui';
+import { Btn, CatalogSelect, Empty, ErrorBox, Field, QuotaBar, Screen, SelectBox, Skeleton, TextInput, useLoad } from '../components/ui';
 import { Card, ProfileCard } from '../components/ProfileCard';
 import { daysLeft, STATUS_LABEL } from '../lib/format';
 import logo from '../assets/logo.jpg';
@@ -100,9 +100,9 @@ function Discover() {
     <Screen title="Gợi ý cho bạn" back={false} nav>
       {q && (
         <div className="card" style={{ marginBottom: 12 }}>
-          <div className="row"><b>Lượt kết nối</b><span className="spacer" /><span>{q.connections_used}/{q.connections_max}</span></div>
+          <div className="row"><b>Còn {q.connections_left} lượt kết nối</b><span className="spacer" /><span className="small">đã dùng {q.connections_used}/{q.connections_max}</span></div>
           <div style={{ margin: '8px 0' }}><QuotaBar used={q.connections_used} max={q.connections_max} /></div>
-          <div className="small">Hôm nay còn {q.invites_left}/{q.invites_per_day} lời mời. {left !== null && left <= 7 ? `Gói còn ${left} ngày.` : ''}</div>
+          <div className="small">Lượt chỉ bị trừ khi hai bên cùng đồng ý. Hôm nay còn gửi được {q.invites_left}/{q.invites_per_day} lời mời. {left !== null && left <= 7 ? `Gói còn ${left} ngày.` : ''}</div>
           {q.near_limit && <div className="small" style={{ color: 'var(--warn)' }}>Bạn sắp dùng hết lượt kết nối.</div>}
         </div>
       )}
@@ -111,10 +111,12 @@ function Discover() {
         <span className="spacer" />
         {data && <span className="small">{data.total} hồ sơ</span>}
       </div>
-      {loading && <Loading />}
+      {loading && !data && <Skeleton kind="cards" count={4} />}
       {error && <ErrorBox text={error} onRetry={reload} />}
       {data?.limit_reached && <div className="alert">Bạn đã dùng hết lượt kết nối của gói. Liên hệ CLB nếu muốn thêm lượt.</div>}
-      {data && !data.items.length && !data.limit_reached && <Empty text="Chưa có hồ sơ phù hợp. Thử nới bộ lọc hoặc quay lại sau." />}
+      {data && !data.items.length && !data.limit_reached && (nActive
+        ? <Empty text="Không có hồ sơ khớp bộ lọc." action="Xóa bộ lọc" onAction={() => { setFilters({}); setDraft({}); setPage(1); }} />
+        : <Empty text="Chưa có hồ sơ phù hợp. CLB cập nhật gợi ý mỗi đêm, bạn quay lại sau nhé." />)}
       <div className="grid2">
         {data?.items.map(c => <ProfileCard key={c.member_code} card={c} onClick={() => navigate('/card/' + c.member_code, { state: { card: c } })} />)}
       </div>

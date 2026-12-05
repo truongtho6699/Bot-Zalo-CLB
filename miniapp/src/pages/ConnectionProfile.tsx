@@ -36,11 +36,14 @@ export default function ConnectionProfile() {
   const p = data;
   return (
     <Screen title={p.display_name || '#' + code}>
-      <div className="stack">
-        {(p.photos || []).map((ph: any) => (
-          imgs[ph.position]
-            ? <img key={ph.position} className="viewer-img" src={imgs[ph.position]} onContextMenu={e => e.preventDefault()} />
-            : <div key={ph.position} className="slot" style={{ aspectRatio: '4 / 3' }} onClick={() => showPhoto(ph.position)}>Bấm để xem ảnh {ph.position}</div>
+      {Object.keys(imgs).length > 0 && <div className="stack" style={{ marginBottom: 10 }}>
+        {Object.entries(imgs).map(([pos, src]) => <img key={pos} className="viewer-img" src={src} onContextMenu={e => e.preventDefault()} />)}
+      </div>}
+      <div className="thumbs">
+        {(p.photos || []).filter((ph: any) => !imgs[ph.position]).map((ph: any) => (
+          <button key={ph.position} className="thumb" style={{ border: 0, backgroundImage: ph.blur_url ? `url(${ph.blur_url})` : undefined }} onClick={() => showPhoto(ph.position)}>
+            <span>Chạm để xem ảnh {ph.position}</span>
+          </button>
         ))}
       </div>
       <div className="small" style={{ margin: '6px 0 12px' }}>Ảnh có dấu mã của bạn. Vui lòng không chụp màn hình hay chia sẻ.</div>
@@ -56,7 +59,7 @@ export default function ConnectionProfile() {
           {p.education_tier && <><span>Học vấn</span><span>{label('education_tier', String(p.education_tier))}</span></>}
           {p.income_tier && <><span>Thu nhập</span><span>{label('income_tier', String(p.income_tier))}</span></>}
           {p.religion && <><span>Tôn giáo</span><span>{label('religion', p.religion)}</span></>}
-          <span>Cung · tuổi</span><span>{label('zodiac', p.zodiac)} · {label('chi', p.chi)}</span>
+          {(p.zodiac || p.chi) && <><span>Cung · tuổi</span><span>{[label('zodiac', p.zodiac), label('chi', p.chi)].filter(Boolean).join(' · ')}</span></>}
         </div>
         {(p.traits || []).length > 0 && <div className="chips" style={{ marginTop: 10 }}>{p.traits.map((t: string) => <span key={t} className="chip">{label('traits', t)}</span>)}</div>}
         {p.bio && <div style={{ marginTop: 10, whiteSpace: 'pre-wrap' }}>{p.bio}</div>}

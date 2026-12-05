@@ -33,9 +33,9 @@ export default function Terms() {
         <div>• Tình trạng hôn nhân, tôn giáo (nếu bạn khai) là dữ liệu nhạy cảm, chỉ dùng để tính mức phù hợp.</div>
       </div>
       <div className="stack" style={{ margin: '14px 0', fontSize: 14 }}>
-        <label className="row"><input type="checkbox" checked={c1} onChange={e => setC1(e.target.checked)} /> Tôi đồng ý điều khoản sử dụng</label>
-        <label className="row"><input type="checkbox" checked={c2} onChange={e => setC2(e.target.checked)} /> Tôi đồng ý chính sách dữ liệu cá nhân</label>
-        <label className="row"><input type="checkbox" checked={c3} onChange={e => setC3(e.target.checked)} /> Tôi đồng ý xử lý dữ liệu nhạy cảm nêu trên</label>
+        <label className="check-row"><input type="checkbox" checked={c1} onChange={e => setC1(e.target.checked)} /> Tôi đồng ý điều khoản sử dụng</label>
+        <label className="check-row"><input type="checkbox" checked={c2} onChange={e => setC2(e.target.checked)} /> Tôi đồng ý chính sách dữ liệu cá nhân</label>
+        <label className="check-row"><input type="checkbox" checked={c3} onChange={e => setC3(e.target.checked)} /> Tôi đồng ý xử lý dữ liệu nhạy cảm nêu trên</label>
       </div>
       <Btn busy={busy} disabled={!c1 || !c2 || !c3} onClick={accept}>Đồng ý và tiếp tục</Btn>
     </Screen>
