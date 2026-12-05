@@ -114,10 +114,8 @@ function eligibleProfiles_() {
   }).map(p => Object.assign({}, p, { member_code: String(p.member_code), age: ageFrom_(p.birth_date), criteria: crit[String(p.member_code)] || {} }));
 }
 
-/** Tính lại gợi ý cho một người (tối đa 100 người, điểm giảm dần). */
-function recomputeFor_(code, pool, neighbors) {
-  pool = pool || eligibleProfiles_();
-  neighbors = neighbors || neighborsMap_();
+/** Tính gợi ý cho một người (tối đa 100 người, điểm giảm dần). Không ghi Sheet. */
+function computeSuggestions_(code, pool, neighbors) {
   const me = pool.find(p => p.member_code === String(code));
   const threshold = cfgNum_('match_threshold');
   let items = [];
@@ -130,10 +128,54 @@ function recomputeFor_(code, pool, neighbors) {
     items.sort((x, y) => y[1] - x[1]);
     items = items.slice(0, 100);
   }
-  const r = byKey_('Suggestions', 'member_code', code);
-  const json = JSON.stringify(items);
-  if (r) update_('Suggestions', r, { items_json: json, updated_at: nowIso_() });
-  else insert_('Suggestions', { member_code: String(code), items_json: json, updated_at: nowIso_() });
+  return items;
+}
+
+/** Ghi nhiều kết quả một lần: cột items_json/updated_at ghi cả cột, người mới nối thêm một khối. */
+function saveSuggestions_(results) {
+  const codes = Object.keys(results);
+  if (!codes.length) return;
+  invalidate_('Suggestions');
+  const t = table_('Suggestions');
+  const sh = sheet_('Suggestions');
+  const now = nowIso_();
+  const colItems = t.headers.indexOf('items_json'), colUpd = t.headers.indexOf('updated_at');
+  const byCode = {};
+  t.rows.forEach(r => { byCode[String(r.member_code)] = r; });
+  const fresh = [];
+  codes.forEach(c => {
+    const json = JSON.stringify(results[c]);
+    if (byCode[c]) { byCode[c].items_json = json; byCode[c].updated_at = now; }
+    else fresh.push(c);
+  });
+  if (t.rows.length) {
+    const lo = Math.min.apply(null, t.rows.map(r => r._row)), hi = Math.max.apply(null, t.rows.map(r => r._row));
+    const sorted = {}; t.rows.forEach(r => { sorted[r._row] = r; });
+    const block = [];
+    for (let row = lo; row <= hi; row++) {
+      const r = sorted[row];
+      block.push(r ? [r.items_json, r.updated_at] : ['', '']);
+    }
+    if (colUpd === colItems + 1) sh.getRange(lo, colItems + 1, block.length, 2).setValues(block);
+    else {
+      sh.getRange(lo, colItems + 1, block.length, 1).setValues(block.map(x => [x[0]]));
+      sh.getRange(lo, colUpd + 1, block.length, 1).setValues(block.map(x => [x[1]]));
+    }
+  }
+  if (fresh.length) {
+    const data = fresh.map(c => t.headers.map(h => h === 'member_code' ? c : h === 'items_json' ? JSON.stringify(results[c]) : h === 'updated_at' ? now : ''));
+    sh.getRange(sh.getLastRow() + 1, 1, data.length, t.headers.length).setValues(data);
+  }
+  invalidate_('Suggestions');
+}
+
+/** Tính và ghi gợi ý cho một người (hồ sơ vừa duyệt, vừa sửa tiêu chí). */
+function recomputeFor_(code, pool, neighbors) {
+  pool = pool || eligibleProfiles_();
+  neighbors = neighbors || neighborsMap_();
+  const items = computeSuggestions_(code, pool, neighbors);
+  const res = {}; res[String(code)] = items;
+  saveSuggestions_(res);
   return items;
 }
 

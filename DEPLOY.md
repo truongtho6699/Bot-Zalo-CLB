@@ -78,15 +78,15 @@ Khóa nằm trong **Script Properties**, không nằm trong Sheet. Đổi khóa 
 > Khi sửa code: **Triển khai → Quản lý bản triển khai → Sửa → Phiên bản mới**. Giữ nguyên URL. Muốn quay lại bản cũ thì chọn phiên bản cũ ở đây.
 
 ### 1.6 Job định kỳ
-Menu **2. Cài job định kỳ** (chạy một lần). Cài 9 job:
+Menu **2. Cài job định kỳ** (chạy một lần). Cài 9 job. Tài khoản Gmail thường được tối đa 90 phút chạy job mỗi ngày; với khoảng 2.000 hội viên các job dùng khoảng 20–30 phút.
 
 | Job | Lịch | Việc |
 |---|---|---|
-| `jobSendNotifications` | 5 phút | Gửi tin Zalo Bot trong hàng đợi |
+| `jobSendNotifications` | 15 phút | Gửi tin Zalo Bot trong hàng đợi (nhắc hạn, sự kiện) và gửi lại tin lỗi. Tin lời mời, kết nối, duyệt hồ sơ được gửi ngay khi xảy ra |
 | `jobRecomputeQueue` | 10 phút | Tính gợi ý cho hồ sơ vừa duyệt/sửa |
 | `jobExpireInvitations` | mỗi giờ | Lời mời quá 5 ngày → hết hạn; nhắc lời mời còn 24 giờ |
 | `jobMemberships` | 00:30 | Nhắc gia hạn trước 7 và 1 ngày; đóng lời mời của gói hết hạn |
-| `jobRecomputeSuggestions` | 01:00 | Tính lại gợi ý toàn bộ theo đợt 300 người |
+| `jobRecomputeSuggestions` | 01:00 | Tính lại gợi ý cho toàn bộ hội viên; chưa xong thì tự hẹn lượt tiếp sau 1 phút (`jobRecomputeContinue`) |
 | `jobCleanup` | 03:00 | Xóa phiên, mã hết hạn, tin cũ |
 | `jobBuildStats` | 04:00 | Cập nhật file báo cáo `CLB_Stats` |
 | `jobEvents` | 08:00 | Đóng đăng ký sự kiện quá hạn, nhắc trước 1 ngày |
@@ -150,7 +150,7 @@ Chạy thử trên máy: `npm run dev` (ngoài Zalo sẽ không có access token
 
 ## 4. Kiểm tra trước khi phát hành
 
-1. **Kiểm thử tự động** (máy dev): `node tests/gas-smoke.test.js` → 14 bước đạt.
+1. **Kiểm thử tự động** (máy dev): `node tests/gas-smoke.test.js` → 16 bước đạt.
 2. **Chủ CLB**: mở Mini App một lần. Trong tab `Sessions` của Sheet, lấy `zalo_id` mới nhất của bạn, dán vào `owner_zalo_id` (tab Config). Mở lại app → mục Tôi thấy **Quản trị CLB**.
 3. **Hội viên thử**: Quản trị → Hội viên → *Tạo hội viên và mã kích hoạt* → dùng Zalo khác nhập mã → đồng ý điều khoản → hoàn thiện hồ sơ, tải ảnh chính → gửi duyệt.
 4. **Duyệt**: Quản trị → Duyệt hồ sơ. Sau tối đa 10 phút (job tính gợi ý) hội viên thấy gợi ý.

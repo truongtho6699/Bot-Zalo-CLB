@@ -41,25 +41,38 @@ function jobMemberships() {
   });
 }
 
-/** 01:00: tính lại gợi ý theo đợt 300 người, lưu vị trí đang tính dở. Cũng xử lý hàng đợi tính lại. */
-function jobRecomputeSuggestions() {
+/**
+ * 01:00: tính lại gợi ý cho toàn bộ hội viên trong đêm.
+ * Tính trong bộ nhớ (không khóa Sheet), mỗi lượt tối đa ~4 phút rồi ghi một lần.
+ * Chưa xong thì hẹn lượt tiếp sau 1 phút (jobRecomputeContinue) cho tới hết danh sách.
+ */
+function jobRecomputeSuggestions(isContinue) {
   const props = PropertiesService.getScriptProperties();
   const started = Date.now();
+  if (isContinue !== true) props.setProperty('recompute_offset', '0');
   const pool = eligibleProfiles_();
   const neighbors = neighborsMap_();
-  const queue = parseJson_(CacheService.getScriptCache().get('recompute_queue'), []);
-  CacheService.getScriptCache().remove('recompute_queue');
-  withLock_(() => { queue.forEach(c => recomputeFor_(c, pool, neighbors)); });
   let offset = Number(props.getProperty('recompute_offset') || 0);
-  const batch = pool.slice(offset, offset + 300);
-  withLock_(() => {
-    for (let i = 0; i < batch.length; i++) {
-      recomputeFor_(batch[i].member_code, pool, neighbors);
-      if (Date.now() - started > 5 * 60 * 1000) { offset += i + 1; props.setProperty('recompute_offset', String(offset)); return; }
-    }
-    offset += batch.length;
-    props.setProperty('recompute_offset', String(offset >= pool.length ? 0 : offset));
-  });
+  const results = {};
+  while (offset < pool.length && Date.now() - started < 4 * 60 * 1000) {
+    const code = pool[offset].member_code;
+    results[code] = computeSuggestions_(code, pool, neighbors);
+    offset++;
+  }
+  withLock_(() => saveSuggestions_(results));
+  if (offset < pool.length) {
+    props.setProperty('recompute_offset', String(offset));
+    ScriptApp.newTrigger('jobRecomputeContinue').timeBased().after(60 * 1000).create();
+  } else {
+    props.setProperty('recompute_offset', '0');
+    props.setProperty('recompute_done_at', nowIso_());
+  }
+}
+
+/** Lượt tính tiếp theo trong đêm. Xóa trigger một lần của chính nó rồi chạy tiếp. */
+function jobRecomputeContinue() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'jobRecomputeContinue') ScriptApp.deleteTrigger(t); });
+  jobRecomputeSuggestions(true);
 }
 
 /** Mỗi 10 phút: chỉ xử lý hàng đợi tính lại (hồ sơ vừa duyệt hoặc vừa sửa tiêu chí). */
@@ -68,7 +81,9 @@ function jobRecomputeQueue() {
   if (!queue.length) return;
   CacheService.getScriptCache().remove('recompute_queue');
   const pool = eligibleProfiles_(), neighbors = neighborsMap_();
-  withLock_(() => queue.forEach(c => recomputeFor_(c, pool, neighbors)));
+  const results = {};
+  queue.forEach(c => { results[c] = computeSuggestions_(c, pool, neighbors); });
+  withLock_(() => saveSuggestions_(results));
 }
 
 /** 03:00: xóa phiên hết hạn, mã kích hoạt và mã liên kết bot quá hạn, tin đã gửi lâu ngày. */
@@ -117,7 +132,7 @@ function installTriggers() {
   ScriptApp.newTrigger('jobMemberships').timeBased().atHour(0).nearMinute(30).everyDays(1).inTimezone(TZ).create();
   ScriptApp.newTrigger('jobRecomputeSuggestions').timeBased().atHour(1).everyDays(1).inTimezone(TZ).create();
   ScriptApp.newTrigger('jobRecomputeQueue').timeBased().everyMinutes(10).create();
-  ScriptApp.newTrigger('jobSendNotifications').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('jobSendNotifications').timeBased().everyMinutes(15).create();
   ScriptApp.newTrigger('jobCleanup').timeBased().atHour(3).everyDays(1).inTimezone(TZ).create();
   ScriptApp.newTrigger('jobBackup').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(2).inTimezone(TZ).create();
   ScriptApp.newTrigger('jobEvents').timeBased().atHour(8).everyDays(1).inTimezone(TZ).create();

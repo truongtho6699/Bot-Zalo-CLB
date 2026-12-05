@@ -104,14 +104,14 @@ const sandbox = {
   ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; }, getContent: () => s }), MimeType: { JSON: 'json' } },
   Session: { getActiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
   ScriptApp: {
-    getProjectTriggers: () => [], deleteTrigger() {}, WeekDay: { SUNDAY: 'SUN' },
-    newTrigger: () => { const b = { timeBased: () => b, everyHours: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, inTimezone: () => b, onWeekDay: () => b, create: () => ({}) }; return b; },
+    getProjectTriggers: () => [{ getHandlerFunction: () => 'jobRecomputeContinue' }], deleteTrigger() {}, WeekDay: { SUNDAY: 'SUN' },
+    newTrigger: () => { const b = { timeBased: () => b, everyHours: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, inTimezone: () => b, onWeekDay: () => b, after: () => b, create: () => ({}) }; return b; },
   },
 };
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, installTriggers, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
@@ -248,6 +248,20 @@ step('Thông báo qua Zalo Bot: liên kết bằng mã, gửi tin trong hàng đ
   ok('admin.member.bonus', { member_code: codeA, add: 1 }, owner);
   G.jobSendNotifications();
   assert(sentBot.some(m => m.chat_id === 'CHAT_A'), 'Có tin bot gửi tới An');
+});
+step('Thông báo quan trọng gửi ngay, không chờ job', () => {
+  const before = sentBot.length;
+  ok('admin.review.decide', { member_code: codeA, approve: true }, owner);
+  assert.strictEqual(sentBot.length, before + 1, 'Tin duyệt hồ sơ phải gửi ngay');
+  assert(G.rows_('Notifications').some(n => n.type === 'review_approved' && n.status === 'sent'));
+});
+step('Tính gợi ý cả đêm: ghi một lần, chạy tiếp được', () => {
+  G.jobRecomputeSuggestions();
+  G.jobRecomputeContinue();
+  const s = G.rows_('Suggestions');
+  assert(s.some(r => String(r.member_code) === codeA && JSON.parse(r.items_json).length >= 1), 'An có gợi ý');
+  const codes = s.map(r => String(r.member_code));
+  assert.strictEqual(new Set(codes).size, codes.length, 'Không trùng dòng');
 });
 step('Admin khóa tài khoản → không gọi được API', () => {
   ok('admin.member.lock', { member_code: codeA, reason: 'thử' }, owner);

@@ -130,9 +130,8 @@ function menuBonus() {
   toast_('Lượt: ' + res.quota.connections_used + '/' + res.quota.connections_max);
 }
 function menuRecomputeAll() {
-  PropertiesService.getScriptProperties().setProperty('recompute_offset', '0');
   jobRecomputeSuggestions();
-  toast_('Đã tính lại đợt đầu. Phần còn lại chạy theo job 01:00 hoặc bấm lại.');
+  toast_('Đã tính lượt đầu. Nếu còn người chưa tính, hệ thống tự chạy tiếp sau 1 phút.');
 }
 
 /** Danh mục mặc định. 34 tỉnh/thành sau sắp xếp 2025; xã/phường nhập thêm vào tab Catalogs (catalog=ward, parent_code=mã tỉnh). */

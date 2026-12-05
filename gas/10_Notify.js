@@ -40,12 +40,33 @@ function sendBotMessage_(chatId, text) {
 
 function channelOf_(code) { return byKey_('NotifyChannels', 'member_code', code); }
 
-/** Xếp hàng tin. Không có kênh bot đang bật thì ghi skipped (chấm đỏ trong app vẫn hiện). */
+/** Loại tin gửi ngay trong lúc xử lý thao tác (hội viên chờ phản hồi). Loại khác vào hàng đợi cho job. */
+const NOTIFY_IMMEDIATE = ['invite_new', 'invite_accepted', 'connected', 'review_approved', 'review_rejected', 'profile_unavailable'];
+
+/**
+ * Ghi tin thông báo. Không có kênh bot đang bật thì ghi skipped (chấm đỏ trong app vẫn hiện).
+ * Tin quan trọng gửi ngay; gửi lỗi thì để queued cho job gửi lại.
+ */
 function queueNotify_(code, type, payload) {
   const ch = channelOf_(code);
   const ok = ch && ch.status === 'active' && ch.chat_id;
-  insert_('Notifications', { notif_id: newId_('N'), member_code: String(code), type: type, payload: JSON.stringify(payload || {}),
-    channel: 'bot', status: ok ? 'queued' : 'skipped', attempts: 0 });
+  const rec = { notif_id: newId_('N'), member_code: String(code), type: type, payload: JSON.stringify(payload || {}),
+    channel: 'bot', status: ok ? 'queued' : 'skipped', attempts: 0 };
+  if (ok && NOTIFY_IMMEDIATE.indexOf(type) >= 0) {
+    try {
+      sendBotMessage_(ch.chat_id, notifyText_(type, payload || {}));
+      rec.status = 'sent'; rec.sent_at = nowIso_(); rec.attempts = 1;
+    } catch (e) {
+      rec.attempts = 1; rec.error = String(e.message).slice(0, 300);
+    }
+  }
+  insert_('Notifications', rec);
+}
+
+function notifyText_(type, payload) {
+  const appUrl = cfg_('mini_app_url');
+  const fn = NOTIFY_TEXT[type];
+  return (fn ? fn(payload) : type) + (appUrl ? '\n' + appUrl : '');
 }
 
 function apiNotifyLinkCode_(ctx) {
@@ -103,12 +124,10 @@ function safeReply_(chatId, text) { try { sendBotMessage_(chatId, text); } catch
 /** Job 5 phút: gửi tối đa 100 tin đang chờ, lỗi thử lại tối đa 3 lần. */
 function jobSendNotifications() {
   const pending = filter_('Notifications', n => n.status === 'queued').slice(0, 100);
-  const appUrl = cfg_('mini_app_url');
   pending.forEach(n => {
     const ch = channelOf_(n.member_code);
     if (!ch || ch.status !== 'active' || !ch.chat_id) { update_('Notifications', n, { status: 'skipped' }); return; }
-    const fn = NOTIFY_TEXT[n.type];
-    const text = (fn ? fn(parseJson_(n.payload, {})) : n.type) + (appUrl ? '\n' + appUrl : '');
+    const text = notifyText_(n.type, parseJson_(n.payload, {}));
     try {
       sendBotMessage_(ch.chat_id, text);
       update_('Notifications', n, { status: 'sent', sent_at: nowIso_(), attempts: Number(n.attempts || 0) + 1 });

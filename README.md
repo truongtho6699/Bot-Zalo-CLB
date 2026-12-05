@@ -1,6 +1,6 @@
 # Bot Zalo CLB Kết nối
 
-Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm quen khoảng 5.000 hội viên. Hội viên tạo hồ sơ, xem gợi ý theo tiêu chí hai chiều, gửi lời mời có ảnh mờ và mở hồ sơ đầy đủ khi hai bên đồng ý. Ban quản trị duyệt hồ sơ, quản lý gói và xử lý vi phạm. Thông báo gửi cho hội viên qua Zalo Bot của CLB.
+Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm quen hiện có khoảng 2.000 hội viên, hướng tới 5.000. Hội viên tạo hồ sơ, xem gợi ý theo tiêu chí hai chiều, gửi lời mời có ảnh mờ và mở hồ sơ đầy đủ khi hai bên đồng ý. Ban quản trị duyệt hồ sơ, quản lý gói và xử lý vi phạm. Thông báo gửi cho hội viên qua Zalo Bot của CLB.
 
 > Trạng thái: đã có mã nguồn V1 đầy đủ (Apps Script, Worker, Mini App). Chờ App ID Mini App để đẩy lên Zalo. Xem [DEPLOY.md](DEPLOY.md).
 
@@ -50,7 +50,7 @@ flowchart LR
 - Tối đa kết nối được chấp thuận trọn đời: hội viên nam 4, hội viên nữ 10; Admin cấp lượt bổ sung.
 - Trước khi đồng ý chỉ thấy ảnh theo chế độ người đăng chọn (mờ 90%, mờ nhẹ 30% hoặc công khai, áp dụng cho mọi hội viên), tuổi, địa bàn, đoạn giới thiệu; không hiện % phù hợp. Sau khi đồng ý mở hồ sơ đầy đủ và link Zalo; không trò chuyện trong app.
 - Sự kiện: admin tạo sự kiện, chỉ hội viên còn hạn được đăng ký; khách chỉ xem các sự kiện đã diễn ra.
-- Quy mô: ổn định đến khoảng 3.000 hội viên; vượt mức thì chuyển sang cơ sở dữ liệu chuyên dụng.
+- Quy mô: Apps Script + Google Sheet + Drive ổn định đến khoảng 3.000 hội viên (hiện khoảng 2.000); vượt mức, hoặc thao tác thường chậm trên 3 giây, thì chuyển backend sang Cloudflare Workers + D1. Mini App và Worker bot giữ nguyên.
 - Hội viên từ 18 tuổi, đồng ý điều khoản theo Luật Bảo vệ dữ liệu cá nhân 91/2025 và Nghị định 356/2025.
 
 ## Quyền sở hữu
