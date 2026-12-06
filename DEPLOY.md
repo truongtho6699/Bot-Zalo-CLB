@@ -101,25 +101,19 @@ Menu **2. Cài job định kỳ** (chạy một lần). Cài 9 job. Tài khoản
 2. Chép link mở chat với bot vào `bot_chat_url` (tab Config).
 
 ### 2.2 Triển khai Worker
-```bash
-cd worker
-npm install
-npx wrangler login                    # tài khoản Cloudflare của CLB
-npx wrangler secret put BOT_SECRET_TOKEN   # tự đặt chuỗi ngẫu nhiên, dùng ở bước 2.3
-npx wrangler secret put GAS_URL            # URL /exec ở bước 1.5
-npx wrangler secret put BOT_FORWARD_KEY    # trùng khóa ở bước 1.4
-npx wrangler deploy
-npm test                                   # kiểm tra logic chặn/chuyển tiếp
-```
-Ghi lại địa chỉ Worker, ví dụ `https://clb-bot-bridge.<ten>.workers.dev`. Kiểm tra `…/health` trả `{"ok":true}`.
+Cách 1 (trên trang Cloudflare): Workers & Pages → Create → Hello World, đặt tên `clb-bot-bridge` → Deploy → Edit code, dán `worker/src/index.js` → Deploy.
+Cách 2 (dòng lệnh): `cd worker && npm install && npx wrangler login && npx wrangler deploy`.
+
+Sau đó vào Worker → Settings → Variables and Secrets, thêm:
+| Tên | Loại | Giá trị |
+|---|---|---|
+| `GAS_URL` | Text | URL `/exec` ở bước 1.5 |
+| `BOT_FORWARD_KEY` | Secret | Trùng khóa ở bước 1.4 (Apps Script → Cài đặt dự án → Thuộc tính tập lệnh) |
+
+`BOT_SECRET_TOKEN` không bắt buộc: bỏ trống thì Worker tự sinh từ `BOT_FORWARD_KEY`. Kiểm tra `https://clb-bot-bridge.<ten>.workers.dev/health` trả `"configured":true`.
 
 ### 2.3 Đặt webhook cho bot
-```bash
-curl -X POST "https://bot-api.zaloplatforms.com/bot<ZALO_BOT_TOKEN>/setWebhook" \
-  -H "Content-Type: application/json" \
-  -d '{"url":"https://clb-bot-bridge.<ten>.workers.dev/zalo-bot","secret_token":"<BOT_SECRET_TOKEN>"}'
-```
-Đối chiếu tên tham số với tài liệu Zalo Bot Platform tại thời điểm triển khai. Thử: nhắn bot một tin bất kỳ, bot trả lời hướng dẫn bật thông báo.
+Mở `https://clb-bot-bridge.<ten>.workers.dev/setup`, dán Token bot, bấm **Nối webhook**. Worker gọi `getMe`, `setWebhook` (kèm secret) và `getWebhookInfo` rồi báo kết quả; Token không được lưu. Thử: nhắn bot một tin bất kỳ, bot trả lời hướng dẫn bật thông báo.
 
 ---
 
