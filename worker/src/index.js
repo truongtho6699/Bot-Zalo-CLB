@@ -31,6 +31,7 @@ export default {
     try { update = await request.json(); } catch (e) { return new Response('Bad request', { status: 400 }); }
 
     // Trả 200 ngay cho Zalo, chuyển tiếp chạy nền (Apps Script có thể mất vài giây).
+    console.log('Tin từ Zalo, cấu trúc:', shape(update));
     ctx.waitUntil(forward(env, update));
     return Response.json({ ok: true });
   },
@@ -96,7 +97,11 @@ async function forward(env, update) {
     try {
       // Apps Script trả 302 sang googleusercontent; fetch tự theo redirect (POST → GET là đúng ý Apps Script).
       const res = await fetch(env.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, redirect: 'follow' });
-      if (res.ok) return;
+      if (res.ok) {
+        const txt = await res.text();
+        if (!/"ok"\s*:\s*true/.test(txt)) console.log('GAS từ chối:', txt.slice(0, 200));
+        return;
+      }
       console.log('GAS trả', res.status);
     } catch (e) {
       console.log('Lỗi chuyển tiếp', e && e.message);
@@ -110,4 +115,10 @@ function timingSafeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+/** Tên các trường của update (không ghi nội dung tin nhắn) để dò lỗi định dạng. */
+function shape(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 2) return typeof o;
+  return '{' + Object.keys(o).map(k => k + (o[k] && typeof o[k] === 'object' ? ':' + shape(o[k], depth + 1) : '')).join(',') + '}';
 }
