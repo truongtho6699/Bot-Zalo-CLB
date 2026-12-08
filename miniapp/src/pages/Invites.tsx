@@ -14,7 +14,7 @@ export default function Invites() {
   const [tab, setTab] = useState<'received' | 'sent'>('received');
   const [pending, setPending] = useState<Inv | null>(null);
   const { busy, run } = useAction();
-  const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ received: Inv[]; sent: Inv[]; quota: any }>('invite.list') : Promise.resolve(null));
+  const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ received: Inv[]; sent: Inv[]; quota: any }>('invite.list') : Promise.resolve(null), [], 'inv:' + account?.member_code);
 
   async function respond(inv: Inv, accept: boolean) {
     const r: any = await run(() => api('invite.respond', { inv_id: inv.inv_id, accept }), accept ? 'Đã kết nối! Hồ sơ đầy đủ đã mở.' : 'Đã từ chối lời mời');

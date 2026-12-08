@@ -115,6 +115,7 @@ function accountInfo_(zaloId, zaloName, elevated) {
     const termsOk = !!find_('Consents', r => String(r.member_code) === String(m.member_code) && r.doc_type === 'terms' && String(r.version) === cfg_('terms_version'));
     info.status = m.status;
     info.expires_at = m.expires_at;
+    info.package_code = m.package_code || "";
     info.active = isActiveMember_(m);
     info.gender = m.gender || (p && p.gender) || '';
     info.profile_status = p ? p.review_status : 'none';

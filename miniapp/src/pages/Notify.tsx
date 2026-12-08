@@ -6,9 +6,9 @@ import { Btn, ErrorBox, Loading, Screen, useAction, useLoad } from '../component
 
 /** Bật thông báo qua Zalo Bot: lấy mã, gửi mã vào khung chat bot. */
 export default function Notify() {
-  const { refresh, meta } = useSession();
+  const { refresh, meta, account } = useSession();
   const { busy, run, toast } = useAction();
-  const { data, loading, error, reload } = useLoad(() => api<{ status: string; linked_at: string }>('notify.status'));
+  const { data, loading, error, reload } = useLoad(() => api<{ status: string; linked_at: string }>('notify.status'), [], 'notify:' + account?.member_code);
   const [link, setLink] = useState<{ link_code: string; bot_chat_url: string; expires_in_minutes: number } | null>(null);
 
   async function getCode() { const r: any = await run(() => api('notify.linkCode')); if (r) setLink(r); }

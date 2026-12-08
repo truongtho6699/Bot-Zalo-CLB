@@ -29,7 +29,7 @@ export function EventRow({ ev, onClick }: { ev: Ev; onClick: () => void }) {
 export default function Events() {
   const { account } = useSession();
   const navigate = useNavigate();
-  const { data, loading, error, reload } = useLoad(() => api<{ upcoming: Ev[]; past: Ev[]; can_register: boolean }>('event.list'));
+  const { data, loading, error, reload } = useLoad(() => api<{ upcoming: Ev[]; past: Ev[]; can_register: boolean }>('event.list'), [], 'events:' + (account?.member_code || 'guest'));
   return (
     <Screen title="Sự kiện CLB" back={false} nav>
       {loading && !data && <Skeleton count={2} />}

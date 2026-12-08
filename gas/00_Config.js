@@ -55,6 +55,7 @@ const DEFAULT_CONFIG = {
   legacy_code_days: ['30', 'Hạn mã kích hoạt cho hội viên cũ'],
   show_match_score: ['false', 'Không hiện % phù hợp cho hội viên'],
   mini_app_url: ['', 'Link Mini App, ví dụ https://zalo.me/s/<id>/'],
+  oa_id: ['4384776961143378304', 'ID Zalo OA của CLB (nút Liên hệ CLB trong app)'],
   bot_chat_url: ['', 'Link mở chat với Zalo Bot của CLB (lấy trên trang quản lý bot)'],
   club_name: ['Góc Kết Nối', 'Tên hiển thị'],
   zalo_verify: ['FALSE', 'TRUE khi có máy chủ chuyển tiếp ở Việt Nam để xác minh token Zalo (Zalo chặn IP nước ngoài)'],

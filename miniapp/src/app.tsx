@@ -16,6 +16,7 @@ import ConnectionProfile from './pages/ConnectionProfile';
 import Events from './pages/Events';
 import EventDetail from './pages/EventDetail';
 import Me from './pages/Me';
+import Account from './pages/Account';
 import Notify from './pages/Notify';
 import AdminHome from './pages/admin/AdminHome';
 import AdminReview from './pages/admin/AdminReview';
@@ -63,6 +64,7 @@ function Gate() {
         <Route path="/events" element={<Events />} />
         <Route path="/event/:id" element={<EventDetail />} />
         <Route path="/me" element={<Me />} />
+        <Route path="/account" element={<Account />} />
         <Route path="/notify" element={<Notify />} />
         <Route path="/admin" element={<AdminHome />} />
         <Route path="/admin/review" element={<AdminReview />} />

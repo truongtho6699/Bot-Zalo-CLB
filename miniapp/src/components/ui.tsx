@@ -212,16 +212,26 @@ export function useAction() {
   return { busy, run, toast };
 }
 
-/** Tải dữ liệu một lần khi mở trang; reload() để tải lại. */
-export function useLoad<T>(fn: () => Promise<T>, deps: any[] = []) {
-  const [data, setData] = useState<T | null>(null);
+const readCache = (k: string) => { try { const r = localStorage.getItem('gkn_c_' + k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
+const writeCache = (k: string, v: any) => { try { localStorage.setItem('gkn_c_' + k, JSON.stringify(v)); } catch (e) { /* bộ nhớ đầy: bỏ qua */ } };
+/** Xóa dữ liệu đã lưu tạm trên máy (khi đổi tài khoản, xóa tài khoản). */
+export function clearCache() { try { Object.keys(localStorage).filter(k => k.indexOf('gkn_c_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { /* bỏ qua */ } }
+
+/**
+ * Tải dữ liệu khi mở trang; reload() để tải lại.
+ * cacheKey: hiện ngay dữ liệu lần trước (lưu trên máy) trong lúc chờ máy chủ, rồi thay bằng dữ liệu mới.
+ */
+export function useLoad<T>(fn: () => Promise<T>, deps: any[] = [], cacheKey?: string) {
+  const [data, setData] = useState<T | null>(() => (cacheKey ? readCache(cacheKey) : null));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let alive = true;
     setLoading(true); setError('');
-    fn().then(d => { if (alive) setData(d); }).catch(e => { if (alive) setError(errorText(e)); }).finally(() => { if (alive) setLoading(false); });
+    if (cacheKey) { const c = readCache(cacheKey); if (c) setData(c); }
+    fn().then(d => { if (alive) { setData(d); if (cacheKey && d) writeCache(cacheKey, d); } })
+      .catch(e => { if (alive) setError(errorText(e)); }).finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick]);

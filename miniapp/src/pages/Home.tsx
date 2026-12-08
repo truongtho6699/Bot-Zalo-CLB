@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Sheet, useNavigate } from 'zmp-ui';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
-import { Btn, CatalogSelect, WardSelect, Empty, ErrorBox, Field, QuotaBar, Screen, SelectBox, Skeleton, TextInput, useLoad } from '../components/ui';
+import { Btn, CatalogSelect, WardSelect, Empty, ErrorBox, Field, Screen, SelectBox, Skeleton, TextInput, useLoad } from '../components/ui';
 import { Card, ProfileCard } from '../components/ProfileCard';
 import { daysLeft, eventWhen, STATUS_LABEL } from '../lib/format';
 import logo from '../assets/logo.jpg';
@@ -106,22 +106,15 @@ function Discover() {
   const [draft, setDraft] = useState<Filters>({});
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
-  const { data, loading, error, reload } = useLoad(() => api<{ items: Card[]; total: number; page: number; quota: any; limit_reached?: boolean }>('match.list', { filters, page }), [filters, page]);
-  const q = data?.quota || account?.quota;
+  const { data, loading, error, reload } = useLoad(() => api<{ items: Card[]; total: number; page: number; quota: any; limit_reached?: boolean }>('match.list', { filters, page }), [filters, page],
+    page === 1 && !Object.values(filters).some(Boolean) ? 'match:' + account?.member_code : undefined);
   const left = daysLeft(account?.expires_at);
   const nActive = Object.values(filters).filter(Boolean).length;
   const set = (k: string) => (v: string) => setDraft(d => ({ ...d, [k]: v }));
 
   return (
     <Screen title="Gợi ý cho bạn" back={false} nav>
-      {q && (
-        <div className="card" style={{ marginBottom: 12 }}>
-          <div className="row"><b>Còn {q.connections_left} lượt kết nối</b><span className="spacer" /><span className="small">đã dùng {q.connections_used}/{q.connections_max}</span></div>
-          <div style={{ margin: '8px 0' }}><QuotaBar used={q.connections_used} max={q.connections_max} /></div>
-          <div className="small">Lượt chỉ bị trừ khi hai bên cùng đồng ý. Hôm nay còn gửi được {q.invites_left}/{q.invites_per_day} lời mời. {left !== null && left <= 7 ? `Gói còn ${left} ngày.` : ''}</div>
-          {q.near_limit && <div className="small" style={{ color: 'var(--warn)' }}>Bạn sắp dùng hết lượt kết nối.</div>}
-        </div>
-      )}
+      {left !== null && left >= 0 && left <= 7 && <div className="alert" style={{ marginBottom: 12 }}>Gói hội viên còn {left} ngày. Liên hệ CLB để gia hạn.</div>}
       <NextEventCard />
       <div className="row" style={{ marginBottom: 12 }}>
         <Btn small kind="secondary" onClick={() => { setDraft(filters); setOpen(true); }}><Icon icon="zi-filter" size={18} /> Bộ lọc{nActive ? ` (${nActive})` : ''}</Btn>
@@ -171,7 +164,8 @@ function Discover() {
 /** Thẻ nhắc sự kiện sắp tới trên màn Gợi ý (sự kiện gần nhất còn mở đăng ký hoặc mình đã đăng ký). */
 function NextEventCard() {
   const navigate = useNavigate();
-  const { data } = useLoad(() => api<{ upcoming: any[] }>('event.list').catch(() => ({ upcoming: [] })));
+  const { account } = useSession();
+  const { data } = useLoad(() => api<{ upcoming: any[] }>('event.list').catch(() => ({ upcoming: [] })), [], 'events:' + account?.member_code);
   const ev = (data?.upcoming || [])[0];
   if (!ev) return null;
   const mine = ev.my_status === 'registered';

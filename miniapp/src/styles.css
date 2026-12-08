@@ -70,7 +70,7 @@ textarea.input { min-height: 84px; resize: vertical; }
 .badge.danger { background: #fdecec; color: var(--danger); }
 .badge.gray { background: #f1eeed; color: var(--ink-2); }
 
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .pcard { background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
 .pcard .ph { aspect-ratio: 3 / 4; background: var(--brand-50) center / cover no-repeat; position: relative; }
 .pcard .ph .tag { position: absolute; left: 8px; top: 8px; }
@@ -95,7 +95,8 @@ textarea.input { min-height: 84px; resize: vertical; }
 .menu-item .zaui-icon { color: var(--brand-500); }
 .sheet-body { padding: 16px 16px 28px; max-height: 80vh; overflow: auto; }
 .viewer-img { width: 100%; border-radius: 12px; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; font-size: 14px; }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 10px; font-size: 14px; }
+.kv > * { min-width: 0; overflow-wrap: anywhere; }
 .kv > :nth-child(odd) { color: var(--ink-3); }
 
 /* Ghi đè màu chủ đạo zmp-ui theo logo */
@@ -137,3 +138,12 @@ input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-colo
 .thumb { aspect-ratio: 3 / 4; border-radius: 12px; background: var(--brand-50) center / cover no-repeat; display: flex; align-items: flex-end; justify-content: center; padding: 8px; position: relative; overflow: hidden; }
 .thumb span { background: rgba(43,34,38,.62); color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 99px; }
 .danger-zone { margin-top: 40px; text-align: center; }
+
+/* Chống vỡ khung ngang trên WebView Zalo: nội dung dài (tên xã, link, số) tự xuống dòng, không kéo trang sang trái/phải */
+html, body, #app { max-width: 100%; overflow-x: hidden; }
+.page { overflow-x: hidden; touch-action: pan-y; }
+.card, .alert, .small, .muted { overflow-wrap: anywhere; }
+.row > *, .menu-item > * { min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+select.input { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+img, video { max-width: 100%; }

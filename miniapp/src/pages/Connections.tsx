@@ -11,7 +11,7 @@ type Conn = { conn_id: string; status: string; created_at: string; member_code: 
 export default function Connections() {
   const { account, label } = useSession();
   const navigate = useNavigate();
-  const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ items: Conn[]; quota: any }>('conn.list') : Promise.resolve(null));
+  const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ items: Conn[]; quota: any }>('conn.list') : Promise.resolve(null), [], 'conn:' + account?.member_code);
   if (!account?.member_code) return <Screen title="Kết nối" back={false} nav><Empty text="Chỉ hội viên mới có kết nối." /></Screen>;
   const q = data?.quota;
   return (

@@ -143,6 +143,7 @@ function apiMetaCatalogs_() {
     packages: rows_('Packages').filter(p => bool_(p.active)).map(p => pick_(p, ['package_code', 'name', 'days', 'price', 'note'])),
     terms_version: cfg_('terms_version'),
     club_name: cfg_('club_name'),
+    oa_id: cfg_('oa_id'),
     limits: {
       invites_per_day: cfgNum_('invites_per_day'),
       max_male: cfgNum_('max_connections_lifetime_male'),
