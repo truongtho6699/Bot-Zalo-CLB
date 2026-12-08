@@ -94,6 +94,35 @@ function jobCleanup() {
     filter_('NotifyChannels', c => c.link_code && isPast_(c.code_expires_at)).forEach(c => update_('NotifyChannels', c, { link_code: '' }));
     deleteRows_('Notifications', n => n.status !== 'queued' && Date.now() - parseIso_(n.created_at).getTime() > 60 * 864e5);
   });
+  cleanupOrphanPhotos_();
+}
+
+/**
+ * Ảnh mồ côi: file trong CLB_Photos không còn dòng nào trong tab Photos tham chiếu (ảnh bị thay, hồ sơ đã xóa…).
+ * Chỉ bỏ vào thùng rác file tạo trước đó hơn 2 ngày (tránh xóa ảnh đang tải dở). Dừng sau 4 phút, đêm sau chạy tiếp.
+ */
+function cleanupOrphanPhotos_() {
+  const used = {};
+  rows_('Photos').forEach(p => { [p.original_file_id, p.blur_file_id, p.blur_light_file_id].forEach(id => { if (id) used[id] = 1; }); });
+  rows_('Leads').forEach(l => { if (l.photo_file_id) used[l.photo_file_id] = 1; });
+  rows_('Events').forEach(e => parseJson_(e.recap_photo_ids, []).forEach(id => { used[id] = 1; }));
+  const started = Date.now(), cutoff = Date.now() - 2 * 864e5;
+  let n = 0;
+  const sweep = folder => {
+    const files = folder.getFiles();
+    while (files.hasNext()) {
+      if (Date.now() - started > 4 * 60 * 1000) return false;
+      const f = files.next();
+      if (!used[f.getId()] && f.getDateCreated().getTime() < cutoff) { f.setTrashed(true); n++; }
+    }
+    const subs = folder.getFolders();
+    while (subs.hasNext()) { if (sweep(subs.next()) === false) return false; }
+    return true;
+  };
+  const root = photoRoot_();
+  ['Original', 'Blur', 'BlurLight'].forEach(name => { const it = root.getFoldersByName(name); if (it.hasNext()) sweep(it.next()); });
+  if (n) log_('job', 'photo.orphans', '', 'Đã bỏ ' + n + ' ảnh mồ côi vào thùng rác');
+  return n;
 }
 
 /** Chủ nhật 02:00: sao file dữ liệu vào thư mục Backup, giữ 8 bản. */

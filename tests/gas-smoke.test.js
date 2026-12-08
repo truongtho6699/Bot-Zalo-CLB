@@ -49,12 +49,14 @@ function makeFolder(name) {
     getId: () => 'folder_' + name, getName: () => name,
     getFoldersByName: n => { let used = false; return { hasNext: () => !used && !!children[n], next: () => { used = true; return children[n]; } }; },
     createFolder: n => (children[n] = makeFolder(n)),
-    createFile: blob => { const id = 'file' + (++fileSeq); files[id] = { id, blob, sharing: 'private', trashed: false, created: new Date() }; return { getId: () => id }; },
+    createFile: blob => { const id = 'file' + (++fileSeq); files[id] = { id, blob, sharing: 'private', trashed: false, created: new Date() }; return { getId: () => id, getUrl: () => 'https://drive.google.com/file/d/' + id, getName: () => blob.name }; },
     getFiles: () => { const list = []; let i = 0; return { hasNext: () => i < list.length, next: () => list[i++] }; },
+    getFolders: () => { const list = Object.values(children); let i = 0; return { hasNext: () => i < list.length, next: () => list[i++] }; },
   };
   return f;
 }
 const mainSS = makeSpreadsheet('SS_MAIN');
+const rootFolder = makeFolder('root');
 const props = {};
 const cacheStore = {};
 const sentBot = [];
@@ -84,6 +86,7 @@ const sandbox = {
     newBlob: (bytes, type, name) => ({ bytes, type, name, getBytes: () => bytes, setName(n) { this.name = n; return this; } }),
   },
   DriveApp: {
+    getRootFolder: () => rootFolder,
     createFolder: n => makeFolder(n), getFolderById: id => { if (id && id.indexOf('folder_') === 0) return makeFolder(id.slice(7)); throw new Error('no folder'); },
     getFileById: id => { const f = files[id]; if (!f) throw new Error('no file'); return {
       setSharing: () => { f.sharing = 'public'; }, setTrashed: t => { f.trashed = t; }, getBlob: () => f.blob, getId: () => id,
@@ -111,7 +114,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
@@ -277,6 +280,39 @@ step('Admin khóa tài khoản → không gọi được API', () => {
 step('Job định kỳ và báo cáo chạy không lỗi', () => {
   G.jobExpireInvitations(); G.jobMemberships(); G.jobEvents(); G.jobCleanup(); G.jobRecomputeSuggestions(); G.installTriggers();
   G.jobBuildStats();
+});
+step('Danh mục bản CLB chốt, xã/phường, tỉnh giáp ranh', () => {
+  G.menuUpdateCatalogs();
+  const cats = ok('meta.catalogs', {}).catalogs;
+  assert.strictEqual(cats.job_group.length, 14, 'Nhóm nghề 14');
+  assert.strictEqual(cats.traits.length, 16, 'Tính cách 16');
+  assert(cats.marital.some(x => x.code === 'separated') && cats.income_tier.some(x => x.code === 'na'));
+  assert(cats.drinking && cats.relocate && cats.want_kids, 'Có 3 tiêu chí đặc biệt mới');
+  assert(!cats.ward, 'Xã/phường không nằm trong meta.catalogs');
+  const th = cats.province.find(x => x.label === 'Thanh Hóa').code;
+  const wards = ok('meta.wards', { province_code: th }).items;
+  assert(wards.length > 100 && wards.some(w => w.old.indexOf('Nga Sơn') >= 0), 'Tìm được theo huyện cũ Nga Sơn');
+  assert.strictEqual(G.wardLabel_(wards[0].code), wards[0].label);
+  assert(G.rows_('ProvinceNeighbors').length > 50, 'Có bảng tỉnh giáp ranh');
+  assert(!G.rows_('Profiles').some(p => /"(kind|calm|active|honest|caring|simple)"/.test(p.traits)), 'Đã đổi mã tính cách cũ');
+});
+step('Con giáp theo Tết âm lịch; tiêu chí đặc biệt không khai tính 0,5', () => {
+  assert.strictEqual(G.chiOf_('1990-01-26'), 'ti'); assert.strictEqual(G.chiOf_('1990-01-27'), 'ngo');
+  assert.strictEqual(G.chiOf_('1985-01-20'), 'ty'); assert.strictEqual(G.chiOf_('1985-01-21'), 'suu');
+  assert.strictEqual(G.criterionMatch_('drinking', { values: ['no'], level: 'nice' }, {}, {}), 0.5);
+  assert.strictEqual(G.criterionMatch_('traits', { values: ['loyal', 'sincere', 'family', 'humor'], level: 'nice' }, { traits: '["loyal"]' }, {}), 0.25);
+  assert.strictEqual(G.criterionMatch_('income', { min: 4, level: 'nice' }, { income_tier: 'na' }, {}), 0.5);
+});
+step('Xuất dữ liệu hội viên; ảnh mờ cho hội viên cũ', () => {
+  const ex = ok('admin.member.export', { member_code: codeA }, owner);
+  assert(ex.url && /du-lieu-ho-so-/.test(ex.name));
+  assert.strictEqual(err('admin.member.export', { member_code: codeA }, a), 'FORBIDDEN');
+  const ph = G.rows_('Photos').find(p => Number(p.position) === 1);
+  ph.blur_file_id = ''; ph.blur_light_file_id = '';
+  const q = ok('admin.photo.blurQueue', {}, owner);
+  assert(q.total >= 1 && q.items.some(i => i.photo_id === ph.photo_id));
+  ok('admin.photo.setBlur', { photo_id: ph.photo_id, blur: IMG, blur_light: IMG }, owner);
+  assert.strictEqual(ok('admin.photo.blurQueue', {}, owner).items.some(i => i.photo_id === ph.photo_id), false);
 });
 step('Xóa tài khoản: cần xác nhận XOA', () => {
   assert(err('account.delete', { confirm: 'x' }, b));

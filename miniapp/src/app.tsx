@@ -25,6 +25,7 @@ import AdminMember from './pages/admin/AdminMember';
 import AdminEvents from './pages/admin/AdminEvents';
 import AdminEventEdit from './pages/admin/AdminEventEdit';
 import AdminReports from './pages/admin/AdminReports';
+import AdminBlur from './pages/admin/AdminBlur';
 
 function Gate() {
   const { ready, error, relogin } = useSession();
@@ -71,6 +72,7 @@ function Gate() {
         <Route path="/admin/events" element={<AdminEvents />} />
         <Route path="/admin/event/:id" element={<AdminEventEdit />} />
         <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="/admin/blur" element={<AdminBlur />} />
       </AnimationRoutes>
       <TabBar />
     </>

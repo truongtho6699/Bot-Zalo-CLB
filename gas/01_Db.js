@@ -27,6 +27,12 @@ function table_(name) {
   const lastRow = sh.getLastRow();
   const lastCol = sh.getLastColumn();
   const headers = lastCol ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String) : [];
+  // Tự thêm cột mới khai báo trong SHEETS (bản cập nhật) vào cuối dòng tiêu đề
+  const missing = (SHEETS[name] || []).filter(h => headers.indexOf(h) < 0);
+  if (headers.length && missing.length) {
+    sh.getRange(1, headers.length + 1, 1, missing.length).setValues([missing]);
+    missing.forEach(h => headers.push(h));
+  }
   const rows = [];
   if (lastRow > 1) {
     const values = sh.getRange(2, 1, lastRow - 1, lastCol).getValues();

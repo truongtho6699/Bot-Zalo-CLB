@@ -1,6 +1,6 @@
 /**
  * Ghép đôi hai chiều. Điểm mỗi chiều = tổng(trọng số × mức đạt) / tổng trọng số × 100.
- * Điểm cặp = căn bậc hai (A→B × B→A). Chỉ gợi ý khi điểm cặp ≥ match_threshold.
+ * Điểm cặp = trung bình hai chiều (A→B + B→A) / 2 theo đặc tả. Chỉ gợi ý khi điểm cặp ≥ match_threshold.
  * required: trọng số 3 và là điều kiện bắt buộc; important: 3; nice: 1.
  * Không hiển thị điểm cho hội viên (show_match_score=false); điểm chỉ dùng để sắp xếp.
  */
@@ -17,12 +17,80 @@ function zodiacOf_(birth) {
   for (let i = 0; i < ZODIAC.length; i++) if (mo < ZODIAC[i][0] || (mo === ZODIAC[i][0] && d <= ZODIAC[i][1])) return ZODIAC[i][2];
   return 'capricorn';
 }
-/** Con giáp theo năm âm lịch. Gần đúng: sinh trước 04/02 (Lập xuân) tính năm trước. Admin sửa tay nếu cần. */
+/**
+ * Âm lịch Việt Nam (múi giờ +7) theo thuật toán của Hồ Ngọc Đức: tìm năm âm lịch của một ngày dương lịch
+ * để tính con giáp đúng với người sinh tháng 1–2 (trước Tết thuộc năm âm trước).
+ */
+function jdFromDate_(dd, mm, yy) {
+  const a = Math.floor((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+  let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+  if (jd < 2299161) jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+  return jd;
+}
+function newMoonDay_(k, tz) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+  let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
+  C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
+  C1 = C1 + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  const deltat = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+    : -0.000278 + 0.000265 * T + 0.000262 * T2;
+  return Math.floor(Jd1 + C1 - deltat + 0.5 + tz / 24);
+}
+function sunLongitude_(jdn, tz) {
+  const T = (jdn - 2451545.5 - tz / 24) / 36525, T2 = T * T, dr = Math.PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let L = (L0 + DL) * dr;
+  L = L - Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+  return Math.floor(L / Math.PI * 6);
+}
+function lunarMonth11_(yy, tz) {
+  const off = jdFromDate_(31, 12, yy) - 2415021;
+  const k = Math.floor(off / 29.530588853);
+  let nm = newMoonDay_(k, tz);
+  if (sunLongitude_(nm, tz) >= 9) nm = newMoonDay_(k - 1, tz);
+  return nm;
+}
+/** Năm âm lịch của ngày dương lịch (yyyy-mm-dd). */
+function lunarYear_(dd, mm, yy) {
+  const tz = 7;
+  const dayNumber = jdFromDate_(dd, mm, yy);
+  const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+  let monthStart = newMoonDay_(k + 1, tz);
+  if (monthStart > dayNumber) monthStart = newMoonDay_(k, tz);
+  let a11 = lunarMonth11_(yy, tz), b11 = a11, lunarYear;
+  if (a11 >= monthStart) { lunarYear = yy; a11 = lunarMonth11_(yy - 1, tz); }
+  else { lunarYear = yy + 1; b11 = lunarMonth11_(yy + 1, tz); }
+  const diff = Math.floor((monthStart - a11) / 29);
+  let lunarMonth = diff + 11;
+  if (b11 - a11 > 365) {
+    const leapOff = leapMonthOffset_(a11, tz);
+    if (diff >= leapOff) lunarMonth = diff + 10;
+  }
+  if (lunarMonth > 12) lunarMonth -= 12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+  return lunarYear;
+}
+function leapMonthOffset_(a11, tz) {
+  const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+  let last, i = 1, arc = sunLongitude_(newMoonDay_(k + i, tz), tz);
+  do { last = arc; i++; arc = sunLongitude_(newMoonDay_(k + i, tz), tz); } while (arc !== last && i < 14);
+  return i - 1;
+}
+/** Con giáp theo năm âm lịch Việt Nam. */
 function chiOf_(birth) {
   const m = String(birth || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return '';
-  let y = +m[1];
-  if (+m[2] === 1 || (+m[2] === 2 && +m[3] < 4)) y -= 1;
+  const y = lunarYear_(+m[3], +m[2], +m[1]);
   return CHI[((y - 4) % 12 + 12) % 12];
 }
 
@@ -47,19 +115,26 @@ function criterionMatch_(key, c, t, neighbors) {
       return vals.some(v => (neighbors[v] || []).indexOf(String(t.province_code)) >= 0) ? 0.5 : 0;
     case 'ward': return !vals.length || inVals(t.ward_code) ? 1 : 0;
     case 'education': case 'income': {
-      const v = Number(key === 'education' ? t.education_tier : t.income_tier) || 0, mn = c.min || 0;
+      const raw = key === 'education' ? t.education_tier : t.income_tier;
+      if (key === 'income' && String(raw) === 'na') return 0.5; // không muốn tiết lộ
+      const v = Number(raw) || 0, mn = c.min || 0;
       return v >= mn ? 1 : (v === mn - 1 ? 0.5 : 0);
     }
     case 'traits': {
       const tt = parseJson_(t.traits, []).map(String);
-      const n = vals.filter(v => tt.indexOf(v) >= 0).length;
-      return n >= 2 || (vals.length === 1 && n === 1) ? 1 : (n === 1 ? 0.5 : 0);
+      if (!vals.length) return 1;
+      return vals.filter(v => tt.indexOf(v) >= 0).length / vals.length; // tỷ lệ thẻ trùng, không làm tròn
     }
     case 'zodiac': return !vals.length || inVals(zodiacOf_(t.birth_date)) ? 1 : 0;
     case 'chi': return !vals.length || inVals(chiOf_(t.birth_date)) ? 1 : 0;
-    case 'marital': case 'has_children': case 'job_group': case 'religion': case 'smoking':
+    case 'marital': case 'has_children': case 'job_group':
       if (!vals.length) return 1;
       if (t[key] === '' || t[key] === undefined) return 0;
+      return inVals(t[key]) ? 1 : 0;
+    case 'religion': case 'smoking': case 'drinking': case 'relocate': case 'want_kids':
+      // Tiêu chí đặc biệt: người kia không khai mục này thì tính 0,5
+      if (!vals.length) return 1;
+      if (t[key] === '' || t[key] === undefined) return 0.5;
       return inVals(t[key]) ? 1 : 0;
     default: return 1;
   }
@@ -93,7 +168,7 @@ function pairScore_(a, b, neighbors) {
   if (ab === null) return null;
   const ba = scoreOneWay_(b.criteria, a, neighbors);
   if (ba === null) return null;
-  return Math.round(Math.sqrt(ab * ba));
+  return Math.round((ab + ba) / 2);
 }
 
 function neighborsMap_() {

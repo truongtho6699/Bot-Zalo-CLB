@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { pickPhoto } from '../lib/image';
 import { STATUS_LABEL } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Btn, CatalogSelect, Chips, ErrorBox, Field, Loading, Screen, Seg, SelectBox, TextArea, TextInput, useAction, useLoad } from '../components/ui';
+import { Btn, CatalogSelect, WardSelect, Chips, ErrorBox, Field, Loading, Screen, Seg, SelectBox, TextArea, TextInput, useAction, useLoad } from '../components/ui';
 
 type Crit = { level: string; min?: number; max?: number; values?: string[] };
 const LEVELS = [
@@ -23,6 +23,9 @@ const LIST_CRIT = [
   { key: 'job_group', label: 'Nghề nghiệp', catalog: 'job_group' },
   { key: 'religion', label: 'Tôn giáo', catalog: 'religion' },
   { key: 'smoking', label: 'Hút thuốc', catalog: 'smoking' },
+  { key: 'drinking', label: 'Rượu bia', catalog: 'drinking' },
+  { key: 'relocate', label: 'Sẵn sàng chuyển nơi ở', catalog: 'relocate' },
+  { key: 'want_kids', label: 'Mong muốn có con', catalog: 'want_kids' },
   { key: 'traits', label: 'Tính cách', catalog: 'traits' },
   { key: 'zodiac', label: 'Cung hoàng đạo', catalog: 'zodiac' },
   { key: 'chi', label: 'Con giáp', catalog: 'chi' },
@@ -125,8 +128,8 @@ export default function ProfileEdit() {
           </div>
           <Field label="Muốn làm quen *"><Chips options={[{ code: 'male', label: 'Nam' }, { code: 'female', label: 'Nữ' }]} value={p.seeking_genders || []} onChange={set('seeking_genders')} /></Field>
           <Field label="Tỉnh/thành *"><CatalogSelect catalog="province" value={p.province_code} onChange={v => setP(x => ({ ...x, province_code: v, ward_code: '' }))} /></Field>
-          {p.province_code && cat('ward').some(w => w.parent === p.province_code) && (
-            <Field label="Xã/phường"><CatalogSelect catalog="ward" parent={p.province_code} value={p.ward_code} onChange={set('ward_code')} /></Field>
+          {p.province_code && (
+            <Field label="Xã/phường"><WardSelect province={p.province_code} value={p.ward_code} onChange={set('ward_code')} /></Field>
           )}
           <Field label="Số Zalo *" hint="Mở cho người đã kết nối để nhắn tin">
             <TextInput type="tel" inputMode="tel" value={p.zalo_phone} onChange={set('zalo_phone')} placeholder="09xxxxxxxx" />
@@ -148,6 +151,11 @@ export default function ProfileEdit() {
             <Field label="Tôn giáo"><CatalogSelect catalog="religion" value={p.religion} onChange={set('religion')} /></Field>
             <Field label="Hút thuốc"><CatalogSelect catalog="smoking" value={p.smoking} onChange={set('smoking')} /></Field>
           </div>
+          <div className="grid2">
+            <Field label="Rượu bia"><CatalogSelect catalog="drinking" value={p.drinking} onChange={set('drinking')} /></Field>
+            <Field label="Chuyển nơi ở"><CatalogSelect catalog="relocate" value={p.relocate} onChange={set('relocate')} /></Field>
+          </div>
+          <Field label="Mong muốn có con"><CatalogSelect catalog="want_kids" value={p.want_kids} onChange={set('want_kids')} /></Field>
           <Field label="Tính cách (tối đa 5)"><Chips options={cat('traits')} value={p.traits || []} onChange={set('traits')} max={5} /></Field>
           <Field label="Giới thiệu ngắn" hint="Không ghi số điện thoại, link hay tài khoản mạng xã hội"><TextArea value={p.bio} onChange={set('bio')} max={200} /></Field>
         </div>
@@ -209,7 +217,7 @@ export default function ProfileEdit() {
                 <select className="input" style={{ width: 172, fontSize: 15 }} value={crit[c.key]?.level || 'none'} onChange={e => setC(c.key, { level: e.target.value })}>
                   {LEVELS.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select></div>
               {crit[c.key] && crit[c.key].level !== 'none' && (
-                <div style={{ marginTop: 8 }}><CatalogSelect catalog={c.catalog} value={String(crit[c.key].min ?? '')} onChange={v => setC(c.key, { min: v ? Number(v) : undefined })} placeholder="Từ mức" /></div>
+                <div style={{ marginTop: 8 }}><SelectBox options={cat(c.catalog).filter(x => x.code !== 'na')} value={String(crit[c.key].min ?? '')} onChange={v => setC(c.key, { min: v ? Number(v) : undefined })} placeholder="Từ mức" /></div>
               )}
             </div>
           ))}

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Icon, Sheet, useNavigate } from 'zmp-ui';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
-import { Btn, CatalogSelect, Empty, ErrorBox, Field, QuotaBar, Screen, SelectBox, Skeleton, TextInput, useLoad } from '../components/ui';
+import { Btn, CatalogSelect, WardSelect, Empty, ErrorBox, Field, QuotaBar, Screen, SelectBox, Skeleton, TextInput, useLoad } from '../components/ui';
 import { Card, ProfileCard } from '../components/ProfileCard';
-import { daysLeft, STATUS_LABEL } from '../lib/format';
+import { daysLeft, eventWhen, STATUS_LABEL } from '../lib/format';
 import logo from '../assets/logo.jpg';
 
 export default function Home() {
@@ -35,6 +35,22 @@ function Welcome() {
         <Btn kind="ghost" onClick={() => navigate('/events')}>Xem sự kiện CLB đã tổ chức</Btn>
         {isStaff && <Btn kind="ghost" onClick={() => navigate('/admin')}>Vào trang quản trị</Btn>}
       </div>
+      <div className="h2">Hoạt động của CLB</div>
+      <div className="card stack">
+        <div><b>Giao lưu cộng đồng</b><div className="small">Các buổi gặp mặt, dã ngoại, sinh hoạt chung do CLB tổ chức cho hội viên.</div></div>
+        <div><b>Giới thiệu người phù hợp</b><div className="small">CLB gợi ý hồ sơ hợp tiêu chí của bạn; hai bên cùng đồng ý mới mở hồ sơ và liên hệ.</div></div>
+      </div>
+      {(meta?.packages || []).length > 0 && (
+        <>
+          <div className="h2">Các gói hội viên</div>
+          <div className="card stack">
+            {(meta?.packages || []).map(p => (
+              <div key={p.package_code}><b>{p.name}</b>{p.note ? <div className="small">{p.note}</div> : null}</div>
+            ))}
+            <div className="small">CLB tư vấn chi tiết khi bạn đăng ký.</div>
+          </div>
+        </>
+      )}
       <div className="h2">Cách CLB hoạt động</div>
       <div className="card stack">
         <div>1. Đăng ký, CLB liên hệ tư vấn và kích hoạt gói hội viên.</div>
@@ -106,6 +122,7 @@ function Discover() {
           {q.near_limit && <div className="small" style={{ color: 'var(--warn)' }}>Bạn sắp dùng hết lượt kết nối.</div>}
         </div>
       )}
+      <NextEventCard />
       <div className="row" style={{ marginBottom: 12 }}>
         <Btn small kind="secondary" onClick={() => { setDraft(filters); setOpen(true); }}><Icon icon="zi-filter" size={18} /> Bộ lọc{nActive ? ` (${nActive})` : ''}</Btn>
         <span className="spacer" />
@@ -136,7 +153,7 @@ function Discover() {
           </div>
           <Field label="Năm sinh"><TextInput type="number" value={draft.birth_year} onChange={set('birth_year')} placeholder="VD 1992" /></Field>
           <Field label="Tỉnh/thành"><CatalogSelect catalog="province" value={draft.province_code} onChange={v => setDraft(d => ({ ...d, province_code: v, ward_code: '' }))} placeholder="Tất cả" /></Field>
-          {draft.province_code && <Field label="Xã/phường"><CatalogSelect catalog="ward" parent={draft.province_code} value={draft.ward_code} onChange={set('ward_code')} placeholder="Tất cả" /></Field>}
+          {draft.province_code && <Field label="Xã/phường"><WardSelect province={draft.province_code} value={draft.ward_code} onChange={set('ward_code')} placeholder="Tất cả" /></Field>}
           <Field label="Nghề nghiệp"><CatalogSelect catalog="job_group" value={draft.job_group} onChange={set('job_group')} placeholder="Tất cả" /></Field>
           <Field label="Tình trạng hôn nhân"><CatalogSelect catalog="marital" value={draft.marital} onChange={set('marital')} placeholder="Tất cả" /></Field>
           <Field label="Học vấn tối thiểu"><CatalogSelect catalog="education_tier" value={draft.education_min} onChange={set('education_min')} placeholder="Không yêu cầu" /></Field>
@@ -148,5 +165,21 @@ function Discover() {
         </div>
       </Sheet>
     </Screen>
+  );
+}
+
+/** Thẻ nhắc sự kiện sắp tới trên màn Gợi ý (sự kiện gần nhất còn mở đăng ký hoặc mình đã đăng ký). */
+function NextEventCard() {
+  const navigate = useNavigate();
+  const { data } = useLoad(() => api<{ upcoming: any[] }>('event.list').catch(() => ({ upcoming: [] })));
+  const ev = (data?.upcoming || [])[0];
+  if (!ev) return null;
+  const mine = ev.my_status === 'registered';
+  return (
+    <div className="card event-hint" style={{ marginBottom: 12, cursor: 'pointer' }} onClick={() => navigate('/event/' + ev.event_id)}>
+      <div className="row"><Icon icon="zi-calendar" /><b style={{ marginLeft: 8 }}>{mine ? 'Bạn đã đăng ký sự kiện' : 'Sự kiện sắp tới của CLB'}</b><span className="spacer" /><Icon icon="zi-chevron-right" /></div>
+      <div style={{ marginTop: 6 }}>{ev.title}</div>
+      <div className="small">{eventWhen(ev.start_at, ev.end_at)}{ev.location ? ' · ' + ev.location : ''}</div>
+    </div>
   );
 }

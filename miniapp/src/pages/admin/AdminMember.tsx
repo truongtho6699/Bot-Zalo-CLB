@@ -55,8 +55,8 @@ export default function AdminMember() {
         <>
           <div className="h2">Gia hạn</div>
           <div className="card">
-            <Field label="Gói"><SelectBox value={pkg} onChange={setPkg} options={(meta?.packages || []).map(x => ({ code: x.package_code, label: x.name + ' – ' + money(x.price) }))} /></Field>
-            <Field label="Số tiền thực thu (để trống nếu theo giá gói)"><TextInput type="number" value={amount} onChange={setAmount} /></Field>
+            <Field label="Gói"><SelectBox value={pkg} onChange={setPkg} options={(meta?.packages || []).map(x => ({ code: x.package_code, label: x.name }))} /></Field>
+            <Field label="Số tiền thực thu (để ghi sổ, không bắt buộc)"><TextInput type="number" value={amount} onChange={setAmount} /></Field>
             <Btn busy={busy} disabled={!pkg} onClick={() => act('admin.member.grant', { package_code: pkg, amount: amount || undefined }, 'Đã gia hạn')}>Gia hạn</Btn>
           </div>
           <div className="h2">Cộng lượt kết nối</div>
@@ -73,6 +73,10 @@ export default function AdminMember() {
               </>
             ) : <Btn kind="secondary" busy={busy} onClick={() => act('admin.member.unlock', {}, 'Đã mở khóa')}>Mở khóa</Btn>}
             <Btn kind="ghost" busy={busy} onClick={() => act('admin.member.unlink', {}, 'Đã gỡ Zalo cũ, gửi mã mới cho hội viên')}>Gỡ liên kết Zalo (đổi tài khoản Zalo)</Btn>
+            <Btn kind="ghost" busy={busy} onClick={async () => {
+              const r: any = await run(() => api('admin.member.export', { member_code: code }), 'Đã xuất dữ liệu');
+              if (r) setMsg('File ' + r.name + ' đã lưu trong thư mục CLB_Exports trên Google Drive của CLB: ' + r.url);
+            }}>Xuất toàn bộ dữ liệu của hội viên (khi có yêu cầu)</Btn>
             {msg && <div className="alert info" style={{ userSelect: 'all' }}>{msg}</div>}
           </div>
           {account?.role === 'owner' && (

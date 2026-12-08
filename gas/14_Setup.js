@@ -21,6 +21,7 @@ function onOpen() {
     .addItem('Nhập dữ liệu hội viên cũ (tab Import_Legacy)', 'menuImportLegacy')
     .addItem('Cập nhật báo cáo ngay', 'jobBuildStats')
     .addItem('Tính lại toàn bộ gợi ý', 'menuRecomputeAll')
+    .addItem('Cập nhật danh mục theo bản CLB chốt', 'menuUpdateCatalogs')
     .addToUi();
 }
 
@@ -60,6 +61,7 @@ function menuSetup() {
     insert_('Packages', { package_code: 'G12', name: 'Gói 12 tháng', days: 365, price: 0, active: 'TRUE', note: '' });
   }
   if (!rows_('Catalogs').length) seedCatalogs_();
+  seedNeighbors_();
   if (!PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID')) {
     PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', ss.getId());
   }
@@ -166,33 +168,81 @@ function menuRecomputeAll() {
   toast_('Đã tính lượt đầu. Nếu còn người chưa tính, hệ thống tự chạy tiếp sau 1 phút.');
 }
 
-/** Danh mục mặc định. 34 tỉnh/thành sau sắp xếp 2025; xã/phường nhập thêm vào tab Catalogs (catalog=ward, parent_code=mã tỉnh). */
+/**
+ * Danh mục theo bản CLB đã chốt (25/11/2026). 34 tỉnh/thành sau sắp xếp 2025; 3.321 xã/phường nằm trong 16_Data_Wards
+ * (admin có thể thêm dòng catalog=ward, parent_code=mã tỉnh nếu thiếu).
+ */
+const PROVINCE_NAMES = ['Hà Nội', 'Huế', 'Lai Châu', 'Điện Biên', 'Sơn La', 'Lạng Sơn', 'Quảng Ninh', 'Thanh Hóa', 'Nghệ An', 'Hà Tĩnh',
+  'Cao Bằng', 'Tuyên Quang', 'Lào Cai', 'Thái Nguyên', 'Phú Thọ', 'Bắc Ninh', 'Hưng Yên', 'Hải Phòng', 'Ninh Bình', 'Quảng Trị',
+  'Đà Nẵng', 'Quảng Ngãi', 'Gia Lai', 'Khánh Hòa', 'Lâm Đồng', 'Đắk Lắk', 'TP. Hồ Chí Minh', 'Đồng Nai', 'Tây Ninh', 'Cần Thơ',
+  'Vĩnh Long', 'Đồng Tháp', 'Cà Mau', 'An Giang'];
+const CATALOG_DEFAULTS = {
+  marital: [['single', 'Độc thân'], ['divorced', 'Đã ly hôn'], ['widowed', 'Góa'], ['separated', 'Ly thân']],
+  has_children: [['no', 'Chưa có con'], ['yes_live', 'Có con, sống cùng'], ['yes_not_live', 'Có con, không sống cùng']],
+  job_group: [['teacher', 'Giáo dục'], ['health', 'Y tế'], ['business', 'Kinh doanh / buôn bán'], ['office', 'Văn phòng / hành chính'],
+    ['public', 'Công chức, viên chức'], ['armed', 'Lực lượng vũ trang'], ['engineer', 'Kỹ thuật / kỹ sư'], ['tech', 'Công nghệ thông tin'],
+    ['finance', 'Tài chính / ngân hàng'], ['worker', 'Công nhân / sản xuất'], ['agri', 'Nông nghiệp'], ['freelance', 'Tự do / freelancer'],
+    ['student', 'Sinh viên'], ['other', 'Khác']],
+  income_tier: [['1', 'Dưới 5 triệu'], ['2', '5–10 triệu'], ['3', '10–15 triệu'], ['4', '15–20 triệu'], ['5', '20–30 triệu'],
+    ['6', '30–50 triệu'], ['7', 'Trên 50 triệu'], ['na', 'Không muốn tiết lộ']],
+  education_tier: [['1', 'THCS'], ['2', 'THPT'], ['3', 'Trung cấp / Cao đẳng'], ['4', 'Đại học'], ['5', 'Thạc sĩ trở lên']],
+  traits: [['understanding', 'Thấu hiểu'], ['loyal', 'Chung thủy'], ['problem_solver', 'Biết giải quyết vấn đề'], ['sincere', 'Chân thành'],
+    ['responsible', 'Trách nhiệm'], ['gentle', 'Hiền lành'], ['humor', 'Vui vẻ, hài hước'], ['hardworking', 'Chăm chỉ'],
+    ['ambitious', 'Tham vọng, cầu tiến'], ['family', 'Yêu gia đình'], ['thrifty', 'Tiết kiệm'], ['good_looking', 'Chăm sóc ngoại hình / ưa nhìn'],
+    ['sporty', 'Thích thể thao'], ['travel', 'Thích du lịch'], ['introvert', 'Hướng nội'], ['extrovert', 'Hướng ngoại']],
+  religion: [['none', 'Không'], ['buddhism', 'Phật giáo'], ['catholic', 'Công giáo'], ['protestant', 'Tin Lành'], ['caodai', 'Cao Đài'],
+    ['hoahao', 'Hòa Hảo'], ['other', 'Khác']],
+  smoking: [['no', 'Không hút thuốc'], ['sometimes', 'Thỉnh thoảng'], ['yes', 'Có hút']],
+  drinking: [['no', 'Không uống'], ['sometimes', 'Thỉnh thoảng'], ['yes', 'Thường xuyên']],
+  relocate: [['yes', 'Sẵn sàng chuyển nơi ở'], ['maybe', 'Có thể cân nhắc'], ['no', 'Không chuyển']],
+  want_kids: [['yes', 'Mong muốn có con'], ['maybe', 'Chưa chắc'], ['no', 'Không muốn có thêm con']],
+  zodiac: [['aries', 'Bạch Dương'], ['taurus', 'Kim Ngưu'], ['gemini', 'Song Tử'], ['cancer', 'Cự Giải'], ['leo', 'Sư Tử'], ['virgo', 'Xử Nữ'],
+    ['libra', 'Thiên Bình'], ['scorpio', 'Bọ Cạp'], ['sagittarius', 'Nhân Mã'], ['capricorn', 'Ma Kết'], ['aquarius', 'Bảo Bình'], ['pisces', 'Song Ngư']],
+  chi: [['ty', 'Tý'], ['suu', 'Sửu'], ['dan', 'Dần'], ['mao', 'Mão'], ['thin', 'Thìn'], ['ti', 'Tỵ'], ['ngo', 'Ngọ'], ['mui', 'Mùi'], ['than', 'Thân'],
+    ['dau', 'Dậu'], ['tuat', 'Tuất'], ['hoi', 'Hợi']],
+  report_reason: [['fake', 'Hồ sơ giả'], ['rude', 'Lời lẽ không phù hợp'], ['scam', 'Lừa đảo, đòi tiền'], ['other', 'Khác']],
+};
+/** Mã tính cách cũ → mã mới (dữ liệu nhập trước 08/12/2026). */
+const TRAIT_MIGRATE = { kind: 'gentle', calm: 'gentle', active: 'extrovert', honest: 'sincere', caring: 'understanding', simple: 'thrifty' };
+
 function seedCatalogs_() {
-  const provinces = ['Hà Nội', 'Huế', 'Lai Châu', 'Điện Biên', 'Sơn La', 'Lạng Sơn', 'Quảng Ninh', 'Thanh Hóa', 'Nghệ An', 'Hà Tĩnh',
-    'Cao Bằng', 'Tuyên Quang', 'Lào Cai', 'Thái Nguyên', 'Phú Thọ', 'Bắc Ninh', 'Hưng Yên', 'Hải Phòng', 'Ninh Bình', 'Quảng Trị',
-    'Đà Nẵng', 'Quảng Ngãi', 'Gia Lai', 'Khánh Hòa', 'Lâm Đồng', 'Đắk Lắk', 'TP. Hồ Chí Minh', 'Đồng Nai', 'Tây Ninh', 'Cần Thơ',
-    'Vĩnh Long', 'Đồng Tháp', 'Cà Mau', 'An Giang'];
   const rows = [];
-  provinces.forEach((p, i) => rows.push(['province', 'P' + String(i + 1).padStart(2, '0'), p, '', i + 1]));
-  const simple = {
-    marital: [['single', 'Độc thân'], ['divorced', 'Đã ly hôn'], ['widowed', 'Góa']],
-    has_children: [['no', 'Chưa có con'], ['yes_live', 'Có con, sống cùng'], ['yes_not_live', 'Có con, không sống cùng']],
-    job_group: [['office', 'Văn phòng'], ['teacher', 'Giáo dục'], ['health', 'Y tế'], ['public', 'Cơ quan nhà nước'], ['business', 'Kinh doanh'],
-      ['tech', 'Công nghệ'], ['worker', 'Công nhân, kỹ thuật'], ['freelance', 'Tự do'], ['armed', 'Lực lượng vũ trang'], ['other', 'Khác']],
-    income_tier: [['1', 'Dưới 5 triệu'], ['2', '5–10 triệu'], ['3', '10–15 triệu'], ['4', '15–20 triệu'], ['5', '20–30 triệu'], ['6', '30–50 triệu'], ['7', 'Trên 50 triệu']],
-    education_tier: [['1', 'THCS'], ['2', 'THPT'], ['3', 'Trung cấp / Cao đẳng'], ['4', 'Đại học'], ['5', 'Thạc sĩ trở lên']],
-    traits: [['kind', 'Tử tế'], ['family', 'Coi trọng gia đình'], ['responsible', 'Có trách nhiệm'], ['humor', 'Vui tính'], ['calm', 'Điềm tĩnh'],
-      ['active', 'Năng động'], ['honest', 'Thật thà'], ['ambitious', 'Cầu tiến'], ['caring', 'Chu đáo'], ['simple', 'Giản dị']],
-    religion: [['none', 'Không'], ['buddhism', 'Phật giáo'], ['catholic', 'Công giáo'], ['protestant', 'Tin Lành'], ['other', 'Khác']],
-    smoking: [['no', 'Không hút thuốc'], ['sometimes', 'Thỉnh thoảng'], ['yes', 'Có']],
-    zodiac: [['aries', 'Bạch Dương'], ['taurus', 'Kim Ngưu'], ['gemini', 'Song Tử'], ['cancer', 'Cự Giải'], ['leo', 'Sư Tử'], ['virgo', 'Xử Nữ'],
-      ['libra', 'Thiên Bình'], ['scorpio', 'Bọ Cạp'], ['sagittarius', 'Nhân Mã'], ['capricorn', 'Ma Kết'], ['aquarius', 'Bảo Bình'], ['pisces', 'Song Ngư']],
-    chi: [['ty', 'Tý'], ['suu', 'Sửu'], ['dan', 'Dần'], ['mao', 'Mão'], ['thin', 'Thìn'], ['ti', 'Tỵ'], ['ngo', 'Ngọ'], ['mui', 'Mùi'], ['than', 'Thân'],
-      ['dau', 'Dậu'], ['tuat', 'Tuất'], ['hoi', 'Hợi']],
-    report_reason: [['fake', 'Hồ sơ giả'], ['rude', 'Lời lẽ không phù hợp'], ['scam', 'Lừa đảo, đòi tiền'], ['other', 'Khác']],
-  };
-  Object.keys(simple).forEach(cat => simple[cat].forEach((x, i) => rows.push([cat, x[0], x[1], '', i + 1])));
+  PROVINCE_NAMES.forEach((p, i) => rows.push(['province', 'P' + String(i + 1).padStart(2, '0'), p, '', i + 1]));
+  Object.keys(CATALOG_DEFAULTS).forEach(cat => CATALOG_DEFAULTS[cat].forEach((x, i) => rows.push([cat, x[0], x[1], '', i + 1])));
   const sh = sheet_('Catalogs');
   sh.getRange(2, 1, rows.length, 5).setValues(rows);
   invalidate_('Catalogs');
+}
+
+/**
+ * Cập nhật danh mục lên bản CLB chốt: thay các danh mục mặc định (giữ tỉnh, xã/phường tự thêm và danh mục admin tự tạo),
+ * đổi mã tính cách cũ trong hồ sơ và tiêu chí, ghi bảng tỉnh giáp ranh nếu đang trống.
+ */
+function menuUpdateCatalogs() {
+  withLock_(() => {
+    const keep = rows_('Catalogs').filter(r => !CATALOG_DEFAULTS[r.catalog]).map(r => [r.catalog, r.code, r.label, r.parent_code, r.sort]);
+    const rows = keep.slice();
+    Object.keys(CATALOG_DEFAULTS).forEach(cat => CATALOG_DEFAULTS[cat].forEach((x, i) => rows.push([cat, x[0], x[1], '', i + 1])));
+    const sh = sheet_('Catalogs');
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
+    sh.getRange(2, 1, rows.length, 5).setValues(rows);
+    invalidate_('Catalogs');
+    const mapTraits = arr => Array.from(new Set(arr.map(v => TRAIT_MIGRATE[v] || v)));
+    rows_('Profiles').forEach(p => {
+      const t = parseJson_(p.traits, []);
+      const n = mapTraits(t);
+      if (JSON.stringify(n) !== JSON.stringify(t)) update_('Profiles', p, { traits: JSON.stringify(n) });
+    });
+    rows_('Criteria').forEach(r => {
+      const c = parseJson_(r.criteria_json, {});
+      if (c.traits && c.traits.values) {
+        const n = mapTraits(c.traits.values);
+        if (JSON.stringify(n) !== JSON.stringify(c.traits.values)) { c.traits.values = n; update_('Criteria', r, { criteria_json: JSON.stringify(c) }); }
+      }
+    });
+    seedNeighbors_();
+    SpreadsheetApp.flush();
+  });
+  CacheService.getScriptCache().remove('meta_catalogs');
+  toast_('Đã cập nhật danh mục và bảng tỉnh giáp ranh.');
 }

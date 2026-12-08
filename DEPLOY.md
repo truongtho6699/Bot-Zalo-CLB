@@ -161,6 +161,12 @@ Chạy thử trên máy: `npm run dev` (ngoài Zalo sẽ không có access token
 2. Menu **Nhập dữ liệu hội viên cũ**. Mỗi lượt chạy tối đa ~5 phút; còn dòng thì bấm lại.
 3. Tab **Import_Messages** có sẵn tin nhắn kèm mã kích hoạt (hạn 30 ngày) để gửi từng hội viên. Hội viên cũ cần tải lại ảnh chính trong app để tạo bản mờ.
 
+### 5.1 Ảnh mờ cho hội viên cũ
+Ảnh nhập từ dữ liệu cũ chỉ có bản gốc. Admin mở Mini App → Quản trị → **Ảnh mờ hội viên cũ**, bấm tạo (20 ảnh mỗi lượt, giữ màn hình mở). App tải ảnh gốc, tạo bản mờ 90% và 30% trên điện thoại rồi gửi lên.
+
+### 5.2 Cập nhật danh mục (bản 08/12/2026)
+Sau khi dán code mới vào Apps Script, chạy menu **Góc Kết Nối → Cập nhật danh mục theo bản CLB chốt** một lần: thay danh mục nghề (14), tính cách (16), hôn nhân, thu nhập, tiêu chí đặc biệt; đổi mã tính cách cũ trong hồ sơ; ghi bảng tỉnh giáp ranh. 3.321 xã/phường nằm sẵn trong code (`16_Data_Wards`), app tải theo từng tỉnh và tìm được theo tên huyện cũ. Cột hồ sơ mới (`drinking`, `relocate`, `want_kids`) tự thêm vào tab Profiles.
+
 ## 6. Vận hành và an toàn
 - **Quyền của CLB**: Sheet, Apps Script, Drive ảnh, Worker, Bot, Mini App đều nằm trên tài khoản CLB. Người phát triển chỉ được thêm làm cộng tác viên và CLB có thể gỡ bất kỳ lúc nào.
 - **Đổi khóa**: Zalo App Secret và Bot Token đổi trên trang Zalo rồi nhập lại bằng menu 3; `BOT_FORWARD_KEY` đổi đồng thời ở menu 3 và `wrangler secret put`.

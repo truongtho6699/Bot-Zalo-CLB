@@ -29,7 +29,8 @@ export default function AdminHome() {
     { to: '/admin/leads', icon: 'zi-add-user', t: 'Khách đăng ký', d: 'Liên hệ, tư vấn, nâng hội viên' },
     { to: '/admin/members', icon: 'zi-members', t: 'Hội viên', d: 'Tra cứu, gia hạn, cộng lượt, khóa' },
     { to: '/admin/events', icon: 'zi-calendar', t: 'Sự kiện', d: 'Tạo, mở đăng ký, điểm danh, ảnh' },
-    ...(isAdmin ? [{ to: '/admin/reports', icon: 'zi-warning', t: 'Báo cáo vi phạm', d: 'Xử lý báo cáo từ hội viên' }] : []),
+    ...(isAdmin ? [{ to: '/admin/reports', icon: 'zi-warning', t: 'Báo cáo vi phạm', d: 'Xử lý báo cáo từ hội viên' },
+      { to: '/admin/blur', icon: 'zi-photo', t: 'Ảnh mờ hội viên cũ', d: 'Tạo bản mờ cho ảnh nhập từ dữ liệu cũ' }] : []),
   ];
   return (
     <Screen title="Quản trị CLB" back={!!account?.member_code} nav={!account?.member_code}>

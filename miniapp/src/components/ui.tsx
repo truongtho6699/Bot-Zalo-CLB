@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { BottomNavigation, Icon, Modal, Page, Spinner, useNavigate, useSnackbar } from 'zmp-ui';
 import { setNavigationBarLeftButton, setNavigationBarTitle } from 'zmp-sdk/apis';
 import { useLocation } from 'react-router-dom';
-import { errorText } from '../lib/api';
+import { api, errorText } from '../lib/api';
 import { CatalogItem, useSession } from '../lib/session';
 
 /**
@@ -129,6 +129,42 @@ export function CatalogSelect({ catalog, value, onChange, parent, placeholder }:
   let list: CatalogItem[] = meta?.catalogs?.[catalog] || [];
   if (parent !== undefined) list = list.filter(x => x.parent === parent);
   return <SelectBox value={value} onChange={onChange} options={list} placeholder={placeholder} />;
+}
+
+type Ward = { code: string; label: string; old: string };
+const wardCache: Record<string, Promise<Ward[]>> = {};
+export function loadWards(province: string): Promise<Ward[]> {
+  if (!wardCache[province]) {
+    wardCache[province] = api<{ items: Ward[] }>('meta.wards', { province_code: province }).then(r => r.items)
+      .catch(e => { delete wardCache[province]; throw e; });
+  }
+  return wardCache[province];
+}
+const fold = (s: string) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+
+/** Chọn xã/phường của một tỉnh, có ô tìm theo tên xã mới hoặc tên huyện cũ (ví dụ "Nga Sơn"). */
+export function WardSelect({ province, value, onChange, placeholder = 'Chọn xã/phường' }: { province: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+  const [list, setList] = useState<Ward[] | null>(null);
+  const [q, setQ] = useState('');
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let alive = true;
+    setList(null); setErr('');
+    if (province) loadWards(province).then(l => { if (alive) setList(l); }).catch(() => { if (alive) setErr('Không tải được danh sách xã/phường'); });
+    return () => { alive = false; };
+  }, [province]);
+  if (!province) return null;
+  if (err) return <div className="small">{err}</div>;
+  if (!list) return <div className="small">Đang tải danh sách xã/phường…</div>;
+  const k = fold(q.trim());
+  const shown = k ? list.filter(w => fold(w.label).includes(k) || fold(w.old).includes(k) || w.code === value) : list;
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      {list.length > 15 && <TextInput value={q} onChange={setQ} placeholder="Gõ tên xã/phường hoặc huyện cũ" />}
+      <SelectBox value={value} onChange={onChange} placeholder={k && !shown.length ? 'Không tìm thấy' : placeholder}
+        options={shown.map(w => ({ code: w.code, label: w.label + (k && w.old && !fold(w.label).includes(k) ? ' (' + w.old + ' cũ)' : '') }))} />
+    </div>
+  );
 }
 
 export function Chips({ options, value, onChange, max }: { options: { code: string; label: string }[]; value: string[]; onChange: (v: string[]) => void; max?: number }) {

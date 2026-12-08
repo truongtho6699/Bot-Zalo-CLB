@@ -2,7 +2,7 @@
 
 const PROFILE_FIELDS = ['display_name', 'gender', 'seeking_genders', 'birth_date', 'province_code', 'ward_code',
   'height_cm', 'marital', 'has_children', 'job_group', 'job_title', 'income_tier', 'education_tier', 'traits',
-  'religion', 'smoking', 'bio', 'photo_visibility', 'zalo_phone'];
+  'religion', 'smoking', 'drinking', 'relocate', 'want_kids', 'bio', 'photo_visibility', 'zalo_phone'];
 /** Sửa các trường này khi hồ sơ đã duyệt thì phải duyệt lại. */
 const REVIEW_FIELDS = ['display_name', 'birth_date', 'gender'];
 const GENDERS = ['male', 'female'];

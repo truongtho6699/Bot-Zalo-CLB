@@ -14,6 +14,7 @@ const ROUTES = {
   'auth.phone': { fn: apiAuthPhone_, auth: 'login', write: true },
   'auth.activate': { fn: apiAuthActivate_, auth: 'login', write: true },
   'meta.catalogs': { fn: apiMetaCatalogs_, auth: 'none' },
+  'meta.wards': { fn: apiMetaWards_, auth: 'none' },
   'lead.create': { fn: apiLeadCreate_, auth: 'login', write: true },
 
   'consent.accept': { fn: apiConsentAccept_, auth: 'member', write: true },
@@ -57,6 +58,9 @@ const ROUTES = {
   'admin.member.unlock': { fn: apiAdminMemberUnlock_, auth: 'admin', write: true },
   'admin.member.unlink': { fn: apiAdminMemberUnlink_, auth: 'admin', write: true },
   'admin.member.bonus': { fn: apiAdminMemberBonus_, auth: 'admin', write: true },
+  'admin.member.export': { fn: apiAdminMemberExport_, auth: 'admin', write: true },
+  'admin.photo.blurQueue': { fn: apiAdminBlurQueue_, auth: 'admin' },
+  'admin.photo.setBlur': { fn: apiAdminSetBlur_, auth: 'admin', write: true },
   'admin.report.list': { fn: apiAdminReportList_, auth: 'admin' },
   'admin.report.resolve': { fn: apiAdminReportResolve_, auth: 'admin', write: true },
   'admin.role.set': { fn: apiAdminRoleSet_, auth: 'owner', write: true },
@@ -129,6 +133,7 @@ function apiMetaCatalogs_() {
   if (hit) return parseJson_(hit, {});
   const cats = {};
   rows_('Catalogs').forEach(r => {
+    if (r.catalog === 'ward') return; // xã/phường tải riêng qua meta.wards
     (cats[r.catalog] = cats[r.catalog] || []).push({ code: String(r.code), label: r.label, parent: String(r.parent_code || '') });
   });
   // Danh mục xã/phường có thể rất lớn – app tải riêng theo tỉnh nếu cần

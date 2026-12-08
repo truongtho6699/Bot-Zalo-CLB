@@ -199,3 +199,57 @@ function apiAdminRoleSet_(ctx, data) {
   log_(actor_(ctx), 'role.set', m.member_code, data.role);
   return { ok: true };
 }
+
+/**
+ * admin.member.export: xuất toàn bộ dữ liệu của một hội viên (quyền truy cập dữ liệu theo Luật BVDLCN 91/2025).
+ * Ghi file JSON riêng tư vào thư mục CLB_Exports trên Drive của CLB, trả link để admin gửi cho người yêu cầu.
+ */
+function apiAdminMemberExport_(ctx, data) {
+  const code = String(data.member_code || '');
+  const m = byKey_('Members', 'member_code', code);
+  if (!m) throw apiError_('VALIDATION', 'Không tìm thấy hội viên');
+  const strip = r => { const o = Object.assign({}, r); delete o._row; return o; };
+  const mine = (tab, keys) => filter_(tab, r => keys.some(k => String(r[k]) === code)).map(strip);
+  const out = {
+    exported_at: nowIso_(), exported_by: ctx.code, club: cfg_('club_name'),
+    member: strip(m),
+    profile: profileOf_(code) ? strip(profileOf_(code)) : null,
+    criteria: criteriaOf_(code),
+    photos: mine('Photos', ['member_code']).map(p => ({ position: p.position, created_at: p.created_at })),
+    consents: mine('Consents', ['member_code']),
+    subscriptions: mine('Subscriptions', ['member_code']),
+    invitations: mine('Invitations', ['from_code', 'to_code']),
+    connections: mine('Connections', ['code_a', 'code_b']),
+    blocks: mine('Blocks', ['blocker_code']),
+    reports_made: mine('Reports', ['reporter_code']),
+    event_registrations: mine('EventRegistrations', ['member_code']),
+    notify_channel: mine('NotifyChannels', ['member_code']).map(c => ({ status: c.status, linked_at: c.linked_at })),
+    leads: m.zalo_id ? filter_('Leads', l => String(l.zalo_id) === String(m.zalo_id)).map(strip) : [],
+  };
+  const folder = subFolder_(DriveApp.getRootFolder(), 'CLB_Exports');
+  const file = folder.createFile(Utilities.newBlob(JSON.stringify(out, null, 2), 'application/json',
+    'du-lieu-ho-so-' + code + '-' + todayVn_() + '.json'));
+  log_(ctx.code, 'member.export', code, file.getId());
+  return { file_id: file.getId(), url: file.getUrl(), name: file.getName() };
+}
+
+/** admin.photo.blurQueue: ảnh chính chưa có bản mờ (hội viên cũ nhập từ dữ liệu CLB). */
+function apiAdminBlurQueue_(ctx, data) {
+  const list = filter_('Photos', p => Number(p.position) === 1 && p.original_file_id && (!p.blur_file_id || !p.blur_light_file_id));
+  return { total: list.length, items: list.slice(0, Number(data.limit) || 20).map(p => ({ photo_id: p.photo_id, member_code: String(p.member_code) })) };
+}
+
+/** admin.photo.setBlur: lưu bản mờ 90% và mờ nhẹ 30% do app tạo từ ảnh gốc. */
+function apiAdminSetBlur_(ctx, data) {
+  const r = byKey_('Photos', 'photo_id', data.photo_id);
+  if (!r || Number(r.position) !== 1) throw apiError_('VALIDATION', 'Không tìm thấy ảnh chính');
+  if (!data.blur || !data.blur_light) throw apiError_('VALIDATION', 'Thiếu bản mờ');
+  const root = photoRoot_();
+  const blur = saveImage_(subFolder_(root, 'Blur'), r.member_code + '_blur_' + Date.now(), data.blur);
+  const light = saveImage_(subFolder_(root, 'BlurLight'), r.member_code + '_light_' + Date.now(), data.blur_light);
+  makePublic_(blur); makePublic_(light);
+  trashFile_(r.blur_file_id); trashFile_(r.blur_light_file_id);
+  update_('Photos', r, { blur_file_id: blur, blur_light_file_id: light });
+  log_(ctx.code, 'photo.setBlur', r.member_code, r.photo_id);
+  return { ok: true };
+}

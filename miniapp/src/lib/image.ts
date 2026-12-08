@@ -68,6 +68,12 @@ export async function pickPhoto(): Promise<PickedImage | null> {
   return { original: compress(img), blur: blurred(img, 0.9), blurLight: blurred(img, 0.3), preview: path };
 }
 
+/** Tạo 2 bản mờ từ ảnh gốc dạng dataURL (ảnh hội viên cũ đã có trên Drive). */
+export async function blurFromDataUrl(dataUrl: string): Promise<{ blur: string; blurLight: string }> {
+  const img = await loadImage(dataUrl);
+  return { blur: blurred(img, 0.9), blurLight: blurred(img, 0.3) };
+}
+
 /** Chỉ nén (ảnh sự kiện, ảnh khách đăng ký). */
 export async function pickCompressed(maxSide = 1080): Promise<string | null> {
   const res = await chooseImage({ count: 1, sourceType: ['album', 'camera'] });

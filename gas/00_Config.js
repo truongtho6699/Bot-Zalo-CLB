@@ -9,7 +9,7 @@ const SHEETS = {
     'expires_at', 'bonus_connections', 'activated_at', 'locked_reason', 'deleted_at', 'created_at', 'updated_at'],
   Profiles: ['member_code', 'display_name', 'gender', 'seeking_genders', 'birth_date', 'province_code', 'ward_code',
     'height_cm', 'marital', 'has_children', 'job_group', 'job_title', 'income_tier', 'education_tier', 'traits',
-    'religion', 'smoking', 'bio', 'photo_visibility', 'zalo_phone', 'review_status', 'reject_reason',
+    'religion', 'smoking', 'drinking', 'relocate', 'want_kids', 'bio', 'photo_visibility', 'zalo_phone', 'review_status', 'reject_reason',
     'reviewed_by', 'reviewed_at', 'updated_at'],
   Criteria: ['member_code', 'criteria_json', 'updated_at'],
   Photos: ['photo_id', 'member_code', 'position', 'original_file_id', 'blur_file_id', 'blur_light_file_id', 'created_at'],

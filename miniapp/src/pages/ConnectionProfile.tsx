@@ -51,7 +51,7 @@ export default function ConnectionProfile() {
         <div className="kv">
           <span>Tên</span><span>{p.display_name}</span>
           <span>Tuổi</span><span>{p.age} · {GENDER_LABEL[p.gender]}</span>
-          <span>Nơi sống</span><span>{label('province', p.province_code)} {p.ward_code ? '· ' + label('ward', p.ward_code) : ''}</span>
+          <span>Nơi sống</span><span>{label('province', p.province_code)} {p.ward_label ? '· ' + p.ward_label : ''}</span>
           {p.height_cm && <><span>Chiều cao</span><span>{p.height_cm} cm</span></>}
           {p.marital && <><span>Hôn nhân</span><span>{label('marital', p.marital)}</span></>}
           {p.has_children && <><span>Con cái</span><span>{label('has_children', p.has_children)}</span></>}
@@ -59,6 +59,10 @@ export default function ConnectionProfile() {
           {p.education_tier && <><span>Học vấn</span><span>{label('education_tier', String(p.education_tier))}</span></>}
           {p.income_tier && <><span>Thu nhập</span><span>{label('income_tier', String(p.income_tier))}</span></>}
           {p.religion && <><span>Tôn giáo</span><span>{label('religion', p.religion)}</span></>}
+          {p.smoking && <><span>Hút thuốc</span><span>{label('smoking', p.smoking)}</span></>}
+          {p.drinking && <><span>Rượu bia</span><span>{label('drinking', p.drinking)}</span></>}
+          {p.relocate && <><span>Chuyển nơi ở</span><span>{label('relocate', p.relocate)}</span></>}
+          {p.want_kids && <><span>Con cái sau này</span><span>{label('want_kids', p.want_kids)}</span></>}
           {(p.zodiac || p.chi) && <><span>Cung · tuổi</span><span>{[label('zodiac', p.zodiac), label('chi', p.chi)].filter(Boolean).join(' · ')}</span></>}
         </div>
         {(p.traits || []).length > 0 && <div className="chips" style={{ marginTop: 10 }}>{p.traits.map((t: string) => <span key={t} className="chip">{label('traits', t)}</span>)}</div>}

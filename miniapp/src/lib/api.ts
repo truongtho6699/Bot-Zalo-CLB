@@ -19,7 +19,22 @@ export function setSessionToken(t: string) { sessionToken = t; }
 export function getSessionToken() { return sessionToken; }
 export function setUnauthorizedHandler(fn: () => void) { onUnauthorized = fn; }
 
+const RETRY_DELAYS = [1000, 3000];
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** Gọi API; máy chủ báo bận (SERVER_BUSY, Apps Script quá tải) thì tự thử lại tối đa 2 lần, cách 1 rồi 3 giây. */
 export async function api<T = any>(action: string, data: Record<string, any> = {}): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await callOnce<T>(action, data);
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.code !== 'SERVER_BUSY' || attempt >= RETRY_DELAYS.length) throw e;
+      await sleep(RETRY_DELAYS[attempt]);
+    }
+  }
+}
+
+async function callOnce<T>(action: string, data: Record<string, any>): Promise<T> {
   if (!API_URL) throw new ApiError('CONFIG', 'Chưa cấu hình VITE_API_URL');
   let res: Response;
   try {

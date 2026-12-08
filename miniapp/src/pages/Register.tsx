@@ -3,7 +3,6 @@ import { useNavigate } from 'zmp-ui';
 import { getAccessToken, getPhoneNumber } from 'zmp-sdk/apis';
 import { api } from '../lib/api';
 import { pickCompressed } from '../lib/image';
-import { money } from '../lib/format';
 import { useSession } from '../lib/session';
 import { Btn, CatalogSelect, Field, Screen, SelectBox, TextArea, TextInput, useAction } from '../components/ui';
 
@@ -46,7 +45,7 @@ export default function Register() {
       <Field label="Nơi sống"><CatalogSelect catalog="province" value={f.province_code} onChange={set('province_code')} /></Field>
       <Field label="Gói quan tâm">
         <SelectBox value={f.package_interest} onChange={set('package_interest')}
-          options={(meta?.packages || []).map(p => ({ code: p.package_code, label: `${p.name} – ${money(p.price)}` }))} placeholder="Chưa chọn" />
+          options={(meta?.packages || []).map(p => ({ code: p.package_code, label: p.name }))} placeholder="Chưa chọn" />
       </Field>
       <Field label="Bạn mong muốn tìm người như thế nào?"><TextArea value={f.need} onChange={set('need')} max={500} /></Field>
       <Field label="Ảnh chân dung (không bắt buộc)" hint="Chỉ CLB xem để tư vấn, không hiển thị cho hội viên khác">

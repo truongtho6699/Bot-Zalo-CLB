@@ -26,6 +26,7 @@ function apiConnProfile_(ctx, data) {
   out.age = ageFrom_(p.birth_date);
   out.zodiac = zodiacOf_(p.birth_date);
   out.chi = chiOf_(p.birth_date);
+  out.ward_label = wardLabel_(p.ward_code);
   out.zalo_link = p.zalo_phone ? 'https://zalo.me/' + p.zalo_phone : '';
   out.photos = photosOf_(other).map(x => ({ position: Number(x.position), blur_url: (x.blur_light_file_id || x.blur_file_id) ? publicUrl_(x.blur_light_file_id || x.blur_file_id) : '' }));
   out.viewer = ctx.code;
