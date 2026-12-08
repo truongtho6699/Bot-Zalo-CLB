@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'zmp-ui';
 import { api } from '../../lib/api';
 import { dayOnly, STATUS_LABEL } from '../../lib/format';
@@ -15,6 +15,7 @@ export default function AdminMembers() {
   const [f, setF] = useState<Record<string, string>>({});
   const [created, setCreated] = useState<any>(null);
 
+  useEffect(() => { api<any[]>('admin.member.search', { q: '' }).then(setList).catch(() => setList([])); }, []);
   async function search() { const r = await run(() => api<any[]>('admin.member.search', { q })); if (r) setList(r); }
   async function create() { const r = await run(() => api('admin.member.create', f), 'Đã tạo hội viên'); if (r) { setCreated(r); setF({}); } }
 

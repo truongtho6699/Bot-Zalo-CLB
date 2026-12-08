@@ -43,7 +43,7 @@ export default function Me() {
       </div>
       <div className="card" style={{ marginTop: 12 }}>
         {isMember && <Item icon="zi-edit" text="Sửa hồ sơ, ảnh, tiêu chí" to="/profile/edit" />}
-        {isMember && <Item icon="zi-notif" text={'Thông báo qua Zalo' + (account.notify === 'active' ? ' (đang bật)' : '')} to="/notify" />}
+        {isMember && <Item icon="zi-notif" text={'Thông báo qua Zalo' + (account.notify === 'active' ? ' (đang bật)' : ' (chưa bật)')} to="/notify" />}
         {!isMember && <Item icon="zi-add-user" text="Đăng ký tham gia CLB" to="/register" />}
         {!isMember && <Item icon="zi-key-solid" text="Nhập mã kích hoạt" to="/activate" />}
         {isStaff && <Item icon="zi-admin" text="Quản trị CLB" to="/admin" />}

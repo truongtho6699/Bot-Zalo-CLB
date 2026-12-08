@@ -45,7 +45,7 @@ function Welcome() {
           <div className="h2">Các gói hội viên</div>
           <div className="card stack">
             {(meta?.packages || []).map(p => (
-              <div key={p.package_code}><b>{p.name}</b>{p.note ? <div className="small">{p.note}</div> : null}</div>
+              <div key={p.package_code}><b>{p.name}</b></div>
             ))}
             <div className="small">CLB tư vấn chi tiết khi bạn đăng ký.</div>
           </div>

@@ -45,6 +45,7 @@ const ROUTES = {
   'event.register': { fn: apiEventRegister_, auth: 'active', write: true },
   'event.cancel': { fn: apiEventCancel_, auth: 'active', write: true },
 
+  'admin.summary': { fn: apiAdminSummary_, auth: 'staff' },
   'admin.review.list': { fn: apiAdminReviewList_, auth: 'staff' },
   'admin.review.decide': { fn: apiAdminReviewDecide_, auth: 'staff', write: true },
   'admin.lead.list': { fn: apiAdminLeadList_, auth: 'staff' },

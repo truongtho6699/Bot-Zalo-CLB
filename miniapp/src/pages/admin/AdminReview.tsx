@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../../lib/api';
 import { watermark } from '../../lib/image';
-import { dayOnly, GENDER_LABEL } from '../../lib/format';
+import { dayOnly, GENDER_LABEL, PHOTO_MODE } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { Btn, Empty, ErrorBox, Field, Loading, Screen, TextArea, useAction, useLoad } from '../../components/ui';
 
@@ -29,7 +29,7 @@ export default function AdminReview() {
         <div className="card" key={p.member_code}>
           <div className="row"><b>#{p.member_code} · {p.full_name}</b><span className="spacer" /><span className="small">{p.phone}</span></div>
           <div className="small">{p.display_name} · {GENDER_LABEL[p.gender]} · {p.age} tuổi ({dayOnly(p.birth_date)}) · {label('province', p.province_code)}</div>
-          <div className="small">Ảnh: {(p.photos || []).length} · Chế độ: {p.photo_visibility} · Zalo: {p.zalo_phone}</div>
+          <div className="small">{(p.photos || []).length} ảnh, {PHOTO_MODE[p.photo_visibility] || p.photo_visibility} · Zalo: {p.zalo_phone}</div>
           {p.bio && <div style={{ margin: '6px 0', fontSize: 14 }}>{p.bio}</div>}
           {orig[p.member_code]
             ? <img className="viewer-img" src={orig[p.member_code]} />

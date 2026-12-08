@@ -13,6 +13,19 @@ export function daysLeft(iso?: string) {
   const t = new Date(String(iso).slice(0, 10) + 'T23:59:59+07:00').getTime();
   return Math.ceil((t - Date.now()) / 864e5);
 }
+export const ROLE_LABEL: Record<string, string> = { guest: 'Khách', member: 'Hội viên', ctv: 'Cộng tác viên', admin: 'Quản trị', owner: 'Chủ CLB' };
+export const ACCOUNT_STATUS: Record<string, string> = { active: 'Đang hoạt động', locked: 'Đã khóa', deleted: 'Đã xóa' };
+export const PHOTO_MODE: Record<string, string> = { blur: 'Làm mờ 90%', light: 'Mờ nhẹ 30%', public: 'Công khai' };
+/** "còn 3 ngày", "còn 5 giờ", "sắp hết hạn" */
+export function timeLeft(iso?: string) {
+  if (!iso) return '';
+  const ms = new Date(iso.length <= 19 ? iso + '+07:00' : iso).getTime() - Date.now();
+  if (isNaN(ms)) return '';
+  if (ms <= 0) return 'đã hết hạn';
+  const h = Math.floor(ms / 36e5);
+  if (h >= 24) return 'còn ' + Math.floor(h / 24) + ' ngày';
+  return h >= 1 ? 'còn ' + h + ' giờ' : 'sắp hết hạn';
+}
 export const GENDER_LABEL: Record<string, string> = { male: 'Nam', female: 'Nữ' };
 export const STATUS_LABEL: Record<string, string> = {
   draft: 'Bản nháp', pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Cần sửa', none: 'Chưa có hồ sơ',

@@ -5,7 +5,7 @@ import { dateVn, GENDER_LABEL } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { Btn, Empty, ErrorBox, Loading, Screen, Seg, SelectBox, TextInput, useAction, useLoad } from '../../components/ui';
 
-const ST = [{ key: 'new', label: 'Mới' }, { key: 'contacted', label: 'Đã liên hệ' }, { key: 'won', label: 'Đã nâng' }, { key: 'lost', label: 'Không theo' }] as const;
+const ST = [{ key: 'new', label: 'Mới' }, { key: 'contacted', label: 'Đã liên hệ' }, { key: 'won', label: 'Đã nâng' }, { key: 'lost', label: 'Ngừng' }] as const;
 
 export default function AdminLeads() {
   const { label, meta, isAdmin } = useSession();
@@ -43,7 +43,7 @@ export default function AdminLeads() {
             <div className="row" style={{ marginTop: 8 }}>
               {isAdmin && <SelectBox value={pkg[l.lead_id]} onChange={v => setPkg(p => ({ ...p, [l.lead_id]: v }))}
                 options={(meta?.packages || []).map(p => ({ code: p.package_code, label: p.name }))} placeholder="Chọn gói" />}
-              {isAdmin && <Btn small busy={busy} disabled={!pkg[l.lead_id]} onClick={() => grant(l.lead_id)}>Nâng hội viên</Btn>}
+              {isAdmin && <Btn small busy={busy} disabled={!pkg[l.lead_id]} onClick={() => grant(l.lead_id)}>Kích hoạt</Btn>}
               {status !== 'lost' && <Btn small kind="ghost" onClick={() => update(l.lead_id, { status: 'lost' })}>Bỏ</Btn>}
             </div>
           )}

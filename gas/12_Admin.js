@@ -66,7 +66,9 @@ function apiAdminReviewDecide_(ctx, data) {
 
 function apiAdminMemberSearch_(ctx, data) {
   const q = stripVn_(data.q || '').trim();
-  return rows_('Members').filter(m => !m.deleted_at && (!q || String(m.member_code) === q || stripVn_(m.full_name).indexOf(q) >= 0 || String(m.phone).indexOf(q) >= 0))
+  const all = rows_('Members').slice();
+  if (!q) all.reverse(); // chưa nhập từ khóa: hội viên mới nhất trước
+  return all.filter(m => !m.deleted_at && (!q || String(m.member_code) === q || stripVn_(m.full_name).indexOf(q) >= 0 || String(m.phone).indexOf(q) >= 0))
     .slice(0, 50).map(m => Object.assign(pick_(m, ['member_code', 'full_name', 'phone', 'gender', 'role', 'status', 'expires_at']),
       { active: isActiveMember_(m), profile_status: (profileOf_(m.member_code) || {}).review_status || 'none' }));
 }
@@ -252,4 +254,15 @@ function apiAdminSetBlur_(ctx, data) {
   update_('Photos', r, { blur_file_id: blur, blur_light_file_id: light });
   log_(ctx.code, 'photo.setBlur', r.member_code, r.photo_id);
   return { ok: true };
+}
+
+/** admin.summary: số việc đang chờ để hiện trên trang Quản trị. */
+function apiAdminSummary_(ctx) {
+  const admin = [ROLE.ADMIN, ROLE.OWNER].indexOf(ctx.role) >= 0;
+  return {
+    review: filter_('Profiles', p => p.review_status === 'pending').length,
+    leads: filter_('Leads', l => l.status === 'new').length,
+    reports: admin ? filter_('Reports', r => r.status === 'open').length : 0,
+    blur: admin ? filter_('Photos', p => Number(p.position) === 1 && p.original_file_id && (!p.blur_file_id || !p.blur_light_file_id)).length : 0,
+  };
 }

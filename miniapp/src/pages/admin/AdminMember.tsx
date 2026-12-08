@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { dayOnly, GENDER_LABEL, money, STATUS_LABEL } from '../../lib/format';
+import { ACCOUNT_STATUS, dayOnly, GENDER_LABEL, money, ROLE_LABEL, STATUS_LABEL } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { Btn, ErrorBox, Field, Loading, Screen, SelectBox, TextInput, useAction, useLoad } from '../../components/ui';
 
@@ -28,9 +28,9 @@ export default function AdminMember() {
         <div className="kv">
           <span>Điện thoại</span><span>{m.phone}</span>
           <span>Giới tính</span><span>{GENDER_LABEL[m.gender] || ''}</span>
-          <span>Vai trò</span><span>{m.role}</span>
-          <span>Trạng thái</span><span>{m.status}{m.locked_reason ? ' – ' + m.locked_reason : ''}</span>
-          <span>Gói</span><span>{m.package_code || '—'} · hạn {dayOnly(m.expires_at) || '—'}</span>
+          <span>Vai trò</span><span>{ROLE_LABEL[m.role] || m.role}</span>
+          <span>Trạng thái</span><span>{ACCOUNT_STATUS[m.status] || m.status}{m.locked_reason ? ' – ' + m.locked_reason : ''}</span>
+          <span>Gói</span><span>{(meta?.packages || []).find(x => x.package_code === m.package_code)?.name || m.package_code || '—'} · hạn {dayOnly(m.expires_at) || '—'}</span>
           <span>Zalo</span><span>{data.linked ? 'Đã liên kết' : 'Chưa liên kết'}</span>
           <span>Hồ sơ</span><span>{p ? STATUS_LABEL[p.review_status] : 'Chưa có'}{p ? ' · ' + label('province', p.province_code) : ''}</span>
         </div>

@@ -16,7 +16,7 @@ export default function Activate() {
   return (
     <Screen title="Kích hoạt hội viên">
       <div className="muted" style={{ marginBottom: 14 }}>Nhập mã kích hoạt CLB gửi qua Zalo. Mỗi mã dùng một lần và gắn với tài khoản Zalo bạn đang dùng.</div>
-      <Field label="Mã kích hoạt"><TextInput value={code} onChange={v => setCode(v.toUpperCase())} placeholder="VD 7KQ2M9XP" autoCapitalize="characters" /></Field>
+      <Field label="Mã kích hoạt"><TextInput value={code} onChange={v => setCode(v.toUpperCase())} placeholder="6 ký tự, VD 7KQ2M9" maxLength={6} autoCapitalize="characters" /></Field>
       <Btn busy={busy} disabled={code.trim().length < 4} onClick={submit}>Kích hoạt</Btn>
     </Screen>
   );
