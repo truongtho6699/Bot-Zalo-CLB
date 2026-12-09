@@ -28,6 +28,7 @@ function onOpen() {
 /** Sửa tab Config, Packages, Catalogs trên Sheet thì xóa cache danh mục để app thấy ngay. */
 function onEdit(e) {
   const name = e && e.range ? e.range.getSheet().getName() : '';
+  if (name) sharedTouch_(name); // admin sửa tay trên Sheet: bỏ bộ đệm của tab
   if (['Config', 'Packages', 'Catalogs', 'ProvinceNeighbors'].indexOf(name) >= 0) {
     CacheService.getScriptCache().remove('meta_catalogs');
   }

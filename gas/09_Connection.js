@@ -70,18 +70,18 @@ function apiAccountDelete_(ctx, data) {
 }
 
 function purgeMember_(code, actor) {
+  const m = memberByCode_(code) || {};
   photosOf_(code).forEach(p => { trashFile_(p.original_file_id); trashFile_(p.blur_file_id); trashFile_(p.blur_light_file_id); });
   deleteRows_('Photos', r => String(r.member_code) === String(code));
   deleteRows_('Profiles', r => String(r.member_code) === String(code));
   deleteRows_('Criteria', r => String(r.member_code) === String(code));
   deleteRows_('NotifyChannels', r => String(r.member_code) === String(code));
   deleteRows_('Suggestions', r => String(r.member_code) === String(code));
-  deleteRows_('Sessions', r => String(r.member_code) === String(code));
+  deleteRows_('Sessions', r => String(r.member_code) === String(code) || (m.zalo_id && String(r.zalo_id) === String(m.zalo_id)));
   filter_('Connections', c => c.status === 'active' && (String(c.code_a) === String(code) || String(c.code_b) === String(code)))
     .forEach(c => update_('Connections', c, { status: 'cancelled', cancelled_by: code, cancelled_at: nowIso_() }));
   filter_('Invitations', i => i.status === 'pending' && (String(i.from_code) === String(code) || String(i.to_code) === String(code)))
     .forEach(i => update_('Invitations', i, { status: 'expired', message: '' }));
-  const m = memberByCode_(code);
-  if (m) update_('Members', m, { zalo_id: '', full_name: '', phone: '', status: 'deleted', deleted_at: nowIso_() });
+  if (m.member_code) update_('Members', m, { zalo_id: '', full_name: '', phone: '', status: 'deleted', deleted_at: nowIso_() });
   log_(actor, 'account.purge', code, '');
 }

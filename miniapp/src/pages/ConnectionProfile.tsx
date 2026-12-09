@@ -14,7 +14,7 @@ export default function ConnectionProfile() {
   const { label, account, meta } = useSession();
   const navigate = useNavigate();
   const { busy, run } = useAction();
-  const { data, loading, error, reload } = useLoad(() => api<any>('conn.profile', { member_code: code }), [code]);
+  const { data, loading, error, reload } = useLoad(() => api<any>('conn.profile', { member_code: code }), [code], 'connp:' + code);
   const [imgs, setImgs] = useState<Record<number, string>>({});
   const [ask, setAsk] = useState(false);
 
@@ -31,7 +31,7 @@ export default function ConnectionProfile() {
     if (r) navigate(-1);
   }
 
-  if (loading) return <Screen title={'#' + code}><Loading /></Screen>;
+  if (loading && !data) return <Screen title={'#' + code}><Loading /></Screen>;
   if (error || !data) return <Screen title={'#' + code}><ErrorBox text={error || 'Không tải được'} onRetry={reload} /></Screen>;
   const p = data;
   return (

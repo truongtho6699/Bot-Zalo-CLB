@@ -123,6 +123,7 @@ function accountInfo_(zaloId, zaloName, elevated) {
     info.quota = quotaOf_(m);
     const ch = byKey_('NotifyChannels', 'member_code', m.member_code);
     info.notify = ch ? ch.status : 'none';
+    info.notify_code = pendingLinkCode_(ch);
   } else {
     const lead = find_('Leads', r => String(r.zalo_id) === String(zaloId));
     info.lead_status = lead ? lead.status : 'none';
@@ -176,9 +177,9 @@ function apiAuthActivate_(ctx, data) {
   if (m.zalo_id) throw apiError_('VALIDATION', 'Hồ sơ đã được kích hoạt bằng tài khoản Zalo khác. Liên hệ CLB.');
   update_('Members', m, { zalo_id: ctx.zaloId, activated_at: nowIso_(), status: m.status || 'active' });
   update_('ActivationCodes', row, { used_at: nowIso_() });
-  // gắn lại phiên hiện tại
-  filter_('Sessions', s => String(s.zalo_id) === String(ctx.zaloId)).forEach(s => update_('Sessions', s, { member_code: m.member_code }));
+  // Phiên hiện tại tự nhận hồ sơ (phiên tra hồ sơ theo Zalo ID), không cần quét tab Sessions
   log_(ctx.zaloId, 'activate', m.member_code, code);
+  issueLinkCode_(m.member_code, ctx.zaloId); // cấp sẵn mã bật thông báo bot để app hiện ngay
   return accountInfo_(ctx.zaloId, '', ctx.elevated);
 }
 

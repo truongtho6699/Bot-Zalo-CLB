@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'zmp-ui';
 import { useLocation, useParams } from 'react-router-dom';
-import { api } from '../lib/api';
+import { api, errorText } from '../lib/api';
 import { watermark } from '../lib/image';
-import { GENDER_LABEL } from '../lib/format';
+import { GENDER_LABEL, messageViolation } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Btn, Field, Screen, TextArea, useAction } from '../components/ui';
+import { Btn, Field, Screen, TextArea, useAction, writeCache } from '../components/ui';
 import { Card } from '../components/ProfileCard';
 
 /** Xem thẻ gợi ý, gửi lời mời kèm lời nhắn, chặn hoặc báo cáo. */
@@ -20,9 +20,24 @@ export default function CardDetail() {
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
 
-  async function send() {
-    const r = await run(() => api('invite.send', { to: code, message: msg }), 'Đã gửi lời mời');
-    if (r) { await refresh(); navigate(-1); }
+  /** Gửi lời mời: kiểm tra trên máy trước, rồi báo "đã gửi" và quay lại ngay; máy chủ xử lý ngầm, lỗi thì báo lại. */
+  function send() {
+    const q = account?.quota;
+    if (q && q.invites_left <= 0) return toast('Bạn đã dùng hết ' + q.invites_per_day + ' lời mời hôm nay', 'error');
+    if (q && q.connections_left <= 0) return toast('Bạn đã dùng hết lượt kết nối của gói', 'error');
+    const bad = messageViolation(msg);
+    if (bad) return toast('Lời nhắn không được chứa ' + bad + '. Vui lòng sửa lại.', 'error');
+    // Bỏ thẻ khỏi danh sách gợi ý đã lưu để quay lại không thấy nữa
+    try {
+      const k = 'gkn_c_match:' + account?.member_code;
+      const c = JSON.parse(localStorage.getItem(k) || 'null');
+      if (c && c.items) { c.items = c.items.filter((x: any) => String(x.member_code) !== String(code)); writeCache('match:' + account?.member_code, c); }
+    } catch (e) { /* bỏ qua */ }
+    toast('Đã gửi lời mời tới #' + code, 'success');
+    navigate(-1);
+    api('invite.send', { to: code, message: msg })
+      .then(() => refresh())
+      .catch(e => toast('Chưa gửi được lời mời tới #' + code + ': ' + errorText(e), 'error'));
   }
   async function viewOriginal() {
     const r: any = await run(() => api('photo.original', { member_code: code, position: 1 }));

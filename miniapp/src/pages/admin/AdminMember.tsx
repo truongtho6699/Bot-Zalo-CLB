@@ -9,7 +9,7 @@ export default function AdminMember() {
   const { code = '' } = useParams();
   const { isAdmin, account, meta, label } = useSession();
   const { busy, run } = useAction();
-  const { data, loading, error, reload } = useLoad(() => api<any>('admin.member.get', { member_code: code }), [code]);
+  const { data, loading, error, reload } = useLoad(() => api<any>('admin.member.get', { member_code: code }), [code], 'adm_m:' + code);
   const [pkg, setPkg] = useState('');
   const [amount, setAmount] = useState('');
   const [bonus, setBonus] = useState('1');
@@ -19,7 +19,7 @@ export default function AdminMember() {
 
   const act = async (action: string, extra: any, ok: string) => { const r: any = await run(() => api(action, { member_code: code, ...extra }), ok); if (r) { reload(); if (r.message) setMsg(r.message); } };
 
-  if (loading) return <Screen title={'#' + code}><Loading /></Screen>;
+  if (loading && !data) return <Screen title={'#' + code}><Loading /></Screen>;
   if (error || !data) return <Screen title={'#' + code}><ErrorBox text={error || 'Không tải được'} onRetry={reload} /></Screen>;
   const m = data.member, s = data.stats, p = data.profile;
   return (

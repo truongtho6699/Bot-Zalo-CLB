@@ -9,7 +9,7 @@ export default function AdminHome() {
   const navigate = useNavigate();
   const { busy, run } = useAction();
   const [pin, setPin] = useState('');
-  const { data: sum } = useLoad(() => account?.elevated ? api<Record<string, number>>('admin.summary') : Promise.resolve(null as any), [account?.elevated]);
+  const { data: sum } = useLoad(() => account?.elevated ? api<Record<string, number>>('admin.summary') : Promise.resolve(null as any), [account?.elevated], 'adm_sum');
   if (!isStaff) return <Screen title="Quản trị"><Empty text="Bạn không có quyền vào trang này." /></Screen>;
   if (!account?.elevated) {
     return (

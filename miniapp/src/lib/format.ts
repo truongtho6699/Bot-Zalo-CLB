@@ -63,3 +63,17 @@ export function seatsText(capacity: number, seatsLeft: number | null) {
 export function mapsUrl(place: string) {
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place);
 }
+
+const stripVn = (s: string) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+/** Kiểm tra lời nhắn trên máy (giống máy chủ) để báo lỗi ngay, không phải chờ gửi. Trả về '' nếu hợp lệ. */
+export function messageViolation(text: string): string {
+  if (!text) return '';
+  const numWords: Record<string, number> = { khong: 0, mot: 1, hai: 2, ba: 3, bon: 4, tu: 4, nam: 5, lam: 5, sau: 6, bay: 7, tam: 8, chin: 9 };
+  const s = stripVn(text);
+  const asDigits = s.replace(/[a-z]+/g, w => (numWords[w] !== undefined ? String(numWords[w]) : ' ' + w + ' ')).replace(/[^0-9a-z@.]/g, '');
+  if (/\d{8,}/.test(asDigits) || /\d{8,}/.test(s.replace(/\D/g, ''))) return 'số điện thoại';
+  if (/(https?:|www\.|\.com|\.vn|\.net|\.me\b|bit\.ly|t\.me)/.test(s.replace(/\s/g, ''))) return 'đường link';
+  if (/@\w{3,}/.test(s)) return 'tài khoản mạng xã hội';
+  if (/(zalo|facebook|\bfb\b|tiktok|instagram|\binsta\b|telegram|messenger|viber)/.test(s)) return 'tên mạng xã hội';
+  return '';
+}

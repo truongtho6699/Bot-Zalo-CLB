@@ -8,7 +8,7 @@ import { Btn, Empty, ErrorBox, Field, Loading, Screen, TextArea, useAction, useL
 export default function AdminReview() {
   const { label, account, meta } = useSession();
   const { busy, run } = useAction();
-  const { data, loading, error, reload } = useLoad(() => api<any[]>('admin.review.list'));
+  const { data, loading, error, reload } = useLoad(() => api<any[]>('admin.review.list'), [], 'adm_review');
   const [reason, setReason] = useState<Record<string, string>>({});
   const [orig, setOrig] = useState<Record<string, string>>({});
 
@@ -22,7 +22,7 @@ export default function AdminReview() {
 
   return (
     <Screen title="Duyệt hồ sơ">
-      {loading && <Loading />}
+      {loading && !data && <Loading />}
       {error && <ErrorBox text={error} onRetry={reload} />}
       {data && !data.length && <Empty text="Không có hồ sơ chờ duyệt." />}
       {data?.map(p => (

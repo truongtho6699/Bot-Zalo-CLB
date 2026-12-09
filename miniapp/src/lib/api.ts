@@ -15,7 +15,15 @@ export class ApiError extends Error {
 let sessionToken = '';
 let onUnauthorized: (() => void) | null = null;
 
-export function setSessionToken(t: string) { sessionToken = t; }
+let resolveToken: () => void = () => {};
+let tokenPromise = new Promise<void>(r => { resolveToken = r; });
+/** Chờ có phiên đăng nhập (app mở ngay khi chưa có phiên; lệnh cần phiên sẽ đợi đăng nhập xong). */
+export function tokenReady() { return sessionToken ? Promise.resolve() : tokenPromise; }
+export function setSessionToken(t: string) {
+  sessionToken = t;
+  if (t) resolveToken(); else tokenPromise = new Promise<void>(r => { resolveToken = r; });
+}
+const PUBLIC_ACTIONS = ['auth.login', 'meta.catalogs', 'meta.wards'];
 export function getSessionToken() { return sessionToken; }
 export function setUnauthorizedHandler(fn: () => void) { onUnauthorized = fn; }
 
@@ -36,6 +44,9 @@ export async function api<T = any>(action: string, data: Record<string, any> = {
 
 async function callOnce<T>(action: string, data: Record<string, any>): Promise<T> {
   if (!API_URL) throw new ApiError('CONFIG', 'Chưa cấu hình VITE_API_URL');
+  if (!sessionToken && PUBLIC_ACTIONS.indexOf(action) < 0) {
+    await Promise.race([tokenPromise, sleep(20000)]);
+  }
   let res: Response;
   try {
     res = await fetch(API_URL, {

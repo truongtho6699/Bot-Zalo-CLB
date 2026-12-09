@@ -1,8 +1,9 @@
-import React from 'react';
-import { App, AnimationRoutes, SnackbarProvider, ZMPRouter } from 'zmp-ui';
-import { Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { App, SnackbarProvider, ZMPRouter } from 'zmp-ui';
+import { Route, Routes } from 'react-router-dom';
+import { api } from './lib/api';
 import { SessionProvider, useSession } from './lib/session';
-import { Btn, TabBar } from './components/ui';
+import { Btn, TabBar, writeCache } from './components/ui';
 import logo from './assets/logo.jpg';
 import Home from './pages/Home';
 import Register from './pages/Register';
@@ -28,8 +29,28 @@ import AdminEventEdit from './pages/admin/AdminEventEdit';
 import AdminReports from './pages/admin/AdminReports';
 import AdminBlur from './pages/admin/AdminBlur';
 
+/** Tải trước dữ liệu các tab để bấm sang tab nào cũng hiện ngay (lưu vào bộ nhớ tạm của từng màn). */
+function usePrefetch() {
+  const { account } = useSession();
+  const code = account?.member_code;
+  const active = !!account?.active;
+  useEffect(() => {
+    if (!code) return;
+    const t = setTimeout(() => {
+      const put = (key: string, p: Promise<any>) => p.then(d => { if (d) writeCache(key, d); }).catch(() => { /* bỏ qua */ });
+      if (active) put('match:' + code, api('match.list', { filters: {}, page: 1 }));
+      put('inv:' + code, api('invite.list'));
+      put('conn:' + code, api('conn.list'));
+      put('events:' + code, api('event.list'));
+      put('notify:' + code, api('notify.status'));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [code, active]);
+}
+
 function Gate() {
-  const { ready, error, relogin } = useSession();
+  const { ready, error, relogin, connecting } = useSession();
+  usePrefetch();
   if (!ready) {
     return (
       <div className="splash" role="status" aria-live="polite">
@@ -51,7 +72,8 @@ function Gate() {
   }
   return (
     <>
-      <AnimationRoutes>
+      {connecting && <div className="connecting" role="status">Đang kết nối với CLB…</div>}
+      <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/activate" element={<Activate />} />
@@ -75,7 +97,7 @@ function Gate() {
         <Route path="/admin/event/:id" element={<AdminEventEdit />} />
         <Route path="/admin/reports" element={<AdminReports />} />
         <Route path="/admin/blur" element={<AdminBlur />} />
-      </AnimationRoutes>
+      </Routes>
       <TabBar />
     </>
   );

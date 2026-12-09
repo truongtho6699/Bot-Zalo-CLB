@@ -69,7 +69,9 @@ const sandbox = {
     create: n => makeSpreadsheet('SS_' + n), flush() {}, getUi: () => ({}), getActiveSheet: () => null,
   },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
-  CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = String(v); }, remove: k => delete cacheStore[k], removeAll: ks => ks.forEach(k => delete cacheStore[k]) }) },
+  CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = String(v); }, remove: k => delete cacheStore[k], removeAll: ks => ks.forEach(k => delete cacheStore[k]),
+    getAll: ks => { const o = {}; ks.forEach(k => { if (cacheStore[k] !== undefined) o[k] = cacheStore[k]; }); return o; },
+    putAll: (o) => { Object.keys(o).forEach(k => { cacheStore[k] = String(o[k]); }); } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Utilities: {
     formatDate(d, tz, fmt) {
@@ -114,12 +116,15 @@ const sandbox = {
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
 // ---------- Tiện ích gọi API ----------
+// Mỗi lượt gọi Apps Script là một lần chạy mới: xóa bộ nhớ trong của lượt trước (chỉ còn CacheService dùng chung)
+const resetRun = () => vm.runInContext('for (const k in _tableCache) delete _tableCache[k]; for (const k in _touched) delete _touched[k]; _cfg = null; _sharedRead = false;', sandbox);
 function call(action, data, token) {
+  resetRun();
   const out = G.doPost({ postData: { contents: JSON.stringify({ action, token, data }) } });
   return JSON.parse(out.getContent());
 }
@@ -308,7 +313,7 @@ step('Xuất dữ liệu hội viên; ảnh mờ cho hội viên cũ', () => {
   assert(ex.url && /du-lieu-ho-so-/.test(ex.name));
   assert.strictEqual(err('admin.member.export', { member_code: codeA }, a), 'FORBIDDEN');
   const ph = G.rows_('Photos').find(p => Number(p.position) === 1);
-  ph.blur_file_id = ''; ph.blur_light_file_id = '';
+  G.update_('Photos', ph, { blur_file_id: '', blur_light_file_id: '' });
   const q = ok('admin.photo.blurQueue', {}, owner);
   assert(q.total >= 1 && q.items.some(i => i.photo_id === ph.photo_id));
   ok('admin.photo.setBlur', { photo_id: ph.photo_id, blur: IMG, blur_light: IMG }, owner);

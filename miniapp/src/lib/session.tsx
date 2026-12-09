@@ -2,6 +2,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { getAccessToken, getUserID, nativeStorage } from 'zmp-sdk/apis';
 import { api, errorText, setSessionToken, setUnauthorizedHandler } from './api';
+import defaultMeta from './meta-default.json';
 
 export type Quota = {
   connections_used: number; connections_max: number; connections_left: number; near_limit: boolean;
@@ -11,7 +12,7 @@ export type Account = {
   zalo_id: string; name: string; role: 'guest' | 'member' | 'ctv' | 'admin' | 'owner'; member_code: string;
   status?: string; expires_at?: string; active?: boolean; gender?: string; profile_status?: string;
   terms_ok?: boolean; quota?: Quota; notify?: string; lead_status?: string;
-  elevated?: boolean; pin_set?: boolean;
+  elevated?: boolean; pin_set?: boolean; notify_code?: string; package_code?: string;
 };
 export type CatalogItem = { code: string; label: string; parent: string };
 export type Meta = {
@@ -22,6 +23,8 @@ export type Meta = {
 
 type Ctx = {
   ready: boolean; error: string; account: Account | null; meta: Meta | null;
+  /** true khi đang chờ máy chủ xác nhận tài khoản lần đầu (app vẫn hiện màn khách) */
+  connecting: boolean;
   refresh: () => Promise<void>; relogin: () => Promise<void>; setAccountData: (a: Account) => void;
   label: (catalog: string, code: string) => string;
   isStaff: boolean; isAdmin: boolean;
@@ -47,12 +50,15 @@ function save(v: Saved | null) {
 export const useSession = () => useContext(SessionContext);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState('');
-  const [account, setAccount] = useState<Account | null>(null);
-  const [meta, setMeta] = useState<Meta | null>(null);
-
   const saved = React.useRef<Saved | null>(loadSaved());
+  const s0 = saved.current;
+  // Mở app hiện ngay: dùng phiên đã lưu, hoặc màn khách với danh mục có sẵn trong app, trong lúc chờ máy chủ.
+  const [ready, setReady] = useState(true);
+  const [connecting, setConnecting] = useState(!(s0 && s0.token && s0.account));
+  const [error, setError] = useState('');
+  const [account, setAccount] = useState<Account | null>(s0 && s0.account ? s0.account : { zalo_id: '', name: '', role: 'guest', member_code: '' });
+  const [meta, setMeta] = useState<Meta | null>((s0 && s0.meta) || (defaultMeta as any));
+  useState(() => { if (s0 && s0.token) setSessionToken(s0.token); return 0; });
 
   const persist = (token: string, acc: Account, m: Meta | null, metaAt?: number) => {
     saved.current = { token, account: acc, meta: m, metaAt: metaAt || (saved.current && m === saved.current.meta ? saved.current.metaAt : Date.now()) };
@@ -61,7 +67,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   /** Đăng nhập đầy đủ bằng access token Zalo. */
   const login = useCallback(async () => {
-    setError('');
+    setError(''); setConnecting(true);
     try {
       // Zalo chặn xác minh token từ máy chủ ngoài Việt Nam, nên gửi ID người dùng lấy trên máy.
       const userId = await getUserID({});
@@ -80,7 +86,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       save(null); saved.current = null;
       setError(errorText(e));
     } finally {
-      setReady(true);
+      setConnecting(false);
     }
   }, []);
 
@@ -88,17 +94,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const start = useCallback(async () => {
     const s0 = saved.current;
     if (!s0 || !s0.token || !s0.account) return login();
-    setSessionToken(s0.token);
-    setAccount(s0.account);
-    setMeta(s0.meta);
-    setReady(true);
     try {
       const needMeta = !s0.meta || Date.now() - s0.metaAt > META_TTL;
       const [me, m] = await Promise.all([api<Account>('auth.me'), needMeta ? api<Meta>('meta.catalogs') : Promise.resolve(s0.meta)]);
       setAccount(me); setMeta(m);
       persist(s0.token, me, m, needMeta ? Date.now() : s0.metaAt);
     } catch (e: any) {
-      if (e && e.code === 'UNAUTHORIZED') { setReady(false); return login(); }
+      if (e && e.code === 'UNAUTHORIZED') { return login(); }
       // Lỗi mạng tạm thời: giữ dữ liệu đã lưu
     }
   }, [login]);
@@ -121,7 +123,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const role = account?.role || 'guest';
   const value: Ctx = {
-    ready, error, account, meta, refresh, relogin: login, label,
+    ready, error, connecting, account, meta, refresh, relogin: login, label,
     setAccountData: (a: Account) => { setAccount(a); if (saved.current) persist(saved.current.token, a, saved.current.meta, saved.current.metaAt); },
     isStaff: ['ctv', 'admin', 'owner'].includes(role),
     isAdmin: ['admin', 'owner'].includes(role),

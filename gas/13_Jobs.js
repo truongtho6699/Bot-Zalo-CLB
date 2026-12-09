@@ -3,7 +3,7 @@
 function withLock_(fn) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
-  try { fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+  try { fn(); } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
 }
 
 /** Mỗi giờ: lời mời quá hạn → expired; nhắc lời mời còn 24 giờ. */

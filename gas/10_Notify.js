@@ -69,18 +69,31 @@ function notifyText_(type, payload) {
   return (fn ? fn(payload) : type) + (appUrl ? '\n' + appUrl : '');
 }
 
-function apiNotifyLinkCode_(ctx) {
-  let ch = channelOf_(ctx.code);
-  const code = 'KN-' + ctx.code + '-' + randomCode_(4);
-  const patch = { link_code: code, code_expires_at: addDaysIso_(15 / 1440), zalo_id: ctx.zaloId };
+/** Mã liên kết còn hạn của hội viên (để app hiện ngay, không phải chờ tạo mã). */
+function pendingLinkCode_(ch) {
+  return ch && ch.status !== 'active' && ch.link_code && !isPast_(ch.code_expires_at) ? String(ch.link_code) : '';
+}
+
+/** Cấp (hoặc dùng lại) mã liên kết bot cho hội viên. Mã có hạn 7 ngày; dùng xong thì bỏ. */
+function issueLinkCode_(memberCode, zaloId) {
+  let ch = channelOf_(memberCode);
+  const reuse = pendingLinkCode_(ch);
+  if (reuse) return { code: reuse, ch: ch };
+  const code = 'KN-' + memberCode + '-' + randomCode_(4);
+  const patch = { link_code: code, code_expires_at: addDaysIso_(7), zalo_id: zaloId };
   if (ch) update_('NotifyChannels', ch, Object.assign(patch, ch.status === 'active' ? {} : { status: 'pending' }));
-  else ch = insert_('NotifyChannels', Object.assign({ member_code: ctx.code, status: 'pending' }, patch));
-  return { link_code: code, expires_in_minutes: 15, bot_chat_url: cfg_('bot_chat_url'), status: ch.status };
+  else ch = insert_('NotifyChannels', Object.assign({ member_code: memberCode, status: 'pending' }, patch));
+  return { code: code, ch: ch };
+}
+
+function apiNotifyLinkCode_(ctx) {
+  const r = issueLinkCode_(ctx.code, ctx.zaloId);
+  return { link_code: r.code, expires_in_minutes: 7 * 1440, bot_chat_url: cfg_('bot_chat_url'), status: r.ch.status };
 }
 
 function apiNotifyStatus_(ctx) {
   const ch = channelOf_(ctx.code);
-  return { status: ch ? ch.status : 'none', linked_at: ch ? ch.linked_at : '' };
+  return { status: ch ? ch.status : 'none', linked_at: ch ? ch.linked_at : '', link_code: pendingLinkCode_(ch), bot_chat_url: cfg_('bot_chat_url') };
 }
 
 function apiNotifyDisable_(ctx) {
@@ -115,7 +128,7 @@ function handleBotWebhook_(req) {
     if (ch && (t === 'TAT' || t === 'STOP')) { update_('NotifyChannels', ch, { status: 'disabled' }); safeReply_(chatId, 'Đã tắt thông báo. Nhắn BẬT để bật lại.'); }
     else if (ch && (t === 'BAT' || t === 'START')) { update_('NotifyChannels', ch, { status: 'active' }); safeReply_(chatId, 'Đã bật lại thông báo.'); }
     else safeReply_(chatId, 'Đây là kênh thông báo của ' + cfg_('club_name') + '. Để bật thông báo, mở Mini App → Tôi → Bật thông báo và gửi mã liên kết vào đây.');
-  } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+  } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
   return { ok: true };
 }
 

@@ -5,6 +5,58 @@
 
 let _ss = null;
 const _tableCache = {};
+/**
+ * Bộ đệm bảng dùng chung giữa các lượt gọi (CacheService), chỉ bật cho API đọc (doPost đặt _sharedRead = true).
+ * Đọc một tab 2.000–5.000 dòng từ Sheets mất 0,3–1,5 giây; lấy từ bộ đệm chỉ vài chục ms.
+ * Mọi lệnh ghi qua lớp này (insert_/update_/deleteRows_/rewrite_/invalidate_) và sửa tay trên Sheet (onEdit) đều xóa bộ đệm của tab đó.
+ * API ghi luôn đọc thẳng từ Sheet (trong khóa) để không dựa trên dữ liệu cũ.
+ */
+let _sharedRead = false;
+const SHARED_TTL = 1800;           // giây
+const SHARED_CHUNK = 30000;        // ký tự mỗi khóa (< 100 KB kể cả chữ có dấu)
+const SHARED_TABLES = ['Members', 'Profiles', 'Photos', 'Criteria', 'Consents', 'Invitations', 'Connections', 'Blocks',
+  'Suggestions', 'NotifyChannels', 'Events', 'EventRegistrations', 'Packages', 'Catalogs', 'ProvinceNeighbors', 'Config', 'Leads', 'Subscriptions'];
+
+function sharedGet_(name) {
+  if (!_sharedRead || SHARED_TABLES.indexOf(name) < 0) return null;
+  try {
+    const cache = CacheService.getScriptCache();
+    const v = cache.get('tv_' + name);
+    if (!v) return null;
+    const meta = v.split('|'); // version|chunks
+    const keys = []; for (let i = 0; i < Number(meta[1]); i++) keys.push('tc_' + name + '_' + meta[0] + '_' + i);
+    const got = cache.getAll(keys);
+    let s = '';
+    for (let i = 0; i < keys.length; i++) { if (got[keys[i]] === undefined || got[keys[i]] === null) return null; s += got[keys[i]]; }
+    return JSON.parse(s);
+  } catch (e) { return null; }
+}
+function sharedPut_(name, t, t0) {
+  if (!_sharedRead || SHARED_TABLES.indexOf(name) < 0) return;
+  try {
+    // Có lệnh ghi xảy ra trong lúc mình đang đọc Sheet thì không lưu (tránh lưu bản cũ)
+    const tg = Number(CacheService.getScriptCache().get('tg_' + name) || 0);
+    if (tg >= t0 || Date.now() - tg < 90000) return; // vừa có lệnh ghi (có thể chưa lưu xong): chưa đệm
+    const s = JSON.stringify({ name: t.name, headers: t.headers, rows: t.rows });
+    const n = Math.ceil(s.length / SHARED_CHUNK);
+    if (n > 300) return; // quá lớn, đọc thẳng Sheet
+    const ver = String(Date.now() % 1e9);
+    const cache = CacheService.getScriptCache();
+    let batch = {};
+    for (let i = 0; i < n; i++) {
+      batch['tc_' + name + '_' + ver + '_' + i] = s.slice(i * SHARED_CHUNK, (i + 1) * SHARED_CHUNK);
+      if (Object.keys(batch).length === 40 || i === n - 1) { cache.putAll(batch, SHARED_TTL); batch = {}; }
+    }
+    cache.put('tv_' + name, ver + '|' + n, SHARED_TTL);
+  } catch (e) { /* bộ đệm đầy: bỏ qua */ }
+}
+const _touched = {};
+/** Xóa bộ đệm dùng chung của một tab (sau khi ghi). doPost gọi lại sau khi flush để chặn lượt đọc chen giữa. */
+function sharedTouch_(name) {
+  _touched[name] = 1;
+  try { const c = CacheService.getScriptCache(); c.put('tg_' + name, String(Date.now()), SHARED_TTL + 60); c.remove('tv_' + name); } catch (e) { /* bỏ qua */ }
+}
+function sharedTouchAll_() { Object.keys(_touched).forEach(sharedTouch_); }
 
 function ss_() {
   if (_ss) return _ss;
@@ -23,6 +75,9 @@ function sheet_(name) {
 /** Trả về {headers, rows:[{...,_row}]} của một tab. */
 function table_(name) {
   if (_tableCache[name]) return _tableCache[name];
+  const shared = sharedGet_(name);
+  if (shared) { _tableCache[name] = shared; return shared; }
+  const t0 = Date.now();
   const sh = sheet_(name);
   const lastRow = sh.getLastRow();
   const lastCol = sh.getLastColumn();
@@ -44,6 +99,7 @@ function table_(name) {
   }
   const t = { name: name, headers: headers, rows: rows };
   _tableCache[name] = t;
+  if (!missing.length) sharedPut_(name, t, t0);
   return t;
 }
 
@@ -65,6 +121,7 @@ function insert_(name, obj) {
   const line = t.headers.map(h => (obj[h] === undefined || obj[h] === null) ? '' : obj[h]);
   const sh = sheet_(name);
   sh.appendRow(line);
+  sharedTouch_(name);
   const rec = Object.assign({ _row: sh.getLastRow() }, blankRecord_(t.headers), obj);
   t.rows.push(rec);
   return rec;
@@ -83,6 +140,7 @@ function update_(name, rec, patch) {
     sh.getRange(rec._row, col + 1).setValue(patch[k] === null ? '' : patch[k]);
     rec[k] = patch[k];
   });
+  sharedTouch_(name);
   return rec;
 }
 
@@ -93,6 +151,7 @@ function deleteRows_(name, pred) {
   const targets = t.rows.filter(pred).map(r => r._row).sort((a, b) => b - a);
   targets.forEach(r => sh.deleteRow(r));
   delete _tableCache[name];
+  if (targets.length) sharedTouch_(name);
   return targets.length;
 }
 
@@ -107,9 +166,10 @@ function rewrite_(name, objects) {
     sh.getRange(2, 1, data.length, t.headers.length).setValues(data);
   }
   delete _tableCache[name];
+  sharedTouch_(name);
 }
 
-function invalidate_(name) { delete _tableCache[name]; }
+function invalidate_(name) { delete _tableCache[name]; sharedTouch_(name); }
 
 /** Cấu hình: tab Config (key,value). Đọc 1 lần mỗi lượt chạy. */
 let _cfg = null;

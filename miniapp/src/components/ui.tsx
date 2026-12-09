@@ -213,7 +213,7 @@ export function useAction() {
 }
 
 const readCache = (k: string) => { try { const r = localStorage.getItem('gkn_c_' + k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
-const writeCache = (k: string, v: any) => { try { localStorage.setItem('gkn_c_' + k, JSON.stringify(v)); } catch (e) { /* bộ nhớ đầy: bỏ qua */ } };
+export const writeCache = (k: string, v: any) => { try { localStorage.setItem('gkn_c_' + k, JSON.stringify(v)); } catch (e) { /* bộ nhớ đầy: bỏ qua */ } };
 /** Xóa dữ liệu đã lưu tạm trên máy (khi đổi tài khoản, xóa tài khoản). */
 export function clearCache() { try { Object.keys(localStorage).filter(k => k.indexOf('gkn_c_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { /* bỏ qua */ } }
 

@@ -155,7 +155,7 @@ function activationMessage_(name, memberCode, code) {
 function apiAdminMemberLock_(ctx, data) {
   const m = memberByCode_(data.member_code); if (!m) throw apiError_('VALIDATION', 'Không tìm thấy');
   update_('Members', m, { status: 'locked', locked_reason: String(data.reason || '').slice(0, 200) });
-  deleteRows_('Sessions', s => String(s.member_code) === String(m.member_code));
+  deleteRows_('Sessions', s => String(s.member_code) === String(m.member_code) || (m.zalo_id && String(s.zalo_id) === String(m.zalo_id)));
   log_(actor_(ctx), 'lock', m.member_code, data.reason);
   return { ok: true };
 }
@@ -169,7 +169,7 @@ function apiAdminMemberUnlock_(ctx, data) {
 function apiAdminMemberUnlink_(ctx, data) {
   const m = memberByCode_(data.member_code); if (!m) throw apiError_('VALIDATION', 'Không tìm thấy');
   update_('Members', m, { zalo_id: '' });
-  deleteRows_('Sessions', s => String(s.member_code) === String(m.member_code));
+  deleteRows_('Sessions', s => String(s.member_code) === String(m.member_code) || (m.zalo_id && String(s.zalo_id) === String(m.zalo_id)));
   const ch = channelOf_(m.member_code); if (ch) update_('NotifyChannels', ch, { chat_id: '', status: 'disabled' });
   const code = createActivationCode_(m.member_code, cfgNum_('activation_code_days'), actor_(ctx));
   log_(actor_(ctx), 'unlink', m.member_code, '');

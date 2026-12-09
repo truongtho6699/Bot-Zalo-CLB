@@ -8,7 +8,7 @@
  * write: true → chạy trong LockService để tránh ghi chồng.
  */
 const ROUTES = {
-  'auth.login': { fn: apiAuthLogin_, auth: 'none', write: true },
+  'auth.login': { fn: apiAuthLogin_, auth: 'none', write: true, nolock: true, sharedRead: true },
   'auth.me': { fn: apiAuthMe_, auth: 'login' },
   'auth.pin': { fn: apiAuthPin_, auth: 'login' },
   'auth.phone': { fn: apiAuthPhone_, auth: 'login', write: true },
@@ -82,13 +82,17 @@ function doPost(e) {
     if (req.action === 'bot.webhook') return jsonOut_(handleBotWebhook_(req));
     const route = ROUTES[req.action];
     if (!route) throw apiError_('VALIDATION', 'Không có action ' + req.action);
+    _sharedRead = !route.write || !!route.sharedRead;
     const ctx = authorize_(route, req.token);
     const data = req.data || {};
     let result;
-    if (route.write) {
+    if (route.write && route.nolock) {
+      result = route.fn(ctx, data, req.token);
+      SpreadsheetApp.flush(); sharedTouchAll_();
+    } else if (route.write) {
       const lock = LockService.getScriptLock();
       if (!lock.tryLock(20000)) throw apiError_('SERVER_BUSY', 'Hệ thống đang bận, vui lòng thử lại');
-      try { result = route.fn(ctx, data, req.token); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+      try { result = route.fn(ctx, data, req.token); } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
     } else {
       result = route.fn(ctx, data, req.token);
     }

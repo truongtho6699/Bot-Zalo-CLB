@@ -147,3 +147,10 @@ html, body, #app { max-width: 100%; overflow-x: hidden; }
 .grow { flex: 1; min-width: 0; }
 select.input { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 img, video { max-width: 100%; }
+
+/* Thanh nhỏ khi đang chờ máy chủ lần đầu (app vẫn dùng được) */
+.connecting { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: var(--brand-50); color: var(--brand-700);
+  font-size: 12px; text-align: center; padding: 4px 8px; }
+/* Phản hồi chạm tức thì cho nút, mục menu, thẻ */
+.btn:active, .menu-item:active, .pcard:active, .card[style*="cursor"]:active { opacity: .7; transform: scale(.98); transition: transform .05s, opacity .05s; }
+.menu-item, .pcard, .btn { -webkit-tap-highlight-color: transparent; cursor: pointer; }

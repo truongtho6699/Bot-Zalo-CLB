@@ -1,20 +1,34 @@
 import React from 'react';
 import { openWebview } from 'zmp-sdk/apis';
 import { useParams } from 'react-router-dom';
-import { api } from '../lib/api';
+import { api, errorText } from '../lib/api';
+import { useSession } from '../lib/session';
 import { dateVn, eventWhen, mapsUrl, seatsText } from '../lib/format';
 import { Btn, ErrorBox, Loading, Screen, useAction, useLoad } from '../components/ui';
 import { Ev } from './Events';
 
 export default function EventDetail() {
   const { id = '' } = useParams();
-  const { busy, run } = useAction();
-  const { data: ev, loading, error, reload } = useLoad(() => api<Ev>('event.get', { event_id: id }), [id]);
-  async function register() { if (await run(() => api('event.register', { event_id: id }), 'Đã đăng ký. CLB sẽ nhắc bạn trước 1 ngày.')) reload(); }
-  async function cancel() { if (await run(() => api('event.cancel', { event_id: id }), 'Đã hủy đăng ký')) reload(); }
+  const { busy, toast } = useAction();
+  const { account } = useSession();
+  // Hiện ngay từ danh sách sự kiện đã lưu, cập nhật chi tiết sau
+  const seed = (() => { try { const c = JSON.parse(localStorage.getItem('gkn_c_events:' + (account?.member_code || 'guest')) || 'null'); return c ? [...(c.upcoming || []), ...(c.past || [])].find((e: any) => e.event_id === id) : null; } catch (e) { return null; } })();
+  const { data: ev0, setData, loading, error, reload } = useLoad(() => api<Ev>('event.get', { event_id: id }), [id], 'event:' + id);
+  const ev = ev0 || seed;
+  /** Đăng ký/hủy: đổi trạng thái trên màn ngay, máy chủ xử lý ngầm; lỗi thì trả lại như cũ. */
+  function toggle(action: 'event.register' | 'event.cancel') {
+    if (!ev) return;
+    const before = ev;
+    const reg = action === 'event.register';
+    setData({ ...ev, my_status: reg ? 'registered' : 'cancelled', seats_left: ev.seats_left == null ? ev.seats_left : Math.max(0, ev.seats_left + (reg ? -1 : 1)) } as any);
+    toast(reg ? 'Đã đăng ký. CLB sẽ nhắc bạn trước 1 ngày.' : 'Đã hủy đăng ký', 'success');
+    api(action, { event_id: id }).then(() => reload()).catch(e => { setData(before); toast(errorText(e), 'error'); });
+  }
+  const register = () => toggle('event.register');
+  const cancel = () => toggle('event.cancel');
 
-  if (loading) return <Screen title="Sự kiện"><Loading /></Screen>;
-  if (error || !ev) return <Screen title="Sự kiện"><ErrorBox text={error || 'Không tìm thấy'} onRetry={reload} /></Screen>;
+  if (loading && !ev) return <Screen title="Sự kiện"><Loading /></Screen>;
+  if (!ev) return <Screen title="Sự kiện"><ErrorBox text={error || 'Không tìm thấy'} onRetry={reload} /></Screen>;
   const registered = ev.my_status === 'registered' || ev.my_status === 'attended';
   return (
     <Screen title="Sự kiện">

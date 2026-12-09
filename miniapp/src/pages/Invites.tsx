@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'zmp-ui';
-import { api } from '../lib/api';
+import { api, errorText } from '../lib/api';
 import { dateVn, INVITE_STATUS, timeLeft } from '../lib/format';
 import { useSession } from '../lib/session';
 import { Btn, Confirm, Empty, ErrorBox, Screen, Seg, Skeleton, useAction, useLoad } from '../components/ui';
@@ -13,13 +13,20 @@ export default function Invites() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<'received' | 'sent'>('received');
   const [pending, setPending] = useState<Inv | null>(null);
-  const { busy, run } = useAction();
-  const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ received: Inv[]; sent: Inv[]; quota: any }>('invite.list') : Promise.resolve(null), [], 'inv:' + account?.member_code);
+  const { busy, run, toast } = useAction();
+  const { data, setData, loading, error, reload } = useLoad(() => account?.member_code ? api<{ received: Inv[]; sent: Inv[]; quota: any }>('invite.list') : Promise.resolve(null), [], 'inv:' + account?.member_code);
 
+  /** Trả lời lời mời: bỏ khỏi danh sách ngay. Đồng ý thì chờ máy chủ mở hồ sơ; từ chối chạy ngầm. */
   async function respond(inv: Inv, accept: boolean) {
-    const r: any = await run(() => api('invite.respond', { inv_id: inv.inv_id, accept }), accept ? 'Đã kết nối! Hồ sơ đầy đủ đã mở.' : 'Đã từ chối lời mời');
     setPending(null);
-    if (r) { reload(); refresh(); if (accept) navigate('/connection/' + inv.card.member_code); }
+    if (data) setData({ ...data, received: data.received.filter(x => x.inv_id !== inv.inv_id) });
+    if (!accept) {
+      toast('Đã từ chối lời mời', 'info');
+      api('invite.respond', { inv_id: inv.inv_id, accept }).then(() => refresh()).catch(e => { toast(errorText(e), 'error'); reload(); });
+      return;
+    }
+    const r: any = await run(() => api('invite.respond', { inv_id: inv.inv_id, accept }), 'Đã kết nối! Hồ sơ đầy đủ đã mở.');
+    if (r) { refresh(); navigate('/connection/' + inv.card.member_code); } else reload();
   }
   const q = account?.quota;
 

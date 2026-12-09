@@ -12,7 +12,7 @@ export default function AdminLeads() {
   const navigate = useNavigate();
   const { busy, run } = useAction();
   const [status, setStatus] = useState<string>('new');
-  const { data, loading, error, reload } = useLoad(() => api<any[]>('admin.lead.list', { status }), [status]);
+  const { data, loading, error, reload } = useLoad(() => api<any[]>('admin.lead.list', { status }), [status], 'adm_leads:' + status);
   const [note, setNote] = useState<Record<string, string>>({});
   const [pkg, setPkg] = useState<Record<string, string>>({});
 

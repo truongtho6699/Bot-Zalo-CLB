@@ -8,7 +8,7 @@ import { EventRow, Ev } from '../Events';
 export default function AdminEvents() {
   const { isAdmin } = useSession();
   const navigate = useNavigate();
-  const { data, loading, error, reload } = useLoad(() => api<{ upcoming: Ev[]; past: Ev[] }>('event.list'));
+  const { data, loading, error, reload } = useLoad(() => api<{ upcoming: Ev[]; past: Ev[] }>('event.list'), [], 'adm_events');
   return (
     <Screen title="Quản lý sự kiện">
       {isAdmin && <Btn onClick={() => navigate('/admin/event/new')}>Tạo sự kiện</Btn>}

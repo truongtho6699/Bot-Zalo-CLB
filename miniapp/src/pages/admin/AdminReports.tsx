@@ -9,7 +9,7 @@ export default function AdminReports() {
   const { label } = useSession();
   const navigate = useNavigate();
   const { busy, run } = useAction();
-  const { data, loading, error, reload } = useLoad(() => api<any[]>('admin.report.list'));
+  const { data, loading, error, reload } = useLoad(() => api<any[]>('admin.report.list'), [], 'adm_reports');
   const [note, setNote] = useState<Record<string, string>>({});
   async function resolve(id: string, action: 'lock' | 'dismiss') {
     if (await run(() => api('admin.report.resolve', { report_id: id, action, note: note[id] }), action === 'lock' ? 'Đã khóa tài khoản bị báo cáo' : 'Đã bỏ qua')) reload();
