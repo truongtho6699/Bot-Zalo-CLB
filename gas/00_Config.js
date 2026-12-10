@@ -58,6 +58,7 @@ const DEFAULT_CONFIG = {
   oa_id: ['4384776961143378304', 'ID Zalo OA của CLB (nút Liên hệ CLB trong app)'],
   bot_chat_url: ['', 'Link mở chat với Zalo Bot của CLB (lấy trên trang quản lý bot)'],
   club_name: ['Góc Kết Nối', 'Tên hiển thị'],
+  admin_pin: ['FALSE', 'TRUE: bắt nhập PIN khi vào Quản trị CLB (an toàn hơn). FALSE: vào thẳng'],
   zalo_verify: ['FALSE', 'TRUE khi có máy chủ chuyển tiếp ở Việt Nam để xác minh token Zalo (Zalo chặn IP nước ngoài)'],
   photo_folder_id: ['', 'Thư mục gốc ảnh trên Drive (tự tạo khi cài đặt)'],
   backup_folder_id: ['', 'Thư mục sao lưu (tự tạo khi cài đặt)'],

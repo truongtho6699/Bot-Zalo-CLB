@@ -109,7 +109,7 @@ function accountInfo_(zaloId, zaloName, elevated) {
   const m = memberByZalo_(zaloId);
   const role = roleOf_(m, zaloId);
   const info = { zalo_id: zaloId, name: zaloName || (m && m.full_name) || '', role: role, member_code: m ? String(m.member_code) : '' };
-  if (STAFF_ROLES.indexOf(role) >= 0) { info.elevated = !!elevated; info.pin_set = hasPin_(zaloId); }
+  if (STAFF_ROLES.indexOf(role) >= 0) { info.elevated = !pinRequired_() || !!elevated; info.pin_set = hasPin_(zaloId); }
   if (m) {
     const p = byKey_('Profiles', 'member_code', m.member_code);
     const termsOk = !!find_('Consents', r => String(r.member_code) === String(m.member_code) && r.doc_type === 'terms' && String(r.version) === cfg_('terms_version'));
@@ -147,8 +147,11 @@ function resolveSession_(token) {
   }
   const member = memberByZalo_(zaloId);
   return { zaloId: zaloId, member: member, role: roleOf_(member, zaloId), code: member ? String(member.member_code) : '',
-    elevated: !!cache.get('elev_' + hash) };
+    elevated: !pinRequired_() || !!cache.get('elev_' + hash) };
 }
+
+/** Config admin_pin = TRUE thì nhân sự phải nhập PIN mới vào được Quản trị CLB. */
+function pinRequired_() { return bool_(cfg_('admin_pin')); }
 
 function apiAuthMe_(ctx) { return accountInfo_(ctx.zaloId, '', ctx.elevated); }
 

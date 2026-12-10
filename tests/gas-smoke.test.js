@@ -158,8 +158,10 @@ step('Cài đặt lần đầu tạo đủ tab và danh mục', () => {
 zaloUsers = { t_owner: { id: '1000000001', name: 'Chủ CLB' }, t_a: { id: '1000000002', name: 'An' }, t_b: { id: '1000000003', name: 'Bình' }, t_guest: { id: '1000000004', name: 'Khách' } };
 const uid = t => ({ user_id: zaloUsers[t] ? zaloUsers[t].id : t });
 let owner, a, b, guest, codeA, codeB;
-step('Đăng nhập bằng ID Zalo; quản trị phải nhập PIN', () => {
+step('Đăng nhập bằng ID Zalo; PIN quản trị tắt mặc định, bật được trong Config', () => {
   owner = ok('auth.login', uid('t_owner')).session_token;
+  ok('admin.lead.list', {}, owner); // admin_pin = FALSE: vào thẳng
+  G.setCfg_('admin_pin', 'TRUE');
   assert.strictEqual(err('admin.lead.list', {}, owner), 'PIN_REQUIRED');
   assert.strictEqual(err('auth.pin', { pin: '123456' }, owner), 'PIN_NOT_SET');
   G.setStaffPin_('1000000001', '246810');
