@@ -1,3 +1,4 @@
+import { openWebview } from 'zmp-sdk/apis';
 import React, { useState } from 'react';
 import { Icon, useNavigate } from 'zmp-ui';
 import { api } from '../../lib/api';
@@ -9,7 +10,7 @@ export default function AdminHome() {
   const navigate = useNavigate();
   const { busy, run } = useAction();
   const [pin, setPin] = useState('');
-  const { data: sum } = useLoad(() => account?.elevated ? api<Record<string, number>>('admin.summary') : Promise.resolve(null as any), [account?.elevated], 'adm_sum');
+  const { data: sum } = useLoad(() => account?.elevated ? api<Record<string, any>>('admin.summary') : Promise.resolve(null as any), [account?.elevated], 'adm_sum');
   if (!isStaff) return <Screen title="Quản trị"><Empty text="Bạn không có quyền vào trang này." /></Screen>;
   if (!account?.elevated) {
     return (
@@ -45,7 +46,13 @@ export default function AdminHome() {
           </div>
         ))}
       </div>
-      <div className="small" style={{ marginTop: 12 }}>Báo cáo tổng hợp (cặp kết nối, lời mời theo hội viên, hội viên mới theo tháng, sự kiện) nằm trong file Google Sheet “CLB_Stats”, cập nhật 04:00 hằng ngày.</div>
+      <div className="card" style={{ marginTop: 12 }}>
+        <div className="row"><b style={{ flex: 1 }}>Báo cáo tổng hợp</b></div>
+        <div className="small" style={{ margin: '4px 0 10px' }}>Cặp kết nối, lời mời theo hội viên, hội viên mới theo tháng, sự kiện. File Google Sheet “CLB_Stats”, cập nhật 04:00 hằng ngày.</div>
+        {sum?.stats_url
+          ? <Btn small kind="secondary" onClick={() => openWebview({ url: sum.stats_url }).catch(() => window.open(sum.stats_url))}>Mở báo cáo CLB_Stats</Btn>
+          : <div className="small">File sẽ có sau lần chạy báo cáo đầu tiên (chỉ chủ CLB và quản trị viên mở được).</div>}
+      </div>
     </Screen>
   );
 }

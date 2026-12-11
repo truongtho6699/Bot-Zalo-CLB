@@ -128,7 +128,7 @@ export function CatalogSelect({ catalog, value, onChange, parent, placeholder }:
   const { meta } = useSession();
   let list: CatalogItem[] = meta?.catalogs?.[catalog] || [];
   if (parent !== undefined) list = list.filter(x => x.parent === parent);
-  return <SelectBox value={value} onChange={onChange} options={list} placeholder={placeholder} />;
+  return <SelectBox value={value} onChange={onChange} options={list} placeholder={placeholder || (catalog === 'province' ? 'Chọn tỉnh/thành' : undefined)} />;
 }
 
 type Ward = { code: string; label: string; old: string };

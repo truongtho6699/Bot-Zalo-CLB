@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'zmp-ui';
+import { Icon, useNavigate } from 'zmp-ui';
 import { openWebview } from 'zmp-sdk/apis';
 import { useParams } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -41,7 +41,8 @@ export default function ConnectionProfile() {
       </div>}
       <div className="thumbs">
         {(p.photos || []).filter((ph: any) => !imgs[ph.position]).map((ph: any) => (
-          <button key={ph.position} className="thumb" style={{ border: 0, backgroundImage: ph.blur_url ? `url(${ph.blur_url})` : undefined }} onClick={() => showPhoto(ph.position)}>
+          <button key={ph.position} className={'thumb' + (ph.blur_url ? '' : ' empty')} style={{ border: 0, backgroundImage: ph.blur_url ? `url(${ph.blur_url})` : undefined }} onClick={() => showPhoto(ph.position)}>
+            {!ph.blur_url && <Icon icon="zi-photo" />}
             <span>Chạm để xem ảnh {ph.position}</span>
           </button>
         ))}

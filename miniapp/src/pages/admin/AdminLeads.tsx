@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'zmp-ui';
+import { openWebview } from 'zmp-sdk/apis';
 import { api } from '../../lib/api';
 import { dateVn, GENDER_LABEL } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -30,21 +31,27 @@ export default function AdminLeads() {
       {data && !data.length && <Empty text="Không có khách ở mục này." />}
       {data?.map(l => (
         <div className="card" key={l.lead_id}>
-          <div className="row"><b>{l.full_name}</b><span className="spacer" /><a href={'tel:' + l.phone}>{l.phone}</a></div>
+          <div className="row"><b>{l.full_name}</b><span className="spacer" /><span className="small">{l.phone}</span></div>
           <div className="small">{GENDER_LABEL[l.gender] || ''} · {label('province', l.province_code)} · {dateVn(l.created_at)} {l.has_photo ? '· có ảnh' : ''}</div>
           {l.package_interest && <div className="small">Quan tâm gói {l.package_interest}</div>}
           {l.need && <div style={{ fontSize: 14, margin: '6px 0' }}>{l.need}</div>}
           {l.note && <div className="small">Ghi chú: {l.note}</div>}
+          {l.phone && <div className="contact-row">
+            <a className="btn sm secondary" href={'tel:' + l.phone}>Gọi</a>
+            <Btn small kind="secondary" onClick={() => { const u = 'https://zalo.me/' + String(l.phone).replace(/\D/g, ''); openWebview({ url: u }).catch(() => window.open(u)); }}>Nhắn Zalo</Btn>
+          </div>}
           <div className="row" style={{ marginTop: 8 }}>
             <TextInput value={note[l.lead_id]} onChange={v => setNote(n => ({ ...n, [l.lead_id]: v }))} placeholder="Ghi chú" />
-            <Btn small kind="secondary" onClick={() => update(l.lead_id, { note: note[l.lead_id], status: l.status === 'new' ? 'contacted' : l.status })}>Lưu</Btn>
+            <Btn small kind="secondary" disabled={!note[l.lead_id]} onClick={() => update(l.lead_id, { note: note[l.lead_id], status: l.status === 'new' ? 'contacted' : l.status })}>Lưu ghi chú</Btn>
           </div>
           {status !== 'won' && (
-            <div className="row" style={{ marginTop: 8 }}>
+            <div className="stack" style={{ marginTop: 8, gap: 8 }}>
               {isAdmin && <SelectBox value={pkg[l.lead_id]} onChange={v => setPkg(p => ({ ...p, [l.lead_id]: v }))}
-                options={(meta?.packages || []).map(p => ({ code: p.package_code, label: p.name }))} placeholder="Chọn gói" />}
-              {isAdmin && <Btn small busy={busy} disabled={!pkg[l.lead_id]} onClick={() => grant(l.lead_id)}>Kích hoạt</Btn>}
-              {status !== 'lost' && <Btn small kind="ghost" onClick={() => update(l.lead_id, { status: 'lost' })}>Bỏ</Btn>}
+                options={(meta?.packages || []).map(p => ({ code: p.package_code, label: p.name }))} placeholder="Chọn gói hội viên" />}
+              <div className="btn-row">
+                {isAdmin && <Btn small busy={busy} disabled={!pkg[l.lead_id]} onClick={() => grant(l.lead_id)}>Kích hoạt hội viên</Btn>}
+                {status !== 'lost' && <Btn small kind="ghost" onClick={() => update(l.lead_id, { status: 'lost' })}>Ngừng</Btn>}
+              </div>
             </div>
           )}
         </div>

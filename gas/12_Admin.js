@@ -264,5 +264,6 @@ function apiAdminSummary_(ctx) {
     leads: filter_('Leads', l => l.status === 'new').length,
     reports: admin ? filter_('Reports', r => r.status === 'open').length : 0,
     blur: admin ? filter_('Photos', p => Number(p.position) === 1 && p.original_file_id && (!p.blur_file_id || !p.blur_light_file_id)).length : 0,
+    stats_url: admin && cfg_('stats_spreadsheet_id') ? 'https://docs.google.com/spreadsheets/d/' + cfg_('stats_spreadsheet_id') + '/edit' : '',
   };
 }

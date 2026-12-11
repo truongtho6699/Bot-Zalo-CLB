@@ -41,8 +41,8 @@ export default function Register() {
       <Field label="Số điện thoại *" hint="Số Zalo để CLB liên hệ tư vấn">
         <TextInput type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="09xxxxxxxx" />
       </Field>
-      <Field label="Giới tính"><SelectBox value={f.gender} onChange={set('gender')} options={[{ code: 'male', label: 'Nam' }, { code: 'female', label: 'Nữ' }]} /></Field>
-      <Field label="Nơi sống"><CatalogSelect catalog="province" value={f.province_code} onChange={set('province_code')} /></Field>
+      <Field label="Giới tính"><SelectBox value={f.gender} onChange={set('gender')} options={[{ code: 'male', label: 'Nam' }, { code: 'female', label: 'Nữ' }]} placeholder="Chọn giới tính" /></Field>
+      <Field label="Nơi sống"><CatalogSelect catalog="province" value={f.province_code} onChange={set('province_code')} placeholder="Chọn tỉnh/thành" /></Field>
       <Field label="Gói quan tâm">
         <SelectBox value={f.package_interest} onChange={set('package_interest')}
           options={(meta?.packages || []).map(p => ({ code: p.package_code, label: p.name }))} placeholder="Chưa chọn" />

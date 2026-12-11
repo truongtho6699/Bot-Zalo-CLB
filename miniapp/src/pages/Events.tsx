@@ -14,7 +14,7 @@ export type Ev = {
 export function EventRow({ ev, onClick }: { ev: Ev; onClick: () => void }) {
   return (
     <div className="card" onClick={onClick}>
-      {ev.recap_photos?.[0] && <div className="pcard" style={{ marginBottom: 8 }}><div className="ph" style={{ aspectRatio: '16 / 9', backgroundImage: `url(${ev.recap_photos[0]})` }} /></div>}
+      {ev.recap_photos?.[0] && <div className="pcard" style={{ marginBottom: 8 }}><div className="ph" style={{ aspectRatio: '16 / 9', backgroundImage: `url(${ev.recap_photos[0]})` }}>{ev.recap_photos.length > 1 && <span className="badge-photos">Xem {ev.recap_photos.length} ảnh</span>}</div></div>}
       <div className="row"><b style={{ flex: 1 }}>{ev.title}</b>
         {ev.my_status === 'registered' && <span className="badge ok">Đã đăng ký</span>}
         {ev.status === 'closed' && ev.phase === 'upcoming' && <span className="badge gray">Đóng đăng ký</span>}

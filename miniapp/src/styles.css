@@ -154,3 +154,13 @@ img, video { max-width: 100%; }
 /* Phản hồi chạm tức thì cho nút, mục menu, thẻ */
 .btn:active, .menu-item:active, .pcard:active, .card[style*="cursor"]:active { opacity: .7; transform: scale(.98); transition: transform .05s, opacity .05s; }
 .menu-item, .pcard, .btn { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+
+/* 11/12: nút nhỏ không gãy chữ, ô nhập co giãn trong hàng */
+.btn.sm { flex-shrink: 0; white-space: nowrap; min-width: 64px; }
+.row > .input, .row > select.input, .row > .select { flex: 1; min-width: 0; }
+.thumb.empty { flex-direction: column; justify-content: center; gap: 8px; color: var(--brand-700); }
+.contact-row { display: flex; gap: 8px; margin: 8px 0; }
+.contact-row > .btn { flex: 1; }
+.badge-photos { position: absolute; right: 8px; bottom: 8px; background: rgba(43,34,38,.62); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
+a.btn { text-decoration: none; }
+.btn-row > .btn.sm { flex: 1; }
