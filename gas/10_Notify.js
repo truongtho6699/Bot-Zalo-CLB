@@ -110,6 +110,12 @@ function handleBotWebhook_(req) {
   const chatId = String((msg.chat && msg.chat.id) || (msg.from && msg.from.id) || '');
   const text = String(msg.text || '').trim();
   if (!chatId) return { ok: true };
+  // Chỉ nhận liên kết trong chat riêng: thông báo là tin cá nhân, không được hiện trong nhóm.
+  const chatType = String((msg.chat && (msg.chat.chat_type || msg.chat.type)) || '').toUpperCase();
+  if (chatType && chatType !== 'PRIVATE') {
+    if (/KN-\d+-[A-Z0-9]{4}/i.test(text)) safeReply_(chatId, 'Vì lý do riêng tư, mã liên kết chỉ dùng trong chat riêng với bot. Bạn hãy xóa tin chứa mã ở nhóm này, rồi mở Mini App → Tôi → Thông báo qua Zalo để lấy mã mới và nhắn riêng cho bot.');
+    return { ok: true };
+  }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { ok: false, error: 'busy' };
   try {
@@ -134,7 +140,7 @@ function handleBotWebhook_(req) {
 
 function safeReply_(chatId, text) { try { sendBotMessage_(chatId, text); } catch (e) { console.error(e); } }
 
-/** Job 5 phút: gửi tối đa 100 tin đang chờ, lỗi thử lại tối đa 3 lần. */
+/** Job 15 phút: gửi tối đa 100 tin đang chờ, lỗi thử lại tối đa 3 lần. */
 function jobSendNotifications() {
   const pending = filter_('Notifications', n => n.status === 'queued').slice(0, 100);
   pending.forEach(n => {

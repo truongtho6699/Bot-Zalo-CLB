@@ -252,14 +252,21 @@ step('Sự kiện: khách chỉ thấy sự kiện đã diễn ra; hội viên �
   ok('event.register', { event_id: evF.event_id }, a);
   assert(err('event.register', { event_id: evF.event_id }, a));
 });
-step('Thông báo qua Zalo Bot: liên kết bằng mã, gửi tin trong hàng đợi', () => {
+step('Thông báo qua Zalo Bot: liên kết bằng mã (chỉ chat riêng), gửi tin trong hàng đợi', () => {
   props.ZALO_BOT_TOKEN = 'bot-test'; props.BOT_FORWARD_KEY = 'fwd';
   const lc = ok('notify.linkCode', {}, a);
   const code = lc.code || lc.link_code;
   assert(/^KN-/.test(code), JSON.stringify(lc));
   const bad = G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'sai', update: {} }) } });
   assert.strictEqual(JSON.parse(bad.getContent()).ok, false, 'Sai khóa phải bị từ chối');
-  G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'fwd', update: { message: { chat: { id: 'CHAT_A' }, text: code } } }) } });
+  // Mã gửi trong nhóm: từ chối, không gắn kênh
+  const nSent = sentBot.length;
+  G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'fwd', update: { message: { chat: { id: 'GROUP_X', chat_type: 'GROUP' }, text: code } } }) } });
+  assert(!G.rows_('NotifyChannels').some(r => String(r.chat_id) === 'GROUP_X'), 'Không được gắn kênh vào nhóm');
+  assert(sentBot.length === nSent + 1 && sentBot.at(-1).chat_id === 'GROUP_X' && /chat riêng/.test(sentBot.at(-1).text), 'Bot nhắc nhắn riêng');
+  G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'fwd', update: { message: { chat: { id: 'GROUP_X', chat_type: 'GROUP' }, text: 'xin chào' } } }) } });
+  assert.strictEqual(sentBot.length, nSent + 1, 'Tin thường trong nhóm: bot im lặng');
+  G.doPost({ postData: { contents: JSON.stringify({ action: 'bot.webhook', key: 'fwd', update: { message: { chat: { id: 'CHAT_A', chat_type: 'PRIVATE' }, text: code } } }) } });
   assert(ok('notify.status', {}, a).enabled || ok('notify.status', {}, a).status === 'active', 'Đã bật thông báo');
   ok('admin.member.bonus', { member_code: codeA, add: 1 }, owner);
   G.jobSendNotifications();
