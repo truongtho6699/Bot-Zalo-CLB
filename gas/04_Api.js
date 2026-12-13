@@ -8,7 +8,7 @@
  * write: true → chạy trong LockService để tránh ghi chồng.
  */
 const ROUTES = {
-  'auth.login': { fn: apiAuthLogin_, auth: 'none', write: true, nolock: true, sharedRead: true },
+  'auth.login': { fn: apiAuthLogin_, auth: 'none' }, // không ghi gì: mã phiên tự ký
   'auth.me': { fn: apiAuthMe_, auth: 'login' },
   'auth.pin': { fn: apiAuthPin_, auth: 'login' },
   'auth.phone': { fn: apiAuthPhone_, auth: 'login', write: true },

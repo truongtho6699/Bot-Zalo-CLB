@@ -135,7 +135,7 @@ function putHeaders_(name, headers) {
 
 /** Thêm một dòng. Không cần đọc cả tab.
  * Lưu ý: appendRow KHÔNG an toàn khi nhiều lượt chạy cùng lúc (thử tải 13/12: 50 lượt cùng thêm thì mất dòng),
- * nên mọi lệnh thêm dòng phải nằm trong khóa: khóa chung (lệnh ghi) hoặc withAppendLock_ (đăng nhập, hàng chờ). */
+ * nên mọi lệnh thêm dòng phải nằm trong khóa: khóa chung (lệnh ghi) hoặc withAppendLock_ (hàng chờ). */
 function insert_(name, obj) {
   const t = _tableCache[name] || null;
   const headers = headers_(name);

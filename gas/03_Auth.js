@@ -66,14 +66,9 @@ function apiAuthLogin_(ctx, data) {
     zid = z.id; name = z.name;
   }
   if (!/^[0-9]{6,32}$/.test(zid)) throw apiError_('UNAUTHORIZED', 'Không lấy được ID Zalo. Hãy mở app trong Zalo và thử lại.');
-  const member = memberByZalo_(zid);
-  const token = randomToken_();
-  const hash = sha256_(token);
-  // Phiên lưu trong bộ đệm 6 giờ (đủ dùng ngay) và ghi vào tab Sessions trong khóa thêm dòng (nhiều người đăng nhập cùng lúc không mất dòng)
-  CacheService.getScriptCache().put('s_' + hash, JSON.stringify({ zalo_id: zid }), 21600);
-  try {
-    withAppendLock_(15000, () => insert_('Sessions', { token_hash: hash, zalo_id: zid, member_code: member ? member.member_code : '', expires_at: addDaysIso_(SESSION_HOURS / 24) }));
-  } catch (e) { console.error('session append', e); } // không ghi được: phiên vẫn dùng được 6 giờ, hết thì app tự đăng nhập lại
+  // Mã phiên tự ký (không ghi Sheet): nhiều người đăng nhập cùng lúc không phải xếp hàng, không mất dòng.
+  // Khóa/xóa tài khoản vẫn có hiệu lực ngay vì mỗi lệnh đều tra lại hồ sơ theo Zalo ID.
+  const token = signSession_(zid);
   return { session_token: token, account: accountInfo_(zid, name, false) };
 }
 
@@ -135,11 +130,46 @@ function accountInfo_(zaloId, zaloName, elevated) {
 }
 
 /** Từ session token → ctx {zaloId, member, role, code}. */
+/** Khóa ký phiên: tạo một lần, lưu trong Script Properties. */
+function sessionSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let k = props.getProperty('SESSION_SECRET');
+  if (k) return k;
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    k = props.getProperty('SESSION_SECRET');
+    if (!k) { k = randomToken_() + randomToken_(); props.setProperty('SESSION_SECRET', k); }
+  } finally { try { lock.releaseLock(); } catch (e) { /* chưa giữ khóa */ } }
+  return k;
+}
+function hmacHex_(s) {
+  return Utilities.computeHmacSha256Signature(s, sessionSecret_()).map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+}
+/** s2.<zalo_id>.<hết hạn ms>.<chữ ký> */
+function signSession_(zid) {
+  const payload = zid + '.' + (Date.now() + SESSION_HOURS * 3600000);
+  return 's2.' + payload + '.' + hmacHex_(payload);
+}
+function verifySession_(token) {
+  const p = String(token).split('.');
+  if (p.length !== 4 || !/^[0-9]{6,32}$/.test(p[1]) || !(Number(p[2]) > Date.now())) return null;
+  return hmacHex_(p[1] + '.' + p[2]) === p[3] ? p[1] : null;
+}
+
 function resolveSession_(token) {
   if (!token) return null;
   const hash = sha256_(token);
   const cache = CacheService.getScriptCache();
   let zaloId = null;
+  if (String(token).indexOf('s2.') === 0) {
+    zaloId = verifySession_(token);
+    if (!zaloId) return null;
+    const member = memberByZalo_(zaloId);
+    return { zaloId: zaloId, member: member, role: roleOf_(member, zaloId), code: member ? String(member.member_code) : '',
+      elevated: !pinRequired_() || !!cache.get('elev_' + hash) };
+  }
+  // Phiên kiểu cũ (mã ngẫu nhiên lưu ở tab Sessions) vẫn dùng được tới khi hết hạn
   const c = cache.get('s_' + hash);
   if (c) zaloId = parseJson_(c, {}).zalo_id;
   if (!zaloId) {

@@ -83,6 +83,7 @@ const sandbox = {
         .replace('HH', p(v.getUTCHours())).replace('mm', p(v.getUTCMinutes())).replace('ss', p(v.getUTCSeconds()));
     },
     getUuid: () => crypto.randomUUID(),
+    computeHmacSha256Signature: (s, k) => Array.from(crypto.createHmac('sha256', k).update(s, 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
     computeDigest: (alg, s) => Array.from(crypto.createHash('sha256').update(s, 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
     DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
     base64Decode: s => Array.from(Buffer.from(s, 'base64')),
@@ -343,6 +344,14 @@ step('Xuất dữ liệu hội viên; ảnh mờ cho hội viên cũ', () => {
   assert(q.total >= 1 && q.items.some(i => i.photo_id === ph.photo_id));
   ok('admin.photo.setBlur', { photo_id: ph.photo_id, blur: IMG, blur_light: IMG }, owner);
   assert.strictEqual(ok('admin.photo.blurQueue', {}, owner).items.some(i => i.photo_id === ph.photo_id), false);
+});
+step('Mã phiên tự ký: sửa chữ ký hoặc hết hạn thì bị từ chối', () => {
+  const t = a; assert(/^s2\./.test(t), 'Phiên mới dạng s2: ' + t);
+  const p = t.split('.');
+  assert.strictEqual(err('auth.me', {}, p.slice(0, 3).join('.') + '.' + '0'.repeat(64)), 'UNAUTHORIZED');
+  assert.strictEqual(err('auth.me', {}, ['s2', '999999999', p[2], p[3]].join('.')), 'UNAUTHORIZED', 'Đổi Zalo ID phải hỏng chữ ký');
+  assert.strictEqual(err('auth.me', {}, ['s2', p[1], '1000', p[3]].join('.')), 'UNAUTHORIZED', 'Hết hạn');
+  ok('auth.me', {}, a);
 });
 step('Xóa tài khoản: cần xác nhận XOA', () => {
   assert(err('account.delete', { confirm: 'x' }, b));
