@@ -31,6 +31,7 @@ const SHEETS = {
     'recap', 'recap_photo_ids', 'status', 'created_by', 'created_at', 'updated_at'],
   EventRegistrations: ['event_id', 'member_code', 'status', 'registered_at', 'updated_at'],
   Catalogs: ['catalog', 'code', 'label', 'parent_code', 'sort'],
+  WriteQueue: ['q_id', 'action', 'zalo_id', 'data', 'status', 'error', 'created_at', 'done_at'],
   ProvinceNeighbors: ['province_code', 'neighbor_code'],
   Logs: ['at', 'actor', 'action', 'target', 'detail'],
   Import_Legacy: ['member_code', 'full_name', 'phone', 'gender', 'birth_date', 'province_code', 'ward_code',

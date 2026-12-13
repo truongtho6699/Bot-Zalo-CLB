@@ -27,19 +27,29 @@ const PUBLIC_ACTIONS = ['auth.login', 'meta.catalogs', 'meta.wards'];
 export function getSessionToken() { return sessionToken; }
 export function setUnauthorizedHandler(fn: () => void) { onUnauthorized = fn; }
 
-const RETRY_DELAYS = [1000, 3000];
+const RETRY_DELAYS = [1000, 3000, 8000];
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-/** Gọi API; máy chủ báo bận (SERVER_BUSY, Apps Script quá tải) thì tự thử lại tối đa 2 lần, cách 1 rồi 3 giây. */
+/** Số lệnh đang chờ vì máy chủ đông: app hiện dải "Đang xếp hàng…" khi > 0. */
+let busyCount = 0;
+const busyListeners = new Set<(n: number) => void>();
+function setBusy(d: number) { busyCount = Math.max(0, busyCount + d); busyListeners.forEach(f => f(busyCount)); }
+export function onBusyChange(f: (n: number) => void) { busyListeners.add(f); return () => { busyListeners.delete(f); }; }
+
+/** Gọi API; máy chủ báo bận (SERVER_BUSY) thì tự thử lại tối đa 3 lần, cách 1, 3 rồi 8 giây, trong lúc đó hiện "Đang xếp hàng…". */
 export async function api<T = any>(action: string, data: Record<string, any> = {}): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await callOnce<T>(action, data);
-    } catch (e) {
-      if (!(e instanceof ApiError) || e.code !== 'SERVER_BUSY' || attempt >= RETRY_DELAYS.length) throw e;
-      await sleep(RETRY_DELAYS[attempt]);
+  let waiting = false;
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await callOnce<T>(action, data);
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.code !== 'SERVER_BUSY' || attempt >= RETRY_DELAYS.length) throw e;
+        if (!waiting) { waiting = true; setBusy(1); }
+        await sleep(RETRY_DELAYS[attempt]);
+      }
     }
-  }
+  } finally { if (waiting) setBusy(-1); }
 }
 
 async function callOnce<T>(action: string, data: Record<string, any>): Promise<T> {

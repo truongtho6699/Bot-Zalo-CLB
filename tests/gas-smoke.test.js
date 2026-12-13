@@ -60,6 +60,8 @@ const rootFolder = makeFolder('root');
 const props = {};
 const cacheStore = {};
 const sentBot = [];
+let lockBusy = false;
+const triggers = [];
 let zaloUsers = {}; // access_token → {id,name}
 
 const sandbox = {
@@ -72,7 +74,7 @@ const sandbox = {
   CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = String(v); }, remove: k => delete cacheStore[k], removeAll: ks => ks.forEach(k => delete cacheStore[k]),
     getAll: ks => { const o = {}; ks.forEach(k => { if (cacheStore[k] !== undefined) o[k] = cacheStore[k]; }); return o; },
     putAll: (o) => { Object.keys(o).forEach(k => { cacheStore[k] = String(o[k]); }); } }) },
-  LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+  LockService: { getScriptLock: () => ({ tryLock: () => !lockBusy, releaseLock() {} }) },
   Utilities: {
     formatDate(d, tz, fmt) {
       const v = new Date(d.getTime() + 7 * 36e5);
@@ -110,13 +112,13 @@ const sandbox = {
   Session: { getActiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
   ScriptApp: {
     getProjectTriggers: () => [{ getHandlerFunction: () => 'jobRecomputeContinue' }], deleteTrigger() {}, WeekDay: { SUNDAY: 'SUN' },
-    newTrigger: () => { const b = { timeBased: () => b, everyHours: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, inTimezone: () => b, onWeekDay: () => b, after: () => b, create: () => ({}) }; return b; },
+    newTrigger: () => { const b = { timeBased: () => b, everyHours: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, inTimezone: () => b, onWeekDay: () => b, after: () => b, create: () => { triggers.push('t'); return {}; } }; return b; },
   },
 };
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, jobDrainQueue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
@@ -239,7 +241,7 @@ step('Hạn mức: nữ 10, nam 4', () => {
   assert.strictEqual(sa.connections, '1/4');
   assert.strictEqual(sa.invites_sent, 1);
 });
-step('Sự kiện: khách chỉ thấy sự kiện đã diễn ra; hội viên đăng ký', () => {
+step('Sự kiện: khách chỉ thấy sự kiện đã diễn ra; hội viên đăng ký; hàng chờ khi đông', () => {
   const future = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10) + 'T19:00:00';
   const past = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10) + 'T19:00:00';
   const evF = ok('admin.event.save', { title: 'Giao lưu cuối tuần', start_at: future, location: 'Hà Nội', capacity: 30, status: 'open' }, owner);
@@ -251,6 +253,20 @@ step('Sự kiện: khách chỉ thấy sự kiện đã diễn ra; hội viên �
   assert.strictEqual(err('event.register', { event_id: evF.event_id }, guest), 'FORBIDDEN');
   ok('event.register', { event_id: evF.event_id }, a);
   assert(err('event.register', { event_id: evF.event_id }, a));
+  // Đông người: khóa bận thì đăng ký vào hàng chờ, job xử lý sau
+  lockBusy = true;
+  const q = ok('event.register', { event_id: evF.event_id }, b);
+  assert(q.queued && triggers.length >= 1, 'Phải vào hàng chờ và hẹn job: ' + JSON.stringify(q));
+  assert.strictEqual(err('profile.save', { bio: 'x' }, b), 'SERVER_BUSY', 'Lệnh không xếp hàng vẫn báo bận');
+  lockBusy = false;
+  assert(!G.rows_('EventRegistrations').some(r => String(r.member_code) === codeB), 'Chưa ghi khi còn trong hàng chờ');
+  G.jobDrainQueue();
+  assert(G.rows_('EventRegistrations').some(r => String(r.member_code) === codeB && r.status === 'registered'), 'Job đã ghi đăng ký');
+  assert(G.rows_('WriteQueue').every(r => r.status === 'done'));
+  // Lệnh trong hàng chờ bị từ chối (đăng ký lần 2) → đánh dấu failed, không vỡ job
+  lockBusy = true; ok('event.register', { event_id: evF.event_id }, b); lockBusy = false;
+  G.jobDrainQueue();
+  assert(G.rows_('WriteQueue').some(r => r.status === 'failed' && /đã đăng ký/.test(r.error)), 'Lỗi được ghi lại');
 });
 step('Thông báo qua Zalo Bot: liên kết bằng mã (chỉ chat riêng), gửi tin trong hàng đợi', () => {
   props.ZALO_BOT_TOKEN = 'bot-test'; props.BOT_FORWARD_KEY = 'fwd';

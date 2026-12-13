@@ -15,7 +15,7 @@ const ROUTES = {
   'auth.activate': { fn: apiAuthActivate_, auth: 'login', write: true },
   'meta.catalogs': { fn: apiMetaCatalogs_, auth: 'none' },
   'meta.wards': { fn: apiMetaWards_, auth: 'none' },
-  'lead.create': { fn: apiLeadCreate_, auth: 'login', write: true },
+  'lead.create': { fn: apiLeadCreate_, auth: 'login', write: true, queue: true },
 
   'consent.accept': { fn: apiConsentAccept_, auth: 'member', write: true },
   'profile.me': { fn: apiProfileMe_, auth: 'member' },
@@ -42,8 +42,8 @@ const ROUTES = {
 
   'event.list': { fn: apiEventList_, auth: 'none' },
   'event.get': { fn: apiEventGet_, auth: 'none' },
-  'event.register': { fn: apiEventRegister_, auth: 'active', write: true },
-  'event.cancel': { fn: apiEventCancel_, auth: 'active', write: true },
+  'event.register': { fn: apiEventRegister_, auth: 'active', write: true, queue: true },
+  'event.cancel': { fn: apiEventCancel_, auth: 'active', write: true, queue: true },
 
   'admin.summary': { fn: apiAdminSummary_, auth: 'staff' },
   'admin.review.list': { fn: apiAdminReviewList_, auth: 'staff' },
@@ -82,7 +82,7 @@ function doPost(e) {
     if (req.action === 'bot.webhook') return jsonOut_(handleBotWebhook_(req));
     const route = ROUTES[req.action];
     if (!route) throw apiError_('VALIDATION', 'Không có action ' + req.action);
-    _sharedRead = !route.write || !!route.sharedRead;
+    _sharedRead = true; // cả lệnh ghi cũng đọc bộ đệm; tab vừa ghi trong 90 giây luôn đọc thẳng Sheet (xem 01_Db)
     const ctx = authorize_(route, req.token);
     const data = req.data || {};
     let result;
@@ -91,7 +91,12 @@ function doPost(e) {
       SpreadsheetApp.flush(); sharedTouchAll_();
     } else if (route.write) {
       const lock = LockService.getScriptLock();
-      if (!lock.tryLock(20000)) throw apiError_('SERVER_BUSY', 'Hệ thống đang bận, vui lòng thử lại');
+      // Lệnh xếp hàng được (đăng ký sự kiện, đăng ký khách): chờ khóa ngắn, đông thì ghi vào hàng chờ, job xử lý sau ~30 giây
+      const canQueue = route.queue && JSON.stringify(data).length < QUEUE_MAX_DATA;
+      if (!lock.tryLock(canQueue ? 6000 : 25000)) {
+        if (canQueue) return jsonOut_({ ok: true, data: enqueueWrite_(req.action, ctx, data) });
+        throw apiError_('SERVER_BUSY', 'Hệ thống đang bận, vui lòng thử lại');
+      }
       try { result = route.fn(ctx, data, req.token); } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
     } else {
       result = route.fn(ctx, data, req.token);
@@ -104,10 +109,12 @@ function doPost(e) {
 }
 
 function authorize_(route, token) {
-  if (route.auth === 'none') {
-    return resolveSession_(token) || { zaloId: '', member: null, role: ROLE.GUEST, code: '' };
-  }
-  const ctx = resolveSession_(token);
+  return checkAuth_(route, resolveSession_(token));
+}
+
+/** Kiểm tra quyền theo route với ctx đã có (dùng cả khi job xử lý hàng chờ). */
+function checkAuth_(route, ctx) {
+  if (route.auth === 'none') return ctx || { zaloId: '', member: null, role: ROLE.GUEST, code: '' };
   if (!ctx) throw apiError_('UNAUTHORIZED', 'Phiên đăng nhập đã hết, vui lòng mở lại ứng dụng');
   const m = ctx.member;
   if (m && (m.status === 'locked')) throw apiError_('FORBIDDEN', 'Tài khoản đang bị khóa. Liên hệ CLB.');

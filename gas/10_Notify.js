@@ -21,6 +21,7 @@ const NOTIFY_TEXT = {
   event_new: p => 'Sự kiện mới: ' + p.title + ' lúc ' + p.when + ' tại ' + p.location + '. Mở app để đăng ký.',
   event_reminder: p => 'Nhắc lịch: ' + p.title + ' lúc ' + p.when + ' tại ' + p.location + '.',
   event_cancelled: p => 'Sự kiện ' + p.title + ' đã hủy. Xin lỗi vì sự bất tiện.',
+  queue_failed: p => p.what + ' chưa thực hiện được: ' + p.reason + '. Mở app để xem và thử lại.',
   linked: p => 'Đã bật thông báo cho hồ sơ #' + p.code + '. Nhắn TẮT để dừng, BẬT để bật lại.',
 };
 
@@ -41,7 +42,7 @@ function sendBotMessage_(chatId, text) {
 function channelOf_(code) { return byKey_('NotifyChannels', 'member_code', code); }
 
 /** Loại tin gửi ngay trong lúc xử lý thao tác (hội viên chờ phản hồi). Loại khác vào hàng đợi cho job. */
-const NOTIFY_IMMEDIATE = ['invite_new', 'invite_accepted', 'connected', 'review_approved', 'review_rejected', 'profile_unavailable'];
+const NOTIFY_IMMEDIATE = ['queue_failed', 'invite_new', 'invite_accepted', 'connected', 'review_approved', 'review_rejected', 'profile_unavailable'];
 
 /**
  * Ghi tin thông báo. Không có kênh bot đang bật thì ghi skipped (chấm đỏ trong app vẫn hiện).

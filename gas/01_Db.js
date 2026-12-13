@@ -6,10 +6,11 @@
 let _ss = null;
 const _tableCache = {};
 /**
- * Bộ đệm bảng dùng chung giữa các lượt gọi (CacheService), chỉ bật cho API đọc (doPost đặt _sharedRead = true).
+ * Bộ đệm bảng dùng chung giữa các lượt gọi (CacheService), bật cho mọi API (doPost đặt _sharedRead = true); job nền đọc thẳng Sheet.
+ * Bộ đệm của một tab chỉ được lưu khi tab đó không có lệnh ghi trong 90 giây, nên trong lúc đông, tab đang được ghi luôn đọc thẳng Sheet.
  * Đọc một tab 2.000–5.000 dòng từ Sheets mất 0,3–1,5 giây; lấy từ bộ đệm chỉ vài chục ms.
  * Mọi lệnh ghi qua lớp này (insert_/update_/deleteRows_/rewrite_/invalidate_) và sửa tay trên Sheet (onEdit) đều xóa bộ đệm của tab đó.
- * API ghi luôn đọc thẳng từ Sheet (trong khóa) để không dựa trên dữ liệu cũ.
+ * API ghi dùng bản đệm thì update_ đối chiếu dòng với Sheet trước khi ghi; deleteRows_ luôn đọc thẳng Sheet.
  */
 let _sharedRead = false;
 const SHARED_TTL = 1800;           // giây
@@ -76,7 +77,7 @@ function sheet_(name) {
 function table_(name) {
   if (_tableCache[name]) return _tableCache[name];
   const shared = sharedGet_(name);
-  if (shared) { _tableCache[name] = shared; return shared; }
+  if (shared) { shared.fromShared = true; _tableCache[name] = shared; return shared; }
   const t0 = Date.now();
   const sh = sheet_(name);
   const lastRow = sh.getLastRow();
@@ -99,6 +100,7 @@ function table_(name) {
   }
   const t = { name: name, headers: headers, rows: rows };
   _tableCache[name] = t;
+  putHeaders_(name, headers);
   if (!missing.length) sharedPut_(name, t, t0);
   return t;
 }
@@ -113,17 +115,37 @@ function find_(name, pred) { return rows_(name).find(pred) || null; }
 function filter_(name, pred) { return rows_(name).filter(pred); }
 function byKey_(name, key, value) { return find_(name, r => String(r[key]) === String(value)); }
 
+/** Tiêu đề cột của tab (không đọc dữ liệu): lấy từ bảng đã đọc, bộ đệm 6 giờ, hoặc đọc riêng dòng 1. */
+function headers_(name) {
+  if (_tableCache[name]) return _tableCache[name].headers;
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('th_' + name);
+  if (hit) return JSON.parse(hit);
+  const sh = sheet_(name);
+  const lastCol = sh.getLastColumn();
+  const headers = lastCol ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String) : [];
+  const missing = (SHEETS[name] || []).filter(h => headers.indexOf(h) < 0);
+  if (missing.length) return table_(name).headers; // cần thêm cột: để table_ lo
+  putHeaders_(name, headers);
+  return headers;
+}
+function putHeaders_(name, headers) {
+  try { CacheService.getScriptCache().put('th_' + name, JSON.stringify(headers), 21600); } catch (e) { /* bỏ qua */ }
+}
+
+/** Thêm một dòng. Không cần đọc cả tab (appendRow an toàn khi nhiều lượt chạy cùng lúc). */
 function insert_(name, obj) {
-  const t = table_(name);
+  const t = _tableCache[name] || null;
+  const headers = headers_(name);
   const now = nowIso_();
-  if (t.headers.indexOf('created_at') >= 0 && !obj.created_at) obj.created_at = now;
-  if (t.headers.indexOf('updated_at') >= 0 && !obj.updated_at) obj.updated_at = now;
-  const line = t.headers.map(h => (obj[h] === undefined || obj[h] === null) ? '' : obj[h]);
+  if (headers.indexOf('created_at') >= 0 && !obj.created_at) obj.created_at = now;
+  if (headers.indexOf('updated_at') >= 0 && !obj.updated_at) obj.updated_at = now;
+  const line = headers.map(h => (obj[h] === undefined || obj[h] === null) ? '' : obj[h]);
   const sh = sheet_(name);
   sh.appendRow(line);
   sharedTouch_(name);
-  const rec = Object.assign({ _row: sh.getLastRow() }, blankRecord_(t.headers), obj);
-  t.rows.push(rec);
+  const rec = Object.assign(blankRecord_(headers), obj, { _row: sh.getLastRow(), _verified: true });
+  if (t) t.rows.push(rec);
   return rec;
 }
 
@@ -134,6 +156,8 @@ function update_(name, rec, patch) {
   const t = table_(name);
   if (t.headers.indexOf('updated_at') >= 0 && patch.updated_at === undefined) patch.updated_at = nowIso_();
   const sh = sheet_(name);
+  if (!rec._row) throw apiError_('SERVER_BUSY', 'Dữ liệu vừa thay đổi, vui lòng thử lại');
+  if (t.fromShared && !rec._verified) verifyRow_(name, t, rec, sh);
   Object.keys(patch).forEach(k => {
     const col = t.headers.indexOf(k);
     if (col < 0) return;
@@ -144,9 +168,23 @@ function update_(name, rec, patch) {
   return rec;
 }
 
+/** Dòng đọc từ bộ đệm: đối chiếu với Sheet (đề phòng có người xóa/chèn dòng trên Sheet). Lệch thì bỏ bộ đệm, báo bận để app thử lại. */
+function verifyRow_(name, t, rec, sh) {
+  const vals = sh.getRange(rec._row, 1, 1, t.headers.length).getValues()[0];
+  for (let j = 0; j < t.headers.length; j++) {
+    if (String(normCell_(vals[j])) !== String(rec[t.headers[j]])) {
+      delete _tableCache[name]; sharedTouch_(name);
+      throw apiError_('SERVER_BUSY', 'Dữ liệu vừa thay đổi, vui lòng thử lại');
+    }
+  }
+  rec._verified = true;
+}
+
 /** Xóa dòng (dùng cho Sessions, Blocks…). Xóa từ dưới lên để không lệch số dòng. */
 function deleteRows_(name, pred) {
-  const t = table_(name);
+  if (_tableCache[name] && _tableCache[name].fromShared) delete _tableCache[name];
+  const saved = _sharedRead; _sharedRead = false;
+  let t; try { t = table_(name); } finally { _sharedRead = saved; }
   const sh = sheet_(name);
   const targets = t.rows.filter(pred).map(r => r._row).sort((a, b) => b - a);
   targets.forEach(r => sh.deleteRow(r));
@@ -157,13 +195,13 @@ function deleteRows_(name, pred) {
 
 /** Ghi đè cả tab (dùng cho Suggestions, báo cáo). */
 function rewrite_(name, objects) {
-  const t = table_(name);
+  const headers = headers_(name);
   const sh = sheet_(name);
   const last = sh.getLastRow();
   if (last > 1) sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 1)).clearContent();
   if (objects.length) {
-    const data = objects.map(o => t.headers.map(h => (o[h] === undefined || o[h] === null) ? '' : o[h]));
-    sh.getRange(2, 1, data.length, t.headers.length).setValues(data);
+    const data = objects.map(o => headers.map(h => (o[h] === undefined || o[h] === null) ? '' : o[h]));
+    sh.getRange(2, 1, data.length, headers.length).setValues(data);
   }
   delete _tableCache[name];
   sharedTouch_(name);

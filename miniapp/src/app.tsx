@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { App, SnackbarProvider, ZMPRouter } from 'zmp-ui';
 import { Route, Routes } from 'react-router-dom';
-import { api } from './lib/api';
+import { api, onBusyChange } from './lib/api';
 import { SessionProvider, useSession } from './lib/session';
 import { Btn, TabBar, writeCache } from './components/ui';
 import logo from './assets/logo.jpg';
@@ -50,6 +50,8 @@ function usePrefetch() {
 
 function Gate() {
   const { ready, error, relogin, connecting } = useSession();
+  const [busy, setBusyN] = useState(0);
+  useEffect(() => onBusyChange(setBusyN), []);
   usePrefetch();
   if (!ready) {
     return (
@@ -73,6 +75,7 @@ function Gate() {
   return (
     <>
       {connecting && <div className="connecting" role="status">Đang kết nối với CLB…</div>}
+      {!connecting && busy > 0 && <div className="connecting" role="status">CLB đang đông người dùng, đang xếp hàng… vui lòng đợi</div>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
