@@ -1,4 +1,3 @@
-// ======================= 17_Queue =======================
 /**
  * Hàng chờ ghi: khi nhiều người cùng bấm (ví dụ ngay sau tin "Sự kiện mới"), lệnh đăng ký sự kiện / hủy / đăng ký khách
  * không chờ khóa quá 6 giây mà ghi vào tab WriteQueue (appendRow, không cần khóa) rồi trả về ngay {queued:true}.
