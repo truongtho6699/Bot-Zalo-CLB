@@ -219,6 +219,11 @@ step('Admin duyệt hồ sơ; gợi ý tính lại', () => {
   assert(m.items.length === 1 && String(m.items[0].member_code) === codeB, 'An phải thấy Bình: ' + JSON.stringify(m));
   const card = m.items[0];
   assert(!card.full_name && card.score === undefined, 'Không lộ tên và % hợp');
+  // Tìm kiếm tự do: không cần đạt ngưỡng điểm; lọc giới tính sai thì không ra ai
+  G.setCfg_('match_threshold', '101');
+  assert.strictEqual(ok('match.list', { mode: 'search' }, a).items.length, 1, 'Tìm kiếm vẫn thấy Bình dù ngưỡng gợi ý quá cao');
+  assert.strictEqual(ok('match.list', { mode: 'search', filters: { gender: 'male' } }, a).items.length, 0);
+  G.setCfg_('match_threshold', '65');
 });
 let inv;
 step('Gửi lời mời, nhận, chấp nhận → kết nối, lộ link Zalo', () => {

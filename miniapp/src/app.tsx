@@ -38,7 +38,7 @@ function usePrefetch() {
     if (!code) return;
     const t = setTimeout(() => {
       const put = (key: string, p: Promise<any>) => p.then(d => { if (d) writeCache(key, d); }).catch(() => { /* bỏ qua */ });
-      if (active) put('match:' + code, api('match.list', { filters: {}, page: 1 }));
+      if (active) put('match:suggest:' + code, api('match.list', { filters: {}, page: 1, mode: 'suggest' }));
       put('inv:' + code, api('invite.list'));
       put('conn:' + code, api('conn.list'));
       put('events:' + code, api('event.list'));

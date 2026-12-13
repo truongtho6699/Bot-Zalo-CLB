@@ -28,11 +28,13 @@ export default function CardDetail() {
     const bad = messageViolation(msg);
     if (bad) return toast('Lời nhắn không được chứa ' + bad + '. Vui lòng sửa lại.', 'error');
     // Bỏ thẻ khỏi danh sách gợi ý đã lưu để quay lại không thấy nữa
-    try {
-      const k = 'gkn_c_match:' + account?.member_code;
-      const c = JSON.parse(localStorage.getItem(k) || 'null');
-      if (c && c.items) { c.items = c.items.filter((x: any) => String(x.member_code) !== String(code)); writeCache('match:' + account?.member_code, c); }
-    } catch (e) { /* bỏ qua */ }
+    ['suggest', 'search'].forEach(m => {
+      try {
+        const key = 'match:' + m + ':' + account?.member_code;
+        const c = JSON.parse(localStorage.getItem('gkn_c_' + key) || 'null');
+        if (c && c.items) { c.items = c.items.filter((x: any) => String(x.member_code) !== String(code)); writeCache(key, c); }
+      } catch (e) { /* bỏ qua */ }
+    });
     toast('Đã gửi lời mời tới #' + code, 'success');
     navigate(-1);
     api('invite.send', { to: code, message: msg })

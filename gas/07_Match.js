@@ -183,9 +183,11 @@ function eligibleProfiles_() {
   rows_('Members').forEach(m => { members[String(m.member_code)] = m; });
   const crit = {};
   rows_('Criteria').forEach(r => { crit[String(r.member_code)] = parseJson_(r.criteria_json, {}); });
+  const termsVer = String(cfg_('terms_version')), agreed = {};
+  rows_('Consents').forEach(r => { if (r.doc_type === 'terms' && String(r.version) === termsVer) agreed[String(r.member_code)] = 1; });
   return rows_('Profiles').filter(p => {
     const m = members[String(p.member_code)];
-    return p.review_status === 'approved' && m && isActiveMember_(m) && m.role === ROLE.MEMBER && hasCurrentTerms_(p.member_code);
+    return p.review_status === 'approved' && m && isActiveMember_(m) && m.role === ROLE.MEMBER && agreed[String(p.member_code)];
   }).map(p => Object.assign({}, p, { member_code: String(p.member_code), age: ageFrom_(p.birth_date), criteria: crit[String(p.member_code)] || {} }));
 }
 
@@ -282,9 +284,15 @@ function apiMatchList_(ctx, data) {
   const quota = quotaOf_(ctx.member);
   if (quota.connections_left <= 0) return { items: [], total: 0, quota: quota, limit_reached: true };
 
-  const row = byKey_('Suggestions', 'member_code', ctx.code);
-  let items = row ? parseJson_(row.items_json, []) : recomputeFor_(ctx.code);
   const f = data.filters || {};
+  let items;
+  if (data.mode === 'search') {
+    // Tìm kiếm tự do: mọi hồ sơ đã duyệt, không cần đạt ngưỡng điểm gợi ý; người hợp tiêu chí hơn đứng trước
+    items = searchPool_(ctx.code, f);
+  } else {
+    const row = byKey_('Suggestions', 'member_code', ctx.code);
+    items = row ? parseJson_(row.items_json, []) : recomputeFor_(ctx.code);
+  }
   const exclude = excludedFor_(ctx.code);
   const profiles = {};
   rows_('Profiles').forEach(p => { profiles[String(p.member_code)] = p; });
@@ -314,7 +322,25 @@ function apiMatchList_(ctx, data) {
   });
   const page = Math.max(1, Number(data.page) || 1);
   const slice = items.slice((page - 1) * 20, page * 20);
-  return { items: slice.map(([code, score]) => cardOf_(profiles[code], score, me)), total: items.length, page: page, quota: quota };
+  return { items: slice.map(([code, score]) => cardOf_(profiles[code], score, me)), total: items.length, page: page, quota: quota, mode: data.mode === 'search' ? 'search' : 'suggest' };
+}
+
+/** Danh sách cho tìm kiếm tự do: [code, điểm] của mọi hồ sơ đủ điều kiện, đúng giới tính cần tìm (bộ lọc hoặc theo hồ sơ của mình). */
+function searchPool_(code, f) {
+  const pool = eligibleProfiles_();
+  const neighbors = neighborsMap_();
+  const me = pool.find(p => p.member_code === String(code));
+  const mine = profileOf_(code) || {};
+  const seeking = f.gender ? [f.gender] : parseJson_(mine.seeking_genders, []);
+  const out = [];
+  pool.forEach(o => {
+    if (o.member_code === String(code)) return;
+    if (seeking.length && seeking.indexOf(o.gender) < 0) return;
+    const s = me ? pairScore_(me, o, neighbors) : null;
+    out.push([o.member_code, s === null ? 0 : s, String(o.updated_at || '')]);
+  });
+  out.sort((x, y) => (y[1] - x[1]) || y[2].localeCompare(x[2]));
+  return out.map(x => [x[0], x[1]]);
 }
 
 /** Những người không được hiện với viewer: đã chặn, đã kết nối, đang có lời mời chờ, vừa bị từ chối. */

@@ -164,3 +164,8 @@ img, video { max-width: 100%; }
 .badge-photos { position: absolute; right: 8px; bottom: 8px; background: rgba(43,34,38,.62); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
 a.btn { text-decoration: none; }
 .btn-row > .btn.sm { flex: 1; }
+
+/* Chuyển Gợi ý / Tìm kiếm */
+.seg { display: flex; background: var(--brand-50, #fbeef2); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg > button { flex: 1; border: 0; background: transparent; padding: 9px 6px; border-radius: 9px; font: inherit; font-weight: 600; color: var(--brand-700, #8a2a4a); }
+.seg > button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); color: var(--text, #2b2226); }

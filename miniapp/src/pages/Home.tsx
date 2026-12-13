@@ -106,16 +106,30 @@ function Discover() {
   const [draft, setDraft] = useState<Filters>({});
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
-  const { data, loading, error, reload } = useLoad(() => api<{ items: Card[]; total: number; page: number; quota: any; limit_reached?: boolean }>('match.list', { filters, page }), [filters, page],
-    page === 1 && !Object.values(filters).some(Boolean) ? 'match:' + account?.member_code : undefined);
+  // Gợi ý: người hợp tiêu chí, CLB tính mỗi đêm. Tìm kiếm: mọi hồ sơ đã duyệt, lọc tự do.
+  const [mode, setMode] = useState<'suggest' | 'search'>('suggest');
+  const [kw, setKw] = useState('');
+  const { data, loading, error, reload } = useLoad(() => api<{ items: Card[]; total: number; page: number; quota: any; limit_reached?: boolean }>('match.list', { filters, page, mode }), [filters, page, mode],
+    page === 1 && !Object.values(filters).some(Boolean) ? 'match:' + mode + ':' + account?.member_code : undefined);
+  const switchMode = (m: 'suggest' | 'search') => { setMode(m); setPage(1); };
   const left = daysLeft(account?.expires_at);
   const nActive = Object.values(filters).filter(Boolean).length;
   const set = (k: string) => (v: string) => setDraft(d => ({ ...d, [k]: v }));
 
   return (
-    <Screen title="Gợi ý cho bạn" back={false} nav>
+    <Screen title={mode === 'search' ? 'Tìm kiếm hội viên' : 'Gợi ý cho bạn'} back={false} nav>
       {left !== null && left >= 0 && left <= 7 && <div className="alert" style={{ marginBottom: 12 }}>Gói hội viên còn {left} ngày. Liên hệ CLB để gia hạn.</div>}
       <NextEventCard />
+      <div className="seg" role="tablist" style={{ marginBottom: 12 }}>
+        <button role="tab" aria-selected={mode === 'suggest'} className={mode === 'suggest' ? 'on' : ''} onClick={() => switchMode('suggest')}>Gợi ý cho bạn</button>
+        <button role="tab" aria-selected={mode === 'search'} className={mode === 'search' ? 'on' : ''} onClick={() => switchMode('search')}>Tìm kiếm</button>
+      </div>
+      {mode === 'search' && (
+        <form className="row" style={{ marginBottom: 10, gap: 8 }} onSubmit={e => { e.preventDefault(); setFilters(f => ({ ...f, keyword: kw.trim() })); setPage(1); }}>
+          <div style={{ flex: 1, minWidth: 0 }}><TextInput value={kw} onChange={setKw} placeholder="Từ khóa: nghề, sở thích…" /></div>
+          <Btn small>Tìm</Btn>
+        </form>
+      )}
       <div className="row" style={{ marginBottom: 12 }}>
         <Btn small kind="secondary" onClick={() => { setDraft(filters); setOpen(true); }}><Icon icon="zi-filter" size={18} /> Bộ lọc{nActive ? ` (${nActive})` : ''}</Btn>
         <span className="spacer" />
@@ -125,8 +139,11 @@ function Discover() {
       {error && <ErrorBox text={error} onRetry={reload} />}
       {data?.limit_reached && <div className="alert">Bạn đã dùng hết lượt kết nối của gói. Liên hệ CLB nếu muốn thêm lượt.</div>}
       {data && !data.items.length && !data.limit_reached && (nActive
-        ? <Empty text="Không có hồ sơ khớp bộ lọc." action="Xóa bộ lọc" onAction={() => { setFilters({}); setDraft({}); setPage(1); }} />
-        : <Empty text="Chưa có hồ sơ phù hợp. CLB cập nhật gợi ý mỗi đêm, bạn quay lại sau nhé." />)}
+        ? <Empty text={mode === 'suggest' ? 'Không có gợi ý khớp bộ lọc. Thử tìm trong toàn bộ hội viên.' : 'Không có hồ sơ khớp bộ lọc.'}
+            action={mode === 'suggest' ? 'Tìm với bộ lọc này' : 'Xóa bộ lọc'} onAction={() => { if (mode === 'suggest') switchMode('search'); else { setFilters({}); setDraft({}); setKw(''); setPage(1); } }} />
+        : mode === 'suggest'
+          ? <Empty text="Chưa có gợi ý đủ hợp tiêu chí của bạn. CLB cập nhật gợi ý mỗi đêm; trong lúc chờ, bạn có thể tự tìm trong toàn bộ hội viên." action="Tìm kiếm tự do" onAction={() => switchMode('search')} />
+          : <Empty text="Chưa có hội viên nào đã duyệt hồ sơ. Bạn quay lại sau nhé." />)}
       <div className="grid2">
         {data?.items.map(c => <ProfileCard key={c.member_code} card={c} onClick={() => navigate('/card/' + c.member_code, { state: { card: c } })} />)}
       </div>
@@ -152,8 +169,8 @@ function Discover() {
           <Field label="Học vấn tối thiểu"><CatalogSelect catalog="education_tier" value={draft.education_min} onChange={set('education_min')} placeholder="Không yêu cầu" /></Field>
           <Field label="Từ khóa trong giới thiệu"><TextInput value={draft.keyword} onChange={set('keyword')} placeholder="VD đọc sách" /></Field>
           <div className="btn-row">
-            <Btn kind="secondary" onClick={() => { setDraft({}); setFilters({}); setPage(1); setOpen(false); }}>Xóa lọc</Btn>
-            <Btn onClick={() => { setFilters(draft); setPage(1); setOpen(false); }}>Áp dụng</Btn>
+            <Btn kind="secondary" onClick={() => { setDraft({}); setFilters({}); setKw(''); setPage(1); setOpen(false); }}>Xóa lọc</Btn>
+            <Btn onClick={() => { setFilters(draft); setKw(draft.keyword || ''); setPage(1); setOpen(false); }}>Áp dụng</Btn>
           </div>
         </div>
       </Sheet>
