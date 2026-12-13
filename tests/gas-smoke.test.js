@@ -74,7 +74,7 @@ const sandbox = {
   CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = String(v); }, remove: k => delete cacheStore[k], removeAll: ks => ks.forEach(k => delete cacheStore[k]),
     getAll: ks => { const o = {}; ks.forEach(k => { if (cacheStore[k] !== undefined) o[k] = cacheStore[k]; }); return o; },
     putAll: (o) => { Object.keys(o).forEach(k => { cacheStore[k] = String(o[k]); }); } }) },
-  LockService: { getScriptLock: () => ({ tryLock: () => !lockBusy, releaseLock() {} }) },
+  LockService: { getScriptLock: () => ({ tryLock: () => !lockBusy, releaseLock() {} }), getUserLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Utilities: {
     formatDate(d, tz, fmt) {
       const v = new Date(d.getTime() + 7 * 36e5);

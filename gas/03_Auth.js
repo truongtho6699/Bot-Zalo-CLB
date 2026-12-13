@@ -69,8 +69,11 @@ function apiAuthLogin_(ctx, data) {
   const member = memberByZalo_(zid);
   const token = randomToken_();
   const hash = sha256_(token);
-  insert_('Sessions', { token_hash: hash, zalo_id: zid, member_code: member ? member.member_code : '', expires_at: addDaysIso_(SESSION_HOURS / 24) });
+  // Phiên lưu trong bộ đệm 6 giờ (đủ dùng ngay) và ghi vào tab Sessions trong khóa thêm dòng (nhiều người đăng nhập cùng lúc không mất dòng)
   CacheService.getScriptCache().put('s_' + hash, JSON.stringify({ zalo_id: zid }), 21600);
+  try {
+    withAppendLock_(15000, () => insert_('Sessions', { token_hash: hash, zalo_id: zid, member_code: member ? member.member_code : '', expires_at: addDaysIso_(SESSION_HOURS / 24) }));
+  } catch (e) { console.error('session append', e); } // không ghi được: phiên vẫn dùng được 6 giờ, hết thì app tự đăng nhập lại
   return { session_token: token, account: accountInfo_(zid, name, false) };
 }
 

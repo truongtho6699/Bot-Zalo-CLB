@@ -23,8 +23,8 @@ export default function EventDetail() {
     setData({ ...ev, my_status: reg ? 'registered' : 'cancelled', seats_left: ev.seats_left == null ? ev.seats_left : Math.max(0, ev.seats_left + (reg ? -1 : 1)) } as any);
     toast(reg ? 'Đã đăng ký. CLB sẽ nhắc bạn trước 1 ngày.' : 'Đã hủy đăng ký', 'success');
     api<any>(action, { event_id: id }).then(r => {
-      // Máy chủ đông: lệnh vào hàng chờ, giữ trạng thái trên màn, tải lại sau khi job xử lý (~1 phút)
-      if (r && r.queued) { toast(r.message || 'Đã ghi nhận, CLB đang xử lý.', 'success'); setTimeout(reload, 75000); }
+      // Máy chủ đông: lệnh vào hàng chờ, giữ trạng thái trên màn, tải lại sau khi job xử lý (1–3 phút)
+      if (r && r.queued) { toast(r.message || 'Đã ghi nhận, CLB đang xử lý.', 'success'); setTimeout(reload, 180000); }
       else reload();
     }).catch(e => { setData(before); toast(errorText(e), 'error'); });
   }

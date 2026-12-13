@@ -1,6 +1,6 @@
 /**
  * Hàng chờ ghi: khi nhiều người cùng bấm (ví dụ ngay sau tin "Sự kiện mới"), lệnh đăng ký sự kiện / hủy / đăng ký khách
- * không chờ khóa quá 6 giây mà ghi vào tab WriteQueue (appendRow, không cần khóa) rồi trả về ngay {queued:true}.
+ * không chờ khóa chung quá 6 giây mà ghi vào tab WriteQueue (trong khóa thêm dòng riêng, rất nhanh) rồi trả về ngay {queued:true}.
  * Một trigger một lần (sau ~30 giây) chạy jobDrainQueue: xử lý lần lượt trong khóa, lỗi thì báo người dùng qua bot.
  * Chỉ tạo trigger khi có hàng chờ, nên không tốn hạn mức chạy nền lúc vắng.
  */
@@ -16,10 +16,12 @@ function ensureQueueSheet_() {
 }
 
 function enqueueWrite_(action, ctx, data) {
-  ensureQueueSheet_();
-  const q = insert_(QUEUE_SHEET, { q_id: newId_('Q'), action: action, zalo_id: ctx.zaloId, data: JSON.stringify(data || {}), status: 'queued' });
+  const q = withAppendLock_(20000, () => {
+    ensureQueueSheet_();
+    return insert_(QUEUE_SHEET, { q_id: newId_('Q'), action: action, zalo_id: ctx.zaloId, data: JSON.stringify(data || {}), status: 'queued' });
+  });
   scheduleDrain_(30);
-  return { queued: true, q_id: q.q_id, message: 'Đã ghi nhận, CLB đang xử lý (khoảng 1 phút).' };
+  return { queued: true, q_id: q.q_id, message: 'Đã ghi nhận. Máy chủ đang đông, CLB sẽ xử lý trong vài phút.' };
 }
 
 function scheduleDrain_(seconds) {
@@ -63,8 +65,9 @@ function jobDrainQueue() {
         if (!e.apiCode) console.error('jobDrainQueue', q.q_id, e && e.stack);
       }
     }
-    // dọn lệnh đã xong quá 1 ngày
-    deleteRows_(QUEUE_SHEET, r => r.status === 'done' && r.done_at && Date.now() - new Date(String(r.done_at)).getTime() > 86400000);
+    // dọn lệnh đã xong quá 1 ngày (trong khóa thêm dòng để không lệch dòng với lượt đang thêm)
+    try { withAppendLock_(10000, () => deleteRows_(QUEUE_SHEET, r => r.status === 'done' && r.done_at && Date.now() - new Date(String(r.done_at)).getTime() > 86400000)); }
+    catch (e) { /* để lần sau */ }
   } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
   if (left) scheduleDrain_(10);
 }
