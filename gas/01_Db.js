@@ -135,7 +135,7 @@ function putHeaders_(name, headers) {
 
 /** Thêm một dòng. Không cần đọc cả tab.
  * Lưu ý: appendRow KHÔNG an toàn khi nhiều lượt chạy cùng lúc (thử tải 13/12: 50 lượt cùng thêm thì mất dòng),
- * nên mọi lệnh thêm dòng phải nằm trong khóa: khóa chung (lệnh ghi) hoặc withAppendLock_ (hàng chờ). */
+ * nên mọi lệnh thêm dòng phải nằm trong khóa chung (lệnh ghi, job). Hàng chờ dùng Script Properties (17_Queue). */
 function insert_(name, obj) {
   const t = _tableCache[name] || null;
   const headers = headers_(name);
@@ -229,17 +229,6 @@ function setCfg_(key, value) {
 }
 
 function secret_(key) { return PropertiesService.getScriptProperties().getProperty(key) || ''; }
-
-/**
- * Khóa riêng cho các lệnh chỉ thêm dòng nhanh (phiên đăng nhập, hàng chờ ghi): tách khỏi khóa chung để không phải
- * xếp sau các lệnh ghi dài. Web app chạy bằng một tài khoản (chủ CLB) nên khóa người dùng có tác dụng như một khóa chung thứ hai.
- * Trả về kết quả fn, hoặc ném SERVER_BUSY nếu chờ quá ms.
- */
-function withAppendLock_(ms, fn) {
-  const lock = LockService.getUserLock();
-  if (!lock.tryLock(ms)) throw apiError_('SERVER_BUSY', 'Hệ thống đang bận, vui lòng thử lại');
-  try { const r = fn(); SpreadsheetApp.flush(); return r; } finally { lock.releaseLock(); }
-}
 
 function log_(actor, action, target, detail) {
   try {

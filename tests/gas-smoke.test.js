@@ -70,7 +70,7 @@ const sandbox = {
     getActiveSpreadsheet: () => mainSS, openById: id => { if (id === 'SS_MAIN') return mainSS; throw new Error('not found'); },
     create: n => makeSpreadsheet('SS_' + n), flush() {}, getUi: () => ({}), getActiveSheet: () => null,
   },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; }, getProperties: () => Object.assign({}, props), getKeys: () => Object.keys(props) }) },
   CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = String(v); }, remove: k => delete cacheStore[k], removeAll: ks => ks.forEach(k => delete cacheStore[k]),
     getAll: ks => { const o = {}; ks.forEach(k => { if (cacheStore[k] !== undefined) o[k] = cacheStore[k]; }); return o; },
     putAll: (o) => { Object.keys(o).forEach(k => { cacheStore[k] = String(o[k]); }); } }) },

@@ -143,6 +143,7 @@ function safeReply_(chatId, text) { try { sendBotMessage_(chatId, text); } catch
 
 /** Job 15 phút: gửi tối đa 100 tin đang chờ, lỗi thử lại tối đa 3 lần. */
 function jobSendNotifications() {
+  try { drainQueue_(); } catch (e) { console.error('drainQueue_ từ job thông báo', e); } // phòng khi trigger hàng chờ trễ
   const pending = filter_('Notifications', n => n.status === 'queued').slice(0, 100);
   pending.forEach(n => {
     const ch = channelOf_(n.member_code);
