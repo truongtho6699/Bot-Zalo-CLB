@@ -156,7 +156,8 @@ img, video { max-width: 100%; }
 .menu-item, .pcard, .btn { -webkit-tap-highlight-color: transparent; cursor: pointer; }
 
 /* 11/12: nút nhỏ không gãy chữ, ô nhập co giãn trong hàng */
-.btn.sm { flex-shrink: 0; white-space: nowrap; min-width: 64px; }
+.btn.sm { max-width: 100%; }
+.row > .btn.sm, .btn-row > .btn.sm, .contact-row > .btn { flex-shrink: 0; white-space: nowrap; min-width: 64px; }
 .row > .input, .row > select.input, .row > .select { flex: 1; min-width: 0; }
 .thumb.empty { flex-direction: column; justify-content: center; gap: 8px; color: var(--brand-700); }
 .contact-row { display: flex; gap: 8px; margin: 8px 0; }

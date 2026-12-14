@@ -55,7 +55,7 @@ export default function Register() {
       </Field>
       <label className="check-row" style={{ margin: '6px 0 12px' }}>
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
-        <span>Tôi đồng ý để {meta?.club_name || 'CLB'} lưu và dùng thông tin trên để liên hệ tư vấn. Tôi có thể yêu cầu xóa bất kỳ lúc nào.</span>
+        <span>Tôi đồng ý để {meta?.club_name || 'CLB'} lưu và dùng thông tin trên để liên hệ tư vấn. Tôi có thể yêu cầu xóa bất kỳ lúc nào. <a onClick={e => { e.preventDefault(); navigate('/terms'); }} href="#" style={{ color: 'var(--brand-500)' }}>Xem chính sách</a></span>
       </label>
       <Btn busy={busy} onClick={submit}>Gửi đăng ký</Btn>
     </Screen>

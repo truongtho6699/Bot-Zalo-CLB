@@ -6,21 +6,25 @@ import { Btn, Screen, useAction } from '../components/ui';
 
 /** Điều khoản, chính sách dữ liệu, đồng ý xử lý dữ liệu nhạy cảm (NĐ 356/2025). Nội dung đầy đủ do CLB cung cấp. */
 export default function Terms() {
-  const { meta, refresh } = useSession();
+  const { meta, refresh, account } = useSession();
+  // Ai cũng đọc được (khách, hội viên); chỉ hội viên chưa đồng ý mới thấy phần xác nhận
+  const needAccept = !!account?.member_code && !account?.terms_ok;
   const navigate = useNavigate();
   const { busy, run } = useAction();
   const [c1, setC1] = useState(false);
   const [c2, setC2] = useState(false);
   const [c3, setC3] = useState(false);
-  const club = meta?.club_name || 'CLB';
+  const club = 'CLB ' + (meta?.club_name || 'Góc Kết Nối');
   async function accept() {
     const r = await run(() => api('consent.accept', { docs: ['terms', 'privacy', 'sensitive_data'] }));
     if (r) { await refresh(); navigate('/profile/edit', { replace: true }); }
   }
   return (
-    <Screen title="Điều khoản và dữ liệu">
+    <Screen title="Điều khoản và chính sách">
       <div className="card stack" style={{ fontSize: 14, lineHeight: 1.5 }}>
-        <b>Điều khoản sử dụng (phiên bản {meta?.terms_version})</b>
+        <b style={{ fontSize: 15 }}>Điều khoản sử dụng và Chính sách quyền riêng tư của Mini App Góc Kết Nối</b>
+        <div className="small">Đơn vị vận hành: {club} (Zalo OA “Góc Kết Nối Yêu Thương”). Phiên bản {meta?.terms_version}. Liên hệ: mục Tôi › Liên hệ CLB qua Zalo.</div>
+        <b style={{ marginTop: 8 }}>Điều khoản sử dụng</b>
         <div>• Thông tin hồ sơ phải đúng sự thật; CLB có quyền từ chối hoặc khóa hồ sơ sai lệch.</div>
         <div>• Không chia sẻ số điện thoại, đường link hoặc tài khoản mạng xã hội trong lời nhắn trước khi kết nối.</div>
         <div>• Không chụp, lưu hay phát tán ảnh và thông tin của hội viên khác. Ảnh gốc có dấu mã người xem.</div>
@@ -31,13 +35,18 @@ export default function Terms() {
         <div>• Bạn có thể xem, sửa, tải lại hoặc xóa dữ liệu bất cứ lúc nào trong mục Tôi. Yêu cầu xóa được thực hiện trong 20 ngày.</div>
         <b style={{ marginTop: 8 }}>Dữ liệu nhạy cảm</b>
         <div>• Tình trạng hôn nhân, tôn giáo (nếu bạn khai) là dữ liệu nhạy cảm, chỉ dùng để tính mức phù hợp.</div>
+        <b style={{ marginTop: 8 }}>Quyền truy cập trên Zalo</b>
+        <div>• Mini App không xin quyền nào khi bạn vừa mở. Số điện thoại do bạn tự nhập; camera hoặc thư viện ảnh chỉ mở khi bạn bấm chọn ảnh.</div>
+        <div>• CLB không bán hay chia sẻ dữ liệu của bạn cho bên thứ ba. Thông báo được gửi qua Zalo Bot của CLB chỉ khi bạn tự bật.</div>
       </div>
+      {needAccept && <>
       <div className="stack" style={{ margin: '14px 0', fontSize: 14 }}>
         <label className="check-row"><input type="checkbox" checked={c1} onChange={e => setC1(e.target.checked)} /> Tôi đồng ý điều khoản sử dụng</label>
         <label className="check-row"><input type="checkbox" checked={c2} onChange={e => setC2(e.target.checked)} /> Tôi đồng ý chính sách dữ liệu cá nhân</label>
         <label className="check-row"><input type="checkbox" checked={c3} onChange={e => setC3(e.target.checked)} /> Tôi đồng ý xử lý dữ liệu nhạy cảm nêu trên</label>
       </div>
       <Btn busy={busy} disabled={!c1 || !c2 || !c3} onClick={accept}>Đồng ý và tiếp tục</Btn>
+      </>}
     </Screen>
   );
 }
