@@ -51,7 +51,7 @@ export default function Me() {
         {isMember && <Item icon="zi-user-circle" text="Tài khoản và hồ sơ" sub="Xem, sửa thông tin; quản lý dữ liệu" to="/account" />}
         {isMember && <Item icon="zi-notif" text="Thông báo qua Zalo" sub={account.notify === 'active' ? 'Đang bật' : 'Chưa bật'} to="/notify" />}
         {!isMember && <Item icon="zi-add-user" text="Đăng ký tham gia CLB" to="/register" />}
-        {!isMember && <Item icon="zi-key-solid" text="Nhập mã kích hoạt" to="/activate" />}
+        {!isMember && <Item icon="zi-key-solid" text="Kích hoạt hội viên" to="/activate" />}
         {isStaff && <Item icon="zi-admin" text="Quản trị CLB" to="/admin" />}
       </div>
 

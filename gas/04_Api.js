@@ -13,6 +13,7 @@ const ROUTES = {
   'auth.pin': { fn: apiAuthPin_, auth: 'login' },
   'auth.phone': { fn: apiAuthPhone_, auth: 'login', write: true },
   'auth.activate': { fn: apiAuthActivate_, auth: 'login', write: true },
+  'auth.activatePhone': { fn: apiAuthActivatePhone_, auth: 'login', write: true },
   'meta.catalogs': { fn: apiMetaCatalogs_, auth: 'none' },
   'meta.wards': { fn: apiMetaWards_, auth: 'none' },
   'lead.create': { fn: apiLeadCreate_, auth: 'login', write: true, queue: true },

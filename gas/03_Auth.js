@@ -219,6 +219,20 @@ function apiAuthActivate_(ctx, data) {
   return accountInfo_(ctx.zaloId, '', ctx.elevated);
 }
 
+/** auth.activatePhone: kích hoạt bằng số điện thoại Zalo (Zalo xác minh số), khớp với hồ sơ CLB đã tạo sẵn số đó
+ *  mà chưa gắn tài khoản Zalo nào. Dùng cho hội viên cũ và tài khoản kiểm duyệt của Zalo. */
+function apiAuthActivatePhone_(ctx, data) {
+  if (memberByZalo_(ctx.zaloId)) throw apiError_('VALIDATION', 'Tài khoản Zalo này đã gắn với một hồ sơ');
+  const phone = zaloPhone_(data.access_token, data.phone_token);
+  const same = r => normalizePhone_(String(r.phone || '').length === 9 ? '0' + r.phone : r.phone) === phone;
+  const m = find_('Members', r => same(r) && !r.zalo_id && !r.deleted_at);
+  if (!m) throw apiError_('NOT_FOUND', 'Số ' + phone + ' chưa có hồ sơ hội viên chờ kích hoạt. Vui lòng liên hệ CLB hoặc dùng mã kích hoạt.');
+  update_('Members', m, { zalo_id: ctx.zaloId, activated_at: nowIso_(), status: m.status || 'active' });
+  log_(ctx.zaloId, 'activate_phone', m.member_code, phone);
+  issueLinkCode_(m.member_code, ctx.zaloId);
+  return accountInfo_(ctx.zaloId, '', ctx.elevated);
+}
+
 /** Tạo mã kích hoạt cho một hồ sơ (dùng trong admin và menu Sheet). */
 function createActivationCode_(memberCode, days, createdBy) {
   let code;

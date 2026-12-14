@@ -31,7 +31,7 @@ function Welcome() {
           ? <div className="alert info">CLB đã nhận thông tin đăng ký của bạn và sẽ liên hệ qua Zalo sớm. Có thể cập nhật thông tin bên dưới.</div>
           : null}
         <Btn onClick={() => navigate('/register')}>{lead && lead !== 'none' ? 'Cập nhật thông tin đăng ký' : 'Đăng ký tham gia CLB'}</Btn>
-        <Btn kind="secondary" onClick={() => navigate('/activate')}>Tôi có mã kích hoạt</Btn>
+        <Btn kind="secondary" onClick={() => navigate('/activate')}>Tôi đã là hội viên CLB – kích hoạt</Btn>
         <Btn kind="ghost" onClick={() => navigate('/events')}>Xem sự kiện CLB đã tổ chức</Btn>
         {isStaff && <Btn kind="ghost" onClick={() => navigate('/admin')}>Vào trang quản trị</Btn>}
       </div>

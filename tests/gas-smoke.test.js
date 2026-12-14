@@ -191,6 +191,12 @@ step('Admin tạo 2 hội viên kèm mã kích hoạt; khách nhập mã', () =>
   ok('auth.activate', { code: ra.activation_code }, a);
   ok('auth.activate', { code: rb.activation_code }, b);
   assert.strictEqual(err('auth.activate', { code: ra.activation_code }, b), 'INVALID_CODE');
+  // Kích hoạt bằng số Zalo (mock trả 84912345678): khớp hồ sơ CLB tạo sẵn số 0912345678, chưa gắn Zalo
+  const rv = ok('auth.login', { user_id: '1000000099' }).session_token;
+  assert.strictEqual(err('auth.activatePhone', { access_token: 'x', phone_token: 'y' }, rv), 'NOT_FOUND');
+  const rr = ok('admin.member.create', { full_name: 'Kiểm duyệt Zalo', phone: '0912345678', gender: 'male', package_code: 'G6' }, owner);
+  assert.strictEqual(ok('auth.activatePhone', { access_token: 'x', phone_token: 'y' }, rv).member_code, String(rr.member_code));
+  assert.strictEqual(err('auth.activatePhone', { access_token: 'x', phone_token: 'y' }, rv), 'VALIDATION');
 });
 step('Phải đồng ý điều khoản trước khi lưu hồ sơ', () => {
   assert.strictEqual(err('profile.save', { profile: { display_name: 'An' } }, a), 'CONSENT_REQUIRED');
