@@ -155,10 +155,11 @@ function scoreOneWay_(criteria, target, neighbors) {
   return wsum ? (got / wsum) * 100 : 100;
 }
 
+/** Chỉ xét một chiều: a (người xem) quan tâm giới tính của b. Không đòi b cũng quan tâm giới tính của a,
+ *  để ai quan tâm Nữ thấy toàn bộ hội viên Nữ (và ngược lại), kể cả khi người kia đặt quan tâm khác. */
 function seekingOk_(a, b) {
   const sa = parseJson_(a.seeking_genders, []);
-  const sb = parseJson_(b.seeking_genders, []);
-  return sa.indexOf(b.gender) >= 0 && sb.indexOf(a.gender) >= 0;
+  return sa.indexOf(b.gender) >= 0;
 }
 
 /** Điểm cặp, null nếu không hợp. a,b là hồ sơ đã kèm .age và .criteria */

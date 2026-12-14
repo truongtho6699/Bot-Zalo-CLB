@@ -224,6 +224,11 @@ step('Admin duyệt hồ sơ; gợi ý tính lại', () => {
   assert.strictEqual(ok('match.list', { mode: 'search' }, a).items.length, 1, 'Tìm kiếm vẫn thấy Bình dù ngưỡng gợi ý quá cao');
   assert.strictEqual(ok('match.list', { mode: 'search', filters: { gender: 'male' } }, a).items.length, 0);
   G.setCfg_('match_threshold', '65');
+  // Giới tính chỉ xét một chiều: người quan tâm Nữ thấy mọi hồ sơ Nữ, kể cả người đó đặt quan tâm Nam
+  const sa = { seeking_genders: '["female"]', gender: 'female', criteria: {} };
+  const sb = { seeking_genders: '["male"]', gender: 'female', criteria: {} };
+  assert(G.pairScore_(sa, sb, {}) !== null, 'Quan tâm Nữ phải thấy hồ sơ Nữ');
+  assert.strictEqual(G.pairScore_(sb, sa, {}), null, 'Quan tâm Nam thì không thấy hồ sơ Nữ');
 });
 let inv;
 step('Gửi lời mời, nhận, chấp nhận → kết nối, lộ link Zalo', () => {

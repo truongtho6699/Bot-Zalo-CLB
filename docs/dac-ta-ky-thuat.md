@@ -217,7 +217,7 @@ Trước khi kết nối, người gửi và người nhận thấy nhau giống
 
 **Bước 1 – Lọc cứng** (loại ngay nếu vi phạm bất kỳ điều nào)
 
-- Giới tính của B nằm trong `seeking_genders` của A, **và** giới tính của A nằm trong `seeking_genders` của B.
+- Giới tính của B nằm trong `seeking_genders` của A (chỉ xét một chiều từ 14/12/2026: ai quan tâm Nữ thấy mọi hồ sơ Nữ đạt điều kiện, không cần B cũng quan tâm giới tính của A).
 - Cả hai đều còn hạn, hồ sơ `approved`, tài khoản không bị khóa hoặc xóa.
 - Hai người chưa kết nối, không chặn nhau, không có lời mời đang chờ giữa hai người. B đã đủ lượt kết nối thì bị loại khỏi gợi ý; A đã đủ lượt thì trang Gợi ý hiện thông báo hết lượt thay cho danh sách. B đã nhận đủ 4 lời mời hôm nay thì tạm ẩn khỏi gợi ý đến hết ngày.
 - Không trượt tiêu chí nào được đặt mức `required` (đạt một nửa cũng tính là trượt).
