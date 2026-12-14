@@ -36,7 +36,7 @@ export default function Terms() {
         <b style={{ marginTop: 8 }}>Dữ liệu nhạy cảm</b>
         <div>• Tình trạng hôn nhân, tôn giáo (nếu bạn khai) là dữ liệu nhạy cảm, chỉ dùng để tính mức phù hợp.</div>
         <b style={{ marginTop: 8 }}>Quyền truy cập trên Zalo</b>
-        <div>• Mini App không xin quyền nào khi bạn vừa mở. Số điện thoại do bạn tự nhập; camera hoặc thư viện ảnh chỉ mở khi bạn bấm chọn ảnh.</div>
+        <div>• Mini App không xin quyền nào khi bạn vừa mở. Số điện thoại Zalo chỉ được lấy khi bạn bấm chia sẻ (lúc đăng ký hoặc kích hoạt hội viên) và đồng ý trên Zalo; bạn cũng có thể tự nhập. Camera hoặc thư viện ảnh chỉ mở khi bạn bấm chọn ảnh.</div>
         <div>• CLB không bán hay chia sẻ dữ liệu của bạn cho bên thứ ba. Thông báo được gửi qua Zalo Bot của CLB chỉ khi bạn tự bật.</div>
       </div>
       {needAccept && <>
