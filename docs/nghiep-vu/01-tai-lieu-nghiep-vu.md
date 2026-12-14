@@ -15,7 +15,7 @@ CLB có ứng dụng riêng ngay trong Zalo. Hội viên chủ động cập nh�
 HỘI VIÊN → Đăng ký → Kích hoạt → Tạo hồ sơ → Chờ duyệt → Xem gợi ý → Gửi lời mời → Hai bên đồng ý → Liên hệ qua Zalo.
 
 ## Bước 1\. Tiếp nhận khách đăng ký
-* Khách: mở Mini App bằng đường dẫn hoặc mã QR; xem giới thiệu, giá gói và gửi thông tin đăng ký, ảnh.  
+* Khách: mở Mini App bằng đường dẫn hoặc mã QR; xem giới thiệu, tên các gói và gửi thông tin đăng ký, ảnh.  
   * *Bổ sung thêm nút khi tải ảnh lên cho phép member lựa chọn Công khai ảnh/Làm mờ Ảnh*  
     *\- làm mờ (mờ ít 30%)/hoặc show toàn bộ ảnh cho người dùng (đối tượng nữ).*  
 * CTV: tiếp nhận danh sách, liên hệ tư vấn và cập nhật tình trạng chăm sóc.  
@@ -113,7 +113,7 @@ Các khung trên là phác thảo bằng chữ, dữ liệu giả lập, chưa p
 * CTV: chăm sóc khách đăng ký, cập nhật trạng thái, duyệt hồ sơ được phân công; không tự nâng quyền hoặc khóa tài khoản.  
 * Admin: quản lý hội viên, gói, mã kích hoạt, gia hạn, kiểm duyệt và xử lý vi phạm.  
 * Owner: quản lý quyền Admin/CTV, cấu hình và tài khoản thuộc CLB.  
-* Báo cáo: hội viên mới/còn hạn/sắp hết hạn, khách đăng ký, tỷ lệ chuyển đổi, lời mời, kết nối và doanh thu thực thu theo xác nhận của CLB  
+* Báo cáo: hội viên mới/còn hạn/sắp hết hạn, khách đăng ký, tỷ lệ chuyển đổi, lời mời, kết nối (app không ghi giá hay doanh thu)  
 * Tạosự kiện thời gian,địađiểm … chi memberđăngký thamdự..
 
 ## Phác thảo 3 – Màn hình quản trị

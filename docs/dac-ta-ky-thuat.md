@@ -306,8 +306,8 @@ Dữ liệu nằm trong một file `CLB_Data`, khóa chính là `member_code` (s
 | `Sessions` | token\_hash, member\_code, created\_at, expires\_at | Chỉ lưu mã băm của token. Job hằng ngày dọn dòng hết hạn |
 | `ActivationCodes` | code, member\_code, expires\_at, used\_at, created\_by | Mã 6 ký tự, dùng một lần |
 | `Leads` | lead\_id, zalo\_id, phone, full\_name, need, package\_interest, photo\_file\_id (ảnh khách gửi khi đăng ký, chỉ CTV/admin xem), status (new/contacted/won/lost), assignee, note, created\_at | CTV cập nhật trạng thái |
-| `Packages` | package\_id, name, months, price\_vnd, active | Giá chỉ để hiển thị, không thanh toán trong app |
-| `Subscriptions` | sub\_id, member\_code, package\_id, start\_at, end\_at, amount\_vnd, created\_by, created\_at | Lịch sử kích hoạt và gia hạn, làm căn cứ cho thống kê doanh thu |
+| `Packages` | package\_code, name, days, active, note | Chỉ tên và thời hạn gói; app không hiển thị hay lưu giá (CLB tư vấn trực tiếp) |
+| `Subscriptions` | sub\_id, member\_code, package\_code, start\_at, expires\_at, granted\_by, created\_at | Lịch sử kích hoạt và gia hạn (không ghi số tiền) |
 | `Profiles` | member\_code, gender, seeking\_genders, birth\_date, province\_code, ward\_code, height\_cm, marital, has\_children, job\_group, job\_title, income\_tier, education\_tier, traits, bio (đoạn giới thiệu hiện trên thẻ gợi ý, tối đa 200 ký tự), photo\_visibility (blur/light/public), zalo\_phone, review\_status (draft/pending/approved/rejected), reject\_reason, reviewed\_by, reviewed\_at, updated\_at | Các cột nhiều giá trị lưu dạng JSON |
 | `Criteria` | member\_code, criteria\_json, free\_note, updated\_at | Xem ví dụ ở mục Thuật toán ghép đôi |
 | `Photos` | photo\_id, member\_code, position (1–5), original\_file\_id, blur\_file\_id, blur\_light\_file\_id, created\_at | `blur_file_id` và blur\_light\_file\_id chỉ có ở ảnh vị trí 1 |
@@ -419,7 +419,7 @@ Nội dung tin không chứa tên, ảnh hay SĐT, chỉ mã hồ sơ và link m
 
 File `CLB_Stats` đọc dữ liệu từ `CLB_Data` bằng `IMPORTRANGE` và dùng `QUERY`/pivot, không cần code. Các bảng cần có:
 
-- Member mới, gia hạn và doanh thu theo tháng (từ `Subscriptions`).
+- Member mới và gia hạn theo tháng (từ `Subscriptions`); không có báo cáo tiền.
 - Member đang còn hạn; danh sách sắp hết hạn trong 30 ngày.
 - Lời mời theo tháng và tỷ lệ đồng ý; số kết nối mới.
 - Lead theo trạng thái và theo CTV phụ trách; tỷ lệ chuyển thành member.

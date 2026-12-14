@@ -151,7 +151,7 @@ function apiMetaCatalogs_() {
   // Danh mục xã/phường có thể rất lớn – app tải riêng theo tỉnh nếu cần
   const out = {
     catalogs: cats,
-    packages: rows_('Packages').filter(p => bool_(p.active)).map(p => pick_(p, ['package_code', 'name', 'days', 'price', 'note'])),
+    packages: rows_('Packages').filter(p => bool_(p.active)).map(p => pick_(p, ['package_code', 'name', 'days'])),
     terms_version: cfg_('terms_version'),
     club_name: cfg_('club_name'),
     oa_id: cfg_('oa_id'),

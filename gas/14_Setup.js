@@ -57,9 +57,9 @@ function menuSetup() {
     if (!byKey_('Config', 'key', k)) insert_('Config', { key: k, value: DEFAULT_CONFIG[k][0], note: DEFAULT_CONFIG[k][1] });
   });
   if (!rows_('Packages').length) {
-    insert_('Packages', { package_code: 'G3', name: 'Gói 3 tháng', days: 90, price: 0, active: 'TRUE', note: 'Sửa giá theo CLB' });
-    insert_('Packages', { package_code: 'G6', name: 'Gói 6 tháng', days: 180, price: 0, active: 'TRUE', note: '' });
-    insert_('Packages', { package_code: 'G12', name: 'Gói 12 tháng', days: 365, price: 0, active: 'TRUE', note: '' });
+    insert_('Packages', { package_code: 'G3', name: 'Gói 3 tháng', days: 90, active: 'TRUE', note: '' });
+    insert_('Packages', { package_code: 'G6', name: 'Gói 6 tháng', days: 180, active: 'TRUE', note: '' });
+    insert_('Packages', { package_code: 'G12', name: 'Gói 12 tháng', days: 365, active: 'TRUE', note: '' });
   }
   if (!rows_('Catalogs').length) seedCatalogs_();
   seedNeighbors_();

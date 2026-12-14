@@ -17,7 +17,7 @@ export type Account = {
 export type CatalogItem = { code: string; label: string; parent: string };
 export type Meta = {
   catalogs: Record<string, CatalogItem[]>;
-  packages: { package_code: string; name: string; days: number; price: number; note: string }[];
+  packages: { package_code: string; name: string; days: number }[];
   terms_version: string; club_name: string; limits: Record<string, number>; [k: string]: any;
 };
 

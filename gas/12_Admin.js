@@ -129,7 +129,7 @@ function apiAdminMemberGrant_(ctx, data) {
   const expires = addDaysTo_(m.expires_at, Number(pkg.days));
   update_('Members', m, { package_code: pkg.package_code, expires_at: expires, status: m.status === 'locked' ? 'locked' : 'active' });
   insert_('Subscriptions', { sub_id: newId_('S'), member_code: m.member_code, package_code: pkg.package_code, start_at: nowIso_(), expires_at: expires,
-    amount: data.amount || pkg.price, granted_by: actor_(ctx) });
+    granted_by: actor_(ctx) });
   log_(actor_(ctx), 'grant', m.member_code, pkg.package_code);
   return { member_code: String(m.member_code), expires_at: expires };
 }

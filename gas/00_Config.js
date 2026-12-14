@@ -15,8 +15,8 @@ const SHEETS = {
   Photos: ['photo_id', 'member_code', 'position', 'original_file_id', 'blur_file_id', 'blur_light_file_id', 'created_at'],
   Leads: ['lead_id', 'zalo_id', 'phone', 'full_name', 'gender', 'province_code', 'need', 'package_interest',
     'photo_file_id', 'status', 'assignee', 'note', 'created_at', 'updated_at'],
-  Packages: ['package_code', 'name', 'days', 'price', 'active', 'note'],
-  Subscriptions: ['sub_id', 'member_code', 'package_code', 'start_at', 'expires_at', 'amount', 'granted_by', 'created_at'],
+  Packages: ['package_code', 'name', 'days', 'active', 'note'], // không lưu giá: CLB tư vấn trực tiếp
+  Subscriptions: ['sub_id', 'member_code', 'package_code', 'start_at', 'expires_at', 'granted_by', 'created_at'],
   ActivationCodes: ['code', 'member_code', 'expires_at', 'used_at', 'created_by', 'created_at'],
   Sessions: ['token_hash', 'zalo_id', 'member_code', 'created_at', 'expires_at'],
   Consents: ['member_code', 'doc_type', 'version', 'accepted_at'],

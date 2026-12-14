@@ -33,10 +33,6 @@ export const STATUS_LABEL: Record<string, string> = {
 export const INVITE_STATUS: Record<string, string> = {
   pending: 'Đang chờ', accepted: 'Đã kết nối', declined: 'Đã từ chối', expired: 'Hết hạn', cancelled: 'Đã hủy',
 };
-export function money(n: number | string) {
-  const v = Number(n) || 0;
-  return v ? v.toLocaleString('vi-VN') + 'đ' : 'Liên hệ';
-}
 
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 function parts(iso?: string) {

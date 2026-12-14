@@ -100,10 +100,8 @@ function jobBuildStats() {
   write('Hội viên mới theo tháng', ['Tháng', 'Nam', 'Nữ', 'Tổng'],
     Object.keys(months).sort().reverse().map(k => [k, months[k].male, months[k].female, months[k].male + months[k].female]));
 
-  // 6. Doanh thu theo tháng (từ Subscriptions do admin ghi)
-  const rev = {};
-  rows_('Subscriptions').forEach(s => { const k = String(s.created_at).slice(0, 7); rev[k] = (rev[k] || 0) + (Number(s.amount) || 0); });
-  write('Thực thu theo tháng', ['Tháng', 'Số tiền'], Object.keys(rev).sort().reverse().map(k => [k, rev[k]]));
+  // 6. (Bỏ báo cáo tiền: CLB không ghi giá/thu trong app) – xóa tab cũ nếu còn
+  if (st.getSheetByName('Thực thu theo tháng')) st.deleteSheet(st.getSheetByName('Thực thu theo tháng'));
 
   // 7. Sự kiện
   write('Sự kiện', ['Mã', 'Tên', 'Ngày', 'Trạng thái', 'Đăng ký', 'Có mặt'], rows_('Events').map(ev => {

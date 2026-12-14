@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { ACCOUNT_STATUS, dayOnly, GENDER_LABEL, money, ROLE_LABEL, STATUS_LABEL } from '../../lib/format';
+import { ACCOUNT_STATUS, dayOnly, GENDER_LABEL, ROLE_LABEL, STATUS_LABEL } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { Btn, ErrorBox, Field, Loading, Screen, SelectBox, TextInput, useAction, useLoad } from '../../components/ui';
 
@@ -48,7 +48,7 @@ export default function AdminMember() {
       {data.subscriptions?.length > 0 && (
         <>
           <div className="h2">Lịch sử gói</div>
-          <div className="card">{data.subscriptions.map((x: any) => <div key={x.sub_id} className="small">{dayOnly(x.start_at)} · {x.package_code} · {money(x.amount)} · đến {dayOnly(x.expires_at)}</div>)}</div>
+          <div className="card">{data.subscriptions.map((x: any) => <div key={x.sub_id} className="small">{dayOnly(x.start_at)} · {x.package_code} · đến {dayOnly(x.expires_at)}</div>)}</div>
         </>
       )}
       {isAdmin && (
