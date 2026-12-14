@@ -22,6 +22,7 @@ function onOpen() {
     .addItem('Cập nhật báo cáo ngay', 'jobBuildStats')
     .addItem('Tính lại toàn bộ gợi ý', 'menuRecomputeAll')
     .addItem('Cập nhật danh mục theo bản CLB chốt', 'menuUpdateCatalogs')
+    .addItem('Làm mới bộ đệm (sau khi sửa cột/xóa dòng trên Sheet)', 'menuClearCaches')
     .addToUi();
 }
 
@@ -32,6 +33,14 @@ function onEdit(e) {
   if (['Config', 'Packages', 'Catalogs', 'ProvinceNeighbors'].indexOf(name) >= 0) {
     CacheService.getScriptCache().remove('meta_catalogs');
   }
+}
+
+/** Xóa toàn bộ bộ đệm bảng, tiêu đề cột và danh mục: dùng sau khi thêm/xóa cột hoặc dòng trực tiếp trên Sheet. */
+function menuClearCaches() {
+  Object.keys(SHEETS).forEach(name => sharedTouch_(name));
+  CacheService.getScriptCache().remove('meta_catalogs');
+  try { toast_('Đã làm mới bộ đệm'); } catch (e) { /* chạy từ trình soạn thảo */ }
+  return 'ok';
 }
 
 function ui_() { return SpreadsheetApp.getUi(); }

@@ -55,7 +55,7 @@ const _touched = {};
 /** Xóa bộ đệm dùng chung của một tab (sau khi ghi). doPost gọi lại sau khi flush để chặn lượt đọc chen giữa. */
 function sharedTouch_(name) {
   _touched[name] = 1;
-  try { const c = CacheService.getScriptCache(); c.put('tg_' + name, String(Date.now()), SHARED_TTL + 60); c.remove('tv_' + name); } catch (e) { /* bỏ qua */ }
+  try { const c = CacheService.getScriptCache(); c.put('tg_' + name, String(Date.now()), SHARED_TTL + 60); c.removeAll(['tv_' + name, 'th_' + name]); } catch (e) { /* bỏ qua */ }
 }
 function sharedTouchAll_() { Object.keys(_touched).forEach(sharedTouch_); }
 
