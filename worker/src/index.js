@@ -19,6 +19,7 @@ export default {
       return Response.json({ ok: true, service: 'clb-bot-bridge', configured: !!(env.GAS_URL && env.BOT_FORWARD_KEY) });
     }
     if (url.pathname === '/setup') return setup(request, env, url);
+    if (url.pathname === '/zalo-miniapp') return miniappWebhook(request, env, ctx);
     if (request.method !== 'POST' || url.pathname !== '/zalo-bot') {
       return new Response('Not found', { status: 404 });
     }
@@ -36,6 +37,30 @@ export default {
     return Response.json({ ok: true });
   },
 };
+
+/**
+ * Webhook Mini App (Zalo gửi khi người dùng rút lại sự đồng ý và xóa dữ liệu: event user.revoke.consent).
+ * Chữ ký X-ZEvent-Signature = sha256(giá trị các trường theo tên A→Z nối lại + API Key Open APIs).
+ * Có MINIAPP_API_KEY thì kiểm chữ ký rồi chuyển sang Apps Script; chưa có thì trả 200 nhưng không xử lý.
+ */
+async function miniappWebhook(request, env, ctx) {
+  if (request.method !== 'POST') return Response.json({ ok: true, service: 'clb-miniapp-webhook' });
+  let data;
+  try { data = await request.json(); } catch (e) { return Response.json({ ok: true }); }
+  if (!env.MINIAPP_API_KEY) { console.log('Webhook Mini App: chưa đặt MINIAPP_API_KEY, bỏ qua', data && data.event); return Response.json({ ok: true }); }
+  const sig = (request.headers.get('X-ZEvent-Signature') || '').toLowerCase();
+  if (!sig || !timingSafeEqual(sig, await zeventSignature(data, env.MINIAPP_API_KEY))) return new Response('Forbidden', { status: 403 });
+  console.log('Webhook Mini App:', data.event);
+  ctx.waitUntil(forwardBody(env, { action: 'miniapp.webhook', key: env.BOT_FORWARD_KEY, event: data }));
+  return Response.json({ ok: true });
+}
+
+export async function zeventSignature(data, apiKey) {
+  let content = '';
+  for (const k of Object.keys(data).sort()) { const v = data[k]; content += (v && typeof v === 'object') ? JSON.stringify(v) : v; }
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content + apiKey));
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 /** Chuỗi bí mật của webhook: BOT_SECRET_TOKEN nếu có, không thì HMAC từ BOT_FORWARD_KEY. */
 export async function webhookSecret(env) {
@@ -92,7 +117,11 @@ function page(body, status = 200) {
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 async function forward(env, update) {
-  const body = JSON.stringify({ action: 'bot.webhook', key: env.BOT_FORWARD_KEY, update });
+  return forwardBody(env, { action: 'bot.webhook', key: env.BOT_FORWARD_KEY, update });
+}
+
+async function forwardBody(env, payload) {
+  const body = JSON.stringify(payload);
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       // Apps Script trả 302 sang googleusercontent; fetch tự theo redirect (POST → GET là đúng ý Apps Script).

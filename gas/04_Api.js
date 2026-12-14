@@ -81,6 +81,7 @@ function doPost(e) {
   try {
     req = parseJson_(e && e.postData && e.postData.contents, {});
     if (req.action === 'bot.webhook') return jsonOut_(handleBotWebhook_(req));
+    if (req.action === 'miniapp.webhook') return jsonOut_(handleMiniappWebhook_(req));
     const route = ROUTES[req.action];
     if (!route) throw apiError_('VALIDATION', 'Không có action ' + req.action);
     _sharedRead = true; // cả lệnh ghi cũng đọc bộ đệm; tab vừa ghi trong 90 giây luôn đọc thẳng Sheet (xem 01_Db)

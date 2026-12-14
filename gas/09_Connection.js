@@ -85,3 +85,28 @@ function purgeMember_(code, actor) {
   if (m.member_code) update_('Members', m, { zalo_id: '', full_name: '', phone: '', status: 'deleted', deleted_at: nowIso_() });
   log_(actor, 'account.purge', code, '');
 }
+
+/**
+ * Webhook Mini App (qua Worker, đã kiểm chữ ký Zalo): người dùng rút lại sự đồng ý và yêu cầu xóa dữ liệu.
+ * Xóa hồ sơ hội viên (như tự xóa tài khoản) và mọi đăng ký khách gắn với Zalo ID đó.
+ */
+function handleMiniappWebhook_(req) {
+  if (!req.key || req.key !== secret_('BOT_FORWARD_KEY')) return { ok: false, error: 'forbidden' };
+  const ev = req.event || {};
+  if (ev.event !== 'user.revoke.consent' || !ev.userId) return { ok: true, ignored: ev.event || '' };
+  const zid = String(ev.userId);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('busy'); // Worker thử lại một lần
+  try {
+    const m = memberByZalo_(zid);
+    if (m) purgeMember_(m.member_code, 'zalo:revoke');
+    const leads = filter_('Leads', l => String(l.zalo_id) === zid);
+    leads.forEach(l => trashFile_(l.photo_file_id));
+    deleteRows_('Leads', l => String(l.zalo_id) === zid);
+    deleteRows_('Consents', c => String(c.member_code) === 'lead:' + zid);
+    deleteRows_('Sessions', r => String(r.zalo_id) === zid);
+    log_('zalo', 'revoke_consent', m ? m.member_code : '', 'leads=' + leads.length);
+    SpreadsheetApp.flush(); sharedTouchAll_();
+    return { ok: true, member: !!m, leads: leads.length };
+  } finally { lock.releaseLock(); }
+}

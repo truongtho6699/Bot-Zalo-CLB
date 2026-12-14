@@ -31,3 +31,24 @@ const r = await worker.fetch(new Request('https://w.example/setup', { method: 'P
 assert.equal(r.status, 200);
 assert.deepEqual(calls[1], { u: 'https://bot-api.zaloplatforms.com/bot123456:abcDEF_ghi/setWebhook', body: { url: 'https://w.example/zalo-bot', secret_token: s2 } });
 console.log('Worker: kiểm tra secret tự sinh và /setup đạt');
+
+// Webhook Mini App: kiểm chữ ký sha256(giá trị A→Z + API key), chuyển sang Apps Script
+import { zeventSignature } from './src/index.js';
+{
+  const fw = [];
+  globalThis.fetch = async (u, init) => { fw.push(JSON.parse(init.body)); return new Response('{"ok":true}'); };
+  const env3 = { GAS_URL: env.GAS_URL, BOT_FORWARD_KEY: 'fwd', MINIAPP_API_KEY: 'k1' };
+  const ev = { event: 'user.revoke.consent', appId: '1', userId: '42', timestamp: 1670553442564 };
+  const w = [];
+  const mk = (sig, e = env3) => worker.fetch(new Request('https://w.example/zalo-miniapp', { method: 'POST', headers: sig ? { 'X-ZEvent-Signature': sig } : {}, body: JSON.stringify(ev) }), e, { waitUntil: p => w.push(p) });
+  const good = await zeventSignature(ev, 'k1');
+  const { createHash } = await import('node:crypto');
+  assert.equal(good, createHash('sha256').update('1user.revoke.consent16705534425644' + '2' + 'k1').digest('hex'));
+  assert.equal((await mk('sai')).status, 403);
+  assert.equal((await mk(good)).status, 200);
+  await Promise.all(w);
+  assert.deepEqual(fw[0], { action: 'miniapp.webhook', key: 'fwd', event: ev });
+  assert.equal((await mk('', { GAS_URL: env.GAS_URL, BOT_FORWARD_KEY: 'fwd' })).status, 200); // chưa có key: 200, không chuyển
+  assert.equal(fw.length, 1);
+  console.log('Webhook Mini App: 5 kiểm tra đạt');
+}

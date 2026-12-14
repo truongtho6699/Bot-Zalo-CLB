@@ -374,4 +374,17 @@ step('Xóa tài khoản: cần xác nhận XOA', () => {
   ok('account.delete', { confirm: 'XOA' }, b);
   assert(!G.rows_('Profiles').some(p => String(p.member_code) === codeB));
 });
+step('Zalo báo người dùng rút đồng ý: xóa hồ sơ hội viên và đăng ký khách', () => {
+  const post = body => JSON.parse(G.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
+  assert.strictEqual(post({ action: 'miniapp.webhook', key: 'sai', event: {} }).error, 'forbidden');
+  assert(G.rows_('Leads').some(l => String(l.zalo_id) === '1000000004'), 'khách có đăng ký');
+  const r = post({ action: 'miniapp.webhook', key: 'fwd', event: { event: 'user.revoke.consent', appId: '1', userId: '1000000004', timestamp: 1 } });
+  assert(r.ok && r.leads >= 1, JSON.stringify(r));
+  G.invalidate_('Leads');
+  assert(!G.rows_('Leads').some(l => String(l.zalo_id) === '1000000004'), 'đã xóa đăng ký khách');
+  const r2 = post({ action: 'miniapp.webhook', key: 'fwd', event: { event: 'user.revoke.consent', appId: '1', userId: '1000000002', timestamp: 1 } });
+  assert(r2.member, JSON.stringify(r2));
+  G.invalidate_('Profiles');
+  assert(!G.rows_('Profiles').some(p => String(p.member_code) === codeA), 'đã xóa hồ sơ An');
+});
 console.log('\n' + passed + ' bước đạt.');

@@ -6,3 +6,4 @@ compatibility_date = "2025-11-01"
 #   npx wrangler secret put BOT_SECRET_TOKEN
 #   npx wrangler secret put GAS_URL
 #   npx wrangler secret put BOT_FORWARD_KEY
+#   npx wrangler secret put MINIAPP_API_KEY   (API Key ở Zalo Mini App → Open APIS; dùng cho webhook /zalo-miniapp)
