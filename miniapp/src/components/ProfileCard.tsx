@@ -3,7 +3,7 @@ import { GENDER_LABEL } from '../lib/format';
 import { useSession } from '../lib/session';
 
 export type Card = {
-  member_code: string; age: number | null; birth_year: number | null; gender: string; province_code: string; ward_code: string;
+  member_code: string; age: number | null; birth_year: number | null; gender: string; province_code: string; ward_code: string; ward_label?: string;
   job_group: string; bio: string; photo_mode: 'blur' | 'light' | 'public'; photo_url: string; same_province: boolean; score?: number;
 };
 
@@ -21,7 +21,7 @@ export function ProfileCard({ card, onClick, footer }: { card: Card; onClick?: (
           </div>}
       <div className="bd">
         <div className="t">#{card.member_code} · {card.age ?? '?'} tuổi</div>
-        <div className="small">{GENDER_LABEL[card.gender] || ''} · {label('province', card.province_code) || 'Chưa rõ nơi ở'}</div>
+        <div className="small">{GENDER_LABEL[card.gender] || ''} · {card.ward_label || label('province', card.province_code) || 'Chưa rõ nơi ở'}</div>
         {card.job_group && <div className="small">{label('job_group', card.job_group)}</div>}
         {card.bio && <div className="bio">{card.bio}</div>}
         {card.score !== undefined && <div className="small">Hợp {card.score}%</div>}

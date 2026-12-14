@@ -49,7 +49,7 @@ export default function Invites() {
             <div style={{ flex: 1 }}>
               <div className="row"><b>#{inv.card.member_code} · {inv.card.age} tuổi</b><span className="spacer" />
                 <span className={'badge ' + (inv.status === 'accepted' ? 'ok' : inv.status === 'pending' ? 'warn' : 'gray')}>{INVITE_STATUS[inv.status] || inv.status}</span></div>
-              <div className="small">{label('province', inv.card.province_code)} · {dateVn(inv.created_at)}</div>
+              <div className="small">{inv.card.ward_label || label('province', inv.card.province_code)} · {dateVn(inv.created_at)}</div>
               {inv.message && <div style={{ marginTop: 6, fontSize: 14, whiteSpace: 'pre-wrap' }}>“{inv.message}”</div>}
               {inv.status === 'pending' && <div className="small" style={{ marginTop: 4 }}>Hạn trả lời: {timeLeft(inv.expires_at)}</div>}
             </div>

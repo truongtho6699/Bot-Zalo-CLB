@@ -31,7 +31,7 @@ export default function Connections() {
             <div className="avatar" style={{ backgroundImage: c.card?.photo_url ? `url(${c.card.photo_url})` : undefined }} />
             <div style={{ flex: 1 }}>
               <b>{c.display_name || '#' + c.member_code}</b>
-              <div className="small">#{c.member_code} · {c.card?.age} tuổi · {label('province', c.card?.province_code || '')}</div>
+              <div className="small">#{c.member_code} · {c.card?.age} tuổi · {c.card?.ward_label || label('province', c.card?.province_code || '')}</div>
               <div className="small">Kết nối {dayOnly(c.created_at)}</div>
             </div>
             <span className={'badge ' + (c.status === 'active' ? 'ok' : 'gray')}>{c.status === 'active' ? 'Đang kết nối' : 'Đã kết thúc'}</span>

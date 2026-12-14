@@ -268,6 +268,7 @@ function cardOf_(p, score, viewerProfile) {
     gender: p.gender,
     province_code: String(p.province_code || ''),
     ward_code: String(p.ward_code || ''),
+    ward_label: wardLabel_(p.ward_code),
     job_group: p.job_group || '',
     bio: p.bio || '',
     photo_mode: mode,

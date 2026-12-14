@@ -67,7 +67,7 @@ export default function CardDetail() {
             <div className="kv">
               <span>Tuổi</span><span>{card.age} ({card.birth_year})</span>
               <span>Giới tính</span><span>{GENDER_LABEL[card.gender]}</span>
-              <span>Nơi sống</span><span>{label('province', card.province_code)} {card.ward_code ? '· ' + label('ward', card.ward_code) : ''}</span>
+              <span>Nơi sống</span><span>{label('province', card.province_code)} {card.ward_code ? '· ' + (card.ward_label || label('ward', card.ward_code)) : ''}</span>
               {card.job_group && <><span>Nghề nghiệp</span><span>{label('job_group', card.job_group)}</span></>}
             </div>
             {card.bio && <div style={{ marginTop: 10, whiteSpace: 'pre-wrap' }}>{card.bio}</div>}
