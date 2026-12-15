@@ -83,7 +83,7 @@ export async function pickCompressed(maxSide = 1080): Promise<string | null> {
 }
 
 /** Phủ watermark lặp chéo lên ảnh gốc: tên CLB, mã người xem, ngày giờ. */
-export async function watermark(dataUrl: string, viewerCode: string, clubName = 'Góc Kết Nối'): Promise<string> {
+export async function watermark(dataUrl: string, viewerCode: string, clubName = 'Góc Kết Nối Yêu Thương'): Promise<string> {
   const img = await loadImage(dataUrl);
   const c = canvasOf(img.naturalWidth, img.naturalHeight);
   const ctx = c.getContext('2d')!;

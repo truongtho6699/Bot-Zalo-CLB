@@ -56,8 +56,8 @@ function Gate() {
   if (!ready) {
     return (
       <div className="splash" role="status" aria-live="polite">
-        <img src={logo} alt="Góc Kết Nối" />
-        <div>Đang mở Góc Kết Nối…</div>
+        <img src={logo} alt="Góc Kết Nối Yêu Thương" />
+        <div>Đang mở Góc Kết Nối Yêu Thương…</div>
         <div className="dots"><i /><i /><i /></div>
       </div>
     );
@@ -65,7 +65,7 @@ function Gate() {
   if (error) {
     return (
       <div className="splash">
-        <img src={logo} alt="Góc Kết Nối" style={{ width: 120, height: 120 }} />
+        <img src={logo} alt="Góc Kết Nối Yêu Thương" style={{ width: 120, height: 120 }} />
         <div className="alert danger" style={{ margin: '0 24px' }}>{error}</div>
         <div style={{ width: 'calc(100% - 48px)' }}><Btn onClick={relogin}>Thử lại</Btn></div>
         <div className="small" style={{ padding: '0 24px', textAlign: 'center' }}>Vẫn không vào được? Nhắn CLB qua Zalo để được hỗ trợ.</div>

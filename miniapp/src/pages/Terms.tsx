@@ -14,7 +14,7 @@ export default function Terms() {
   const [c1, setC1] = useState(false);
   const [c2, setC2] = useState(false);
   const [c3, setC3] = useState(false);
-  const club = 'CLB ' + (meta?.club_name || 'Góc Kết Nối');
+  const club = 'CLB ' + (meta?.club_name || 'Góc Kết Nối Yêu Thương');
   async function accept() {
     const r = await run(() => api('consent.accept', { docs: ['terms', 'privacy', 'sensitive_data'] }));
     if (r) { await refresh(); navigate('/profile/edit', { replace: true }); }
@@ -22,8 +22,8 @@ export default function Terms() {
   return (
     <Screen title="Điều khoản và chính sách">
       <div className="card stack" style={{ fontSize: 14, lineHeight: 1.5 }}>
-        <b style={{ fontSize: 15 }}>Điều khoản sử dụng và Chính sách quyền riêng tư của Mini App Góc Kết Nối</b>
-        <div className="small">Đơn vị vận hành: {club} (Zalo OA “Góc Kết Nối Yêu Thương”). Phiên bản {meta?.terms_version}. Liên hệ: mục Tôi › Liên hệ CLB qua Zalo.</div>
+        <b style={{ fontSize: 15 }}>Điều khoản sử dụng và Chính sách quyền riêng tư của Mini App Góc Kết Nối Yêu Thương</b>
+        <div className="small">Đơn vị vận hành: Hộ kinh doanh Kết Nối Yêu Thương ({club}, Zalo OA “Góc Kết Nối Yêu Thương”). Phiên bản {meta?.terms_version}. Liên hệ: mục Tôi › Liên hệ CLB qua Zalo.</div>
         <b style={{ marginTop: 8 }}>Điều khoản sử dụng</b>
         <div>• Thông tin hồ sơ phải đúng sự thật; CLB có quyền từ chối hoặc khóa hồ sơ sai lệch.</div>
         <div>• Không chia sẻ số điện thoại, đường link hoặc tài khoản mạng xã hội trong lời nhắn trước khi kết nối.</div>

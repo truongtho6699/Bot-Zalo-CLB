@@ -18,10 +18,10 @@ function Welcome() {
   const navigate = useNavigate();
   const lead = account?.lead_status;
   return (
-    <Screen title={meta?.club_name || 'Góc Kết Nối'} back={false} nav>
+    <Screen title={meta?.club_name || 'Góc Kết Nối Yêu Thương'} back={false} nav>
       <div className="hero">
         <img className="hero-logo" src={logo} alt="" />
-        <div className="h1">Chào mừng đến {meta?.club_name || 'Góc Kết Nối'}</div>
+        <div className="h1">Chào mừng đến {meta?.club_name || 'Góc Kết Nối Yêu Thương'}</div>
         <div className="muted" style={{ marginTop: 6 }}>
           Nơi kết nối những người nghiêm túc tìm hiểu để tiến tới hôn nhân. Hồ sơ được CLB xác minh, ảnh được làm mờ để bảo vệ bạn.
         </div>

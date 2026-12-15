@@ -57,7 +57,7 @@ export default function Me() {
 
       <div className="card" style={{ marginTop: 12 }}>
         <Item icon="zi-chat" text="Liên hệ CLB qua Zalo" sub="Nhắn tin với Zalo OA của CLB" onClick={contactOA} />
-        <Item icon="zi-home" text="Thêm Góc Kết Nối ra màn hình chính" sub="Mở app nhanh, không cần tìm trong Zalo" onClick={() => setGuide(true)} />
+        <Item icon="zi-home" text="Thêm Góc Kết Nối Yêu Thương ra màn hình chính" sub="Mở app nhanh, không cần tìm trong Zalo" onClick={() => setGuide(true)} />
         <Item icon="zi-note" text="Điều khoản và chính sách dữ liệu" to="/terms" />
       </div>
 
@@ -66,8 +66,8 @@ export default function Me() {
           <Btn onClick={addShortcut}>Tạo lối tắt ngay</Btn>
           <div className="small">Zalo sẽ hiện hướng dẫn xác nhận. Nếu nút không hoạt động:</div>
           <div className="card stack">
-            <div><b>Android</b><div className="small">Mở Góc Kết Nối → bấm dấu ··· ở góc trên phải → chọn <b>Thêm vào màn hình chính</b> → <b>Thêm</b>.</div></div>
-            <div><b>iPhone</b><div className="small">Mở Góc Kết Nối → bấm dấu ··· ở góc trên phải → chọn <b>Thêm vào màn hình chính</b>, làm theo hướng dẫn Zalo hiện ra. Cần Zalo bản mới.</div></div>
+            <div><b>Android</b><div className="small">Mở Góc Kết Nối Yêu Thương → bấm dấu ··· ở góc trên phải → chọn <b>Thêm vào màn hình chính</b> → <b>Thêm</b>.</div></div>
+            <div><b>iPhone</b><div className="small">Mở Góc Kết Nối Yêu Thương → bấm dấu ··· ở góc trên phải → chọn <b>Thêm vào màn hình chính</b>, làm theo hướng dẫn Zalo hiện ra. Cần Zalo bản mới.</div></div>
           </div>
         </div>
       </Sheet>
