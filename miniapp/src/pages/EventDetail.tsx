@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { api, errorText } from '../lib/api';
 import { useSession } from '../lib/session';
 import { dateVn, eventWhen, mapsUrl, seatsText } from '../lib/format';
-import { Btn, ErrorBox, Loading, Screen, useAction, useLoad } from '../components/ui';
+import { Btn, ErrorBox, Loading, Screen, readCache, useAction, useLoad } from '../components/ui';
 import { Ev } from './Events';
 
 export default function EventDetail() {
@@ -12,7 +12,7 @@ export default function EventDetail() {
   const { busy, toast } = useAction();
   const { account } = useSession();
   // Hiện ngay từ danh sách sự kiện đã lưu, cập nhật chi tiết sau
-  const seed = (() => { try { const c = JSON.parse(localStorage.getItem('gkn_c_events:' + (account?.member_code || 'guest')) || 'null'); return c ? [...(c.upcoming || []), ...(c.past || [])].find((e: any) => e.event_id === id) : null; } catch (e) { return null; } })();
+  const seed = (() => { try { const c = readCache('events:' + (account?.member_code || 'guest')); return c ? [...(c.upcoming || []), ...(c.past || [])].find((e: any) => e.event_id === id) : null; } catch (e) { return null; } })();
   const { data: ev0, setData, loading, error, reload } = useLoad(() => api<Ev>('event.get', { event_id: id }), [id], 'event:' + id);
   const ev = ev0 || seed;
   /** Đăng ký/hủy: đổi trạng thái trên màn ngay, máy chủ xử lý ngầm; lỗi thì trả lại như cũ. */

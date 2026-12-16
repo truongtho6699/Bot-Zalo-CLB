@@ -62,9 +62,9 @@ export default function AdminEventEdit() {
       )}
       {!isNew && data && (
         <>
-          <div className="h2">Người đăng ký ({data.items.filter((r: any) => r.status !== 'cancelled').length})</div>
+          <div className="h2">Người đăng ký ({(data.items || []).filter((r: any) => r.status !== 'cancelled').length})</div>
           <div className="card">
-            {data.items.map((r: any) => (
+            {(data.items || []).map((r: any) => (
               <div key={r.member_code} className="list-item">
                 <div style={{ flex: 1 }}><b>#{r.member_code} · {r.full_name}</b><div className="small">{r.phone} · {r.status}</div></div>
                 {r.status !== 'cancelled' && (
@@ -72,7 +72,7 @@ export default function AdminEventEdit() {
                 )}
               </div>
             ))}
-            {!data.items.length && <div className="muted">Chưa có ai đăng ký.</div>}
+            {!(data.items || []).length && <div className="muted">Chưa có ai đăng ký.</div>}
           </div>
         </>
       )}

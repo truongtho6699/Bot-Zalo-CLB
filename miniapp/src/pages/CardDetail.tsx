@@ -5,7 +5,7 @@ import { api, errorText } from '../lib/api';
 import { watermark } from '../lib/image';
 import { GENDER_LABEL, messageViolation } from '../lib/format';
 import { useSession } from '../lib/session';
-import { Btn, Field, Screen, TextArea, useAction, writeCache } from '../components/ui';
+import { Btn, Field, Screen, TextArea, useAction, readCache, writeCache } from '../components/ui';
 import { Card } from '../components/ProfileCard';
 
 /** Xem thẻ gợi ý, gửi lời mời kèm lời nhắn, chặn hoặc báo cáo. */
@@ -31,7 +31,7 @@ export default function CardDetail() {
     ['suggest', 'search'].forEach(m => {
       try {
         const key = 'match:' + m + ':' + account?.member_code;
-        const c = JSON.parse(localStorage.getItem('gkn_c_' + key) || 'null');
+        const c = readCache(key);
         if (c && c.items) { c.items = c.items.filter((x: any) => String(x.member_code) !== String(code)); writeCache(key, c); }
       } catch (e) { /* bỏ qua */ }
     });

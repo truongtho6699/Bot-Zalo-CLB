@@ -111,6 +111,7 @@ function Discover() {
   const [kw, setKw] = useState('');
   const { data, loading, error, reload } = useLoad(() => api<{ items: Card[]; total: number; page: number; quota: any; limit_reached?: boolean }>('match.list', { filters, page, mode }), [filters, page, mode],
     page === 1 && !Object.values(filters).some(Boolean) ? 'match:' + mode + ':' + account?.member_code : undefined);
+  const items: Card[] = Array.isArray(data?.items) ? data!.items : [];
   const switchMode = (m: 'suggest' | 'search') => { setMode(m); setPage(1); };
   const left = daysLeft(account?.expires_at);
   const nActive = Object.values(filters).filter(Boolean).length;
@@ -133,19 +134,19 @@ function Discover() {
       <div className="row" style={{ marginBottom: 12 }}>
         <Btn small kind="secondary" onClick={() => { setDraft(filters); setOpen(true); }}><Icon icon="zi-filter" size={18} /> Bộ lọc{nActive ? ` (${nActive})` : ''}</Btn>
         <span className="spacer" />
-        {data && <span className="small">{data.total} hồ sơ</span>}
+        {data && <span className="small">{Number(data.total) || 0} hồ sơ</span>}
       </div>
       {loading && !data && <Skeleton kind="cards" count={4} />}
       {error && <ErrorBox text={error} onRetry={reload} />}
       {data?.limit_reached && <div className="alert">Bạn đã dùng hết lượt kết nối của gói. Liên hệ CLB nếu muốn thêm lượt.</div>}
-      {data && !data.items.length && !data.limit_reached && (nActive
+      {data && !items.length && !data.limit_reached && (nActive
         ? <Empty text={mode === 'suggest' ? 'Không có gợi ý khớp bộ lọc. Thử tìm trong toàn bộ hội viên.' : 'Không có hồ sơ khớp bộ lọc.'}
             action={mode === 'suggest' ? 'Tìm với bộ lọc này' : 'Xóa bộ lọc'} onAction={() => { if (mode === 'suggest') switchMode('search'); else { setFilters({}); setDraft({}); setKw(''); setPage(1); } }} />
         : mode === 'suggest'
           ? <Empty text="Chưa có gợi ý đủ hợp tiêu chí của bạn. CLB cập nhật gợi ý mỗi đêm; trong lúc chờ, bạn có thể tự tìm trong toàn bộ hội viên." action="Tìm kiếm tự do" onAction={() => switchMode('search')} />
           : <Empty text="Chưa có hội viên nào đã duyệt hồ sơ. Bạn quay lại sau nhé." />)}
       <div className="grid2">
-        {data?.items.map(c => <ProfileCard key={c.member_code} card={c} onClick={() => navigate('/card/' + c.member_code, { state: { card: c } })} />)}
+        {items.map(c => <ProfileCard key={c.member_code} card={c} onClick={() => navigate('/card/' + c.member_code, { state: { card: c } })} />)}
       </div>
       {data && data.total > 20 && (
         <div className="btn-row" style={{ marginTop: 14 }}>

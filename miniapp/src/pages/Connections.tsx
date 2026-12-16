@@ -13,6 +13,7 @@ export default function Connections() {
   const navigate = useNavigate();
   const { data, loading, error, reload } = useLoad(() => account?.member_code ? api<{ items: Conn[]; quota: any }>('conn.list') : Promise.resolve(null), [], 'conn:' + account?.member_code);
   if (!account?.member_code) return <Screen title="Kết nối" back={false} nav><Empty text="Chỉ hội viên mới có kết nối." /></Screen>;
+  const items: Conn[] = Array.isArray(data?.items) ? data!.items : [];
   const q = data?.quota;
   return (
     <Screen title="Kết nối của tôi" back={false} nav>
@@ -24,9 +25,9 @@ export default function Connections() {
       )}
       {loading && !data && <Skeleton />}
       {error && <ErrorBox text={error} onRetry={reload} />}
-      {data && !data.items.length && <Empty text="Chưa có kết nối. Gửi lời mời từ trang Gợi ý nhé." action="Xem gợi ý" onAction={() => navigate('/')} />}
-      {data && data.items.length > 0 && <div className="card">
-        {data?.items.map(c => (
+      {data && !items.length && <Empty text="Chưa có kết nối. Gửi lời mời từ trang Gợi ý nhé." action="Xem gợi ý" onAction={() => navigate('/')} />}
+      {items.length > 0 && <div className="card">
+        {items.map(c => (
           <div key={c.conn_id} className="list-item" onClick={() => c.status === 'active' && navigate('/connection/' + c.member_code)}>
             <div className="avatar" style={{ backgroundImage: c.card?.photo_url ? `url(${c.card.photo_url})` : undefined }} />
             <div style={{ flex: 1 }}>

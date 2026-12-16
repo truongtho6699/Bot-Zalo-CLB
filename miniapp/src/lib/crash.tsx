@@ -7,7 +7,8 @@ import { nativeStorage } from 'zmp-sdk/apis';
 
 export function clearLocalData() {
   try { nativeStorage.removeItem('gkn_session_v1'); } catch (e) { /* bỏ qua */ }
-  try { Object.keys(localStorage).filter(k => k.indexOf('gkn_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { /* bỏ qua */ }
+  try { localStorage.clear(); } catch (e) { /* bỏ qua */ }
+  try { sessionStorage.clear(); } catch (e) { /* bỏ qua */ }
 }
 
 let shown = false;

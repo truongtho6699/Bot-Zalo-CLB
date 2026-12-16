@@ -212,10 +212,14 @@ export function useAction() {
   return { busy, run, toast };
 }
 
-const readCache = (k: string) => { try { const r = localStorage.getItem('gkn_c_' + k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
-export const writeCache = (k: string, v: any) => { try { localStorage.setItem('gkn_c_' + k, JSON.stringify(v)); } catch (e) { /* bộ nhớ đầy: bỏ qua */ } };
+/** Bản lưu tạm có số phiên bản: dữ liệu của bản app cũ hoặc bị hỏng thì bỏ qua. */
+const CACHE_V = 2;
+export const readCache = (k: string) => { try { const r = localStorage.getItem('gkn_c_' + k); const v = r ? JSON.parse(r) : null; return v && v.v === CACHE_V && v.d && typeof v.d === 'object' ? v.d : null; } catch (e) { return null; } };
+export const writeCache = (k: string, v: any) => { try { localStorage.setItem('gkn_c_' + k, JSON.stringify({ v: CACHE_V, d: v })); } catch (e) { /* bộ nhớ đầy: bỏ qua */ } };
 /** Xóa dữ liệu đã lưu tạm trên máy (khi đổi tài khoản, xóa tài khoản). */
-export function clearCache() { try { Object.keys(localStorage).filter(k => k.indexOf('gkn_c_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { /* bỏ qua */ } }
+export function clearCache() {
+  try { const ks: string[] = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('gkn_c_') === 0) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (e) { /* bỏ qua */ }
+}
 
 /**
  * Tải dữ liệu khi mở trang; reload() để tải lại.
