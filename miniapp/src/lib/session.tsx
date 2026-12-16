@@ -36,10 +36,17 @@ const SessionContext = createContext<Ctx>(null as any);
 const KEY = 'gkn_session_v1';
 const META_TTL = 6 * 3600 * 1000;
 type Saved = { token: string; account: Account; meta: Meta | null; metaAt: number };
-function loadSaved(): Saved | null {
+function readSaved(): Saved | null {
   try { const raw = nativeStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) {
     try { const raw = window.localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e2) { return null; }
   }
+}
+/** Dữ liệu lưu từ bản cũ hoặc bị hỏng thì bỏ, để app không lỗi khi mở. */
+function loadSaved(): Saved | null {
+  const v = readSaved();
+  if (!v || typeof v !== 'object' || typeof v.token !== 'string' || !v.account || typeof v.account !== 'object') return null;
+  if (v.meta && (typeof v.meta !== 'object' || !v.meta.catalogs || typeof v.meta.catalogs !== 'object')) v.meta = null;
+  return v;
 }
 function save(v: Saved | null) {
   const raw = v ? JSON.stringify(v) : '';
