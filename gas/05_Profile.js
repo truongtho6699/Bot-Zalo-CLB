@@ -93,6 +93,7 @@ function apiProfileSave_(ctx, data) {
     if (!photosOf_(ctx.code).some(x => Number(x.position) === 1)) throw apiError_('VALIDATION', 'Cần ít nhất 1 ảnh chính thấy rõ mặt');
     if (p.review_status === 'draft' || p.review_status === 'rejected') update_('Profiles', p, { review_status: 'pending', reject_reason: '' });
   }
+  autoApproveIfListed_(ctx.code);
   if (p.review_status === 'approved') queueRecompute_(ctx.code);
   return apiProfileMe_(ctx);
 }
@@ -121,4 +122,20 @@ function queueRecompute_(code) {
   const list = parseJson_(cache.get('recompute_queue'), []);
   if (list.indexOf(String(code)) < 0) list.push(String(code));
   cache.put('recompute_queue', JSON.stringify(list.slice(-500)), 21600);
+}
+
+/**
+ * Hồ sơ của mã hội viên trong Config auto_approve_members (VD tài khoản kiểm duyệt của Zalo)
+ * được duyệt ngay khi gửi, không chờ admin.
+ */
+function autoApproveIfListed_(code) {
+  const list = String(cfg_('auto_approve_members') || '').split(/[\s,;]+/).filter(Boolean);
+  if (list.indexOf(String(code)) < 0) return false;
+  const p = profileOf_(code);
+  if (!p || p.review_status !== 'pending') return false;
+  update_('Profiles', p, { review_status: 'approved', reject_reason: '', reviewed_by: 'auto', reviewed_at: nowIso_() });
+  p.review_status = 'approved';
+  queueRecompute_(code);
+  log_('auto', 'review', code, 'approve');
+  return true;
 }

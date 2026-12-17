@@ -45,6 +45,7 @@ const DEFAULT_CONFIG = {
   terms_version: ['1', 'Tăng số này khi đổi điều khoản; member phải đồng ý lại'],
   match_threshold: ['65', 'Điểm gợi ý tối thiểu (0–100)'],
   invites_per_day: ['4', 'Số lời mời được gửi mỗi ngày'],
+  auto_approve_members: ['', 'Mã hội viên được duyệt hồ sơ tự động, cách nhau dấu phẩy (VD tài khoản kiểm duyệt Zalo)'],
   invites_received_per_day: ['4', 'Số lời mời được nhận mỗi ngày'],
   max_connections_lifetime_male: ['4', 'Kết nối được chấp thuận trọn đời – nam'],
   max_connections_lifetime_female: ['10', 'Kết nối được chấp thuận trọn đời – nữ'],

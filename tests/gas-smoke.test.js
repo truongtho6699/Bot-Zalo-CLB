@@ -374,6 +374,15 @@ step('Xóa tài khoản: cần xác nhận XOA', () => {
   ok('account.delete', { confirm: 'XOA' }, b);
   assert(!G.rows_('Profiles').some(p => String(p.member_code) === codeB));
 });
+step('Tài khoản kiểm duyệt trong auto_approve_members: hồ sơ được duyệt ngay khi gửi', () => {
+  const rv = ok('admin.member.create', { full_name: 'Kiểm duyệt 9', phone: '0900000009', gender: 'male', package_code: 'G6' }, owner);
+  const t = ok('auth.login', { user_id: '1000000077' }).session_token;
+  ok('auth.activate', { code: rv.activation_code }, t);
+  ok('consent.accept', {}, t);
+  G.setCfg_('auto_approve_members', '4, ' + rv.member_code);
+  assert.strictEqual(fillProfile(t, 'male', 'female', 'Kiểm duyệt', '1990-01-01').profile.review_status, 'approved');
+  G.setCfg_('auto_approve_members', '');
+});
 step('Zalo báo người dùng rút đồng ý: xóa hồ sơ hội viên và đăng ký khách', () => {
   const post = body => JSON.parse(G.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
   assert.strictEqual(post({ action: 'miniapp.webhook', key: 'sai', event: {} }).error, 'forbidden');
