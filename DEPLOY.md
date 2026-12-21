@@ -82,8 +82,8 @@ Menu **2. Cài job định kỳ** (chạy một lần). Cài 9 job. Tài khoản
 
 | Job | Lịch | Việc |
 |---|---|---|
-| `jobSendNotifications` | 15 phút | Gửi tin Zalo Bot trong hàng đợi (nhắc hạn, sự kiện) và gửi lại tin lỗi. Tin lời mời, kết nối, duyệt hồ sơ được gửi ngay khi xảy ra |
-| `jobRecomputeQueue` | 10 phút | Tính gợi ý cho hồ sơ vừa duyệt/sửa |
+| `jobSendNotifications` | 15 phút | Gửi tin Zalo Bot trong hàng đợi (nhắc hạn, sự kiện) và gửi lại tin lỗi. Tin lời mời, kết nối được gửi ngay khi xảy ra |
+| `jobRecomputeQueue` | 10 phút | Tính gợi ý cho hồ sơ vừa hoàn thiện/sửa |
 | `jobExpireInvitations` | mỗi giờ | Lời mời quá 5 ngày → hết hạn; nhắc lời mời còn 24 giờ |
 | `jobMemberships` | 00:30 | Nhắc gia hạn trước 7 và 1 ngày; đóng lời mời của gói hết hạn |
 | `jobRecomputeSuggestions` | 01:00 | Tính lại gợi ý cho toàn bộ hội viên; chưa xong thì tự hẹn lượt tiếp sau 1 phút (`jobRecomputeContinue`) |
@@ -149,8 +149,8 @@ Chạy thử trên máy: `npm run dev` (ngoài Zalo sẽ không có access token
    CTV/admin: đặt cột `role` trong tab Members, rồi chọn dòng đó và dùng menu **Đặt PIN quản trị cho CTV/admin đang chọn**.
 
 > **Vì sao cần PIN:** Zalo chặn API xác minh người dùng khi gọi từ IP ngoài Việt Nam (lỗi -501), mà máy chủ Google Apps Script đặt ở nước ngoài. App vì vậy gửi ID Zalo lấy trên máy (`getUserID`). Hội viên vẫn phải kích hoạt bằng mã một lần; vai trò quản trị phải thêm PIN. Khi có máy chủ chuyển tiếp ở Việt Nam, đặt `zalo_verify = TRUE` trong Config để xác minh qua Zalo. Nút "Lấy số từ Zalo" cũng bị chặn vì lý do này, nên người dùng nhập số tay.
-3. **Hội viên thử**: Quản trị → Hội viên → *Tạo hội viên và mã kích hoạt* → dùng Zalo khác nhập mã → đồng ý điều khoản → hoàn thiện hồ sơ, tải ảnh chính → gửi duyệt.
-4. **Duyệt**: Quản trị → Duyệt hồ sơ. Sau tối đa 10 phút (job tính gợi ý) hội viên thấy gợi ý.
+3. **Hội viên thử**: Quản trị → Hội viên → *Tạo hội viên và mã kích hoạt* → dùng Zalo khác nhập mã → đồng ý điều khoản → hoàn thiện hồ sơ, tải ảnh chính → Lưu hồ sơ.
+4. **Hồ sơ tự hoàn thiện**: sau khi lưu đủ trường bắt buộc và ảnh chính, hội viên không cần chờ Admin. Sau tối đa 10 phút job tính gợi ý cập nhật dữ liệu.
 5. **Lời mời**: gửi lời mời kèm lời nhắn có số điện thoại → phải bị chặn. Gửi lời nhắn bình thường → bên kia đồng ý → mở hồ sơ đầy đủ, ảnh gốc có watermark mã người xem, nút Nhắn Zalo.
 6. **Thông báo**: Tôi → Thông báo qua Zalo → lấy mã → gửi mã cho bot → bot xác nhận.
 7. **Sự kiện**: tạo sự kiện mở đăng ký → hội viên còn hạn đăng ký được; Zalo chưa là hội viên chỉ thấy mục *Đã diễn ra*.

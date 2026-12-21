@@ -8,8 +8,6 @@ function onOpen() {
     .addItem('2. Cài job định kỳ', 'menuInstallTriggers')
     .addItem('3. Đặt khóa bí mật (Zalo, Bot)', 'menuSetSecrets')
     .addSeparator()
-    .addItem('Duyệt hồ sơ đang chọn (tab Profiles)', 'menuApproveSelected')
-    .addItem('Từ chối hồ sơ đang chọn (tab Profiles)', 'menuRejectSelected')
     .addItem('Nâng khách đang chọn lên hội viên (tab Leads)', 'menuGrantLead')
     .addItem('Gia hạn hội viên đang chọn (tab Members)', 'menuGrantMember')
     .addItem('Tạo mã kích hoạt cho hội viên đang chọn (tab Members)', 'menuActivationCode')
@@ -112,18 +110,6 @@ function sheetCtx_() {
   return { code: '', zaloId: 'sheet:' + email, role: ROLE.OWNER, member: null };
 }
 
-function menuApproveSelected() {
-  const p = selectedRecord_('Profiles');
-  apiAdminReviewDecide_(sheetCtx_(), { member_code: p.member_code, approve: true });
-  toast_('Đã duyệt hồ sơ #' + p.member_code);
-}
-function menuRejectSelected() {
-  const p = selectedRecord_('Profiles');
-  const r = ui_().prompt('Lý do từ chối hồ sơ #' + p.member_code, ui_().ButtonSet.OK_CANCEL);
-  if (r.getSelectedButton() !== ui_().Button.OK) return;
-  apiAdminReviewDecide_(sheetCtx_(), { member_code: p.member_code, approve: false, reason: r.getResponseText() });
-  toast_('Đã gửi yêu cầu sửa cho #' + p.member_code);
-}
 function askPackage_() {
   const list = rows_('Packages').filter(p => bool_(p.active)).map(p => p.package_code + ' (' + p.name + ')').join(', ');
   const r = ui_().prompt('Mã gói', 'Các gói: ' + list, ui_().ButtonSet.OK_CANCEL);

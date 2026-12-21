@@ -3,8 +3,6 @@
 const PROFILE_FIELDS = ['display_name', 'gender', 'seeking_genders', 'birth_date', 'province_code', 'ward_code',
   'height_cm', 'marital', 'has_children', 'job_group', 'job_title', 'income_tier', 'education_tier', 'traits',
   'religion', 'smoking', 'drinking', 'relocate', 'want_kids', 'bio', 'photo_visibility', 'zalo_phone'];
-/** Sửa các trường này khi hồ sơ đã duyệt thì phải duyệt lại. */
-const REVIEW_FIELDS = ['display_name', 'birth_date', 'gender'];
 const GENDERS = ['male', 'female'];
 const PHOTO_MODES = ['blur', 'light', 'public'];
 const LEVELS = ['required', 'important', 'nice', 'none'];
@@ -49,13 +47,12 @@ function apiProfileSave_(ctx, data) {
   const patch = {};
   PROFILE_FIELDS.forEach(f => { if (input[f] !== undefined) patch[f] = input[f]; });
 
-  if (patch.gender !== undefined && GENDERS.indexOf(patch.gender) < 0) throw apiError_('VALIDATION', 'Giới tính chỉ có Nam hoặc Nữ');
+  if (patch.gender !== undefined && patch.gender !== '' && GENDERS.indexOf(patch.gender) < 0) throw apiError_('VALIDATION', 'Giới tính chỉ có Nam hoặc Nữ');
   if (patch.seeking_genders !== undefined) {
     const sg = (Array.isArray(patch.seeking_genders) ? patch.seeking_genders : [patch.seeking_genders]).filter(g => GENDERS.indexOf(g) >= 0);
-    if (!sg.length) throw apiError_('VALIDATION', 'Chọn giới tính muốn làm quen');
     patch.seeking_genders = JSON.stringify(sg);
   }
-  if (patch.birth_date !== undefined) {
+  if (patch.birth_date !== undefined && patch.birth_date !== '') {
     const age = ageFrom_(patch.birth_date);
     if (age === null) throw apiError_('VALIDATION', 'Ngày sinh không hợp lệ');
     if (age < 18) throw apiError_('VALIDATION', 'Hội viên phải từ đủ 18 tuổi');
@@ -67,7 +64,7 @@ function apiProfileSave_(ctx, data) {
     const bad = messageViolation_(patch.bio);
     if (bad) throw apiError_('MESSAGE_REJECTED', 'Đoạn giới thiệu không được chứa ' + bad);
   }
-  if (patch.zalo_phone !== undefined) {
+  if (patch.zalo_phone !== undefined && patch.zalo_phone !== '') {
     const ph = normalizePhone_(patch.zalo_phone);
     if (!ph) throw apiError_('VALIDATION', 'Số điện thoại Zalo không hợp lệ');
     patch.zalo_phone = ph;
@@ -79,22 +76,16 @@ function apiProfileSave_(ctx, data) {
   if (!p) {
     p = insert_('Profiles', Object.assign({ member_code: ctx.code, review_status: 'draft', photo_visibility: 'blur' }, patch));
   } else {
-    const needReview = p.review_status === 'approved' && REVIEW_FIELDS.some(f => patch[f] !== undefined && String(patch[f]) !== String(p[f]));
-    if (needReview) { patch.review_status = 'pending'; patch.reject_reason = ''; }
     update_('Profiles', p, patch);
   }
   if (patch.gender) update_('Members', ctx.member, { gender: patch.gender });
 
   if (data.criteria) saveCriteria_(ctx.code, data.criteria);
 
-  if (data.submit) {
-    const missing = ['display_name', 'gender', 'seeking_genders', 'birth_date', 'province_code', 'zalo_phone'].filter(f => !p[f]);
-    if (missing.length) throw apiError_('VALIDATION', 'Còn thiếu thông tin: ' + missing.join(', '));
-    if (!photosOf_(ctx.code).some(x => Number(x.position) === 1)) throw apiError_('VALIDATION', 'Cần ít nhất 1 ảnh chính thấy rõ mặt');
-    if (p.review_status === 'draft' || p.review_status === 'rejected') update_('Profiles', p, { review_status: 'pending', reject_reason: '' });
-  }
-  autoApproveIfListed_(ctx.code);
-  if (p.review_status === 'approved') queueRecompute_(ctx.code);
+  // submit của các bản Mini App cũ vẫn được hỗ trợ; mọi hội viên dùng cùng quy tắc.
+  const missing = profileMissing_(p, photosOf_(ctx.code));
+  refreshProfileCompletion_(ctx.code, p, missing);
+  if (data.submit && missing.length) throw apiError_('VALIDATION', 'Còn thiếu hoặc chưa hợp lệ: ' + missing.join(', '));
   return apiProfileMe_(ctx);
 }
 
@@ -124,18 +115,32 @@ function queueRecompute_(code) {
   cache.put('recompute_queue', JSON.stringify(list.slice(-500)), 21600);
 }
 
-/**
- * Hồ sơ của mã hội viên trong Config auto_approve_members (VD tài khoản kiểm duyệt của Zalo)
- * được duyệt ngay khi gửi, không chờ admin.
- */
-function autoApproveIfListed_(code) {
-  const list = String(cfg_('auto_approve_members') || '').split(/[\s,;]+/).filter(Boolean);
-  if (list.indexOf(String(code)) < 0) return false;
-  const p = profileOf_(code);
-  if (!p || p.review_status !== 'pending') return false;
-  update_('Profiles', p, { review_status: 'approved', reject_reason: '', reviewed_by: 'auto', reviewed_at: nowIso_() });
-  p.review_status = 'approved';
+/** Kiểm tra điều kiện hoàn thiện để tự sử dụng, không xác minh danh tính/ảnh. */
+function profileMissing_(p, photos) {
+  const missing = [];
+  if (!String(p.display_name || '').trim()) missing.push('Tên hiển thị');
+  if (GENDERS.indexOf(p.gender) < 0) missing.push('Giới tính');
+  const sg = parseJson_(p.seeking_genders, []);
+  if (!Array.isArray(sg) || !sg.some(g => GENDERS.indexOf(g) >= 0)) missing.push('Giới tính muốn làm quen');
+  const age = ageFrom_(p.birth_date);
+  if (age === null || age < 18) missing.push('Ngày sinh (từ đủ 18 tuổi)');
+  if (!p.province_code) missing.push('Tỉnh/thành');
+  if (!normalizePhone_(p.zalo_phone)) missing.push('Số Zalo');
+  if (!photos.some(x => Number(x.position) === 1 && x.original_file_id)) missing.push('Ảnh chính');
+  if (p.bio && (String(p.bio).length > 200 || messageViolation_(String(p.bio)))) missing.push('Giới thiệu hợp lệ');
+  return missing;
+}
+/** Giữ approved làm mã tương thích API cũ: nghĩa mới là đủ thông tin, không phải Admin duyệt. */
+function refreshProfileCompletion_(code, profile, missing) {
+  const p = profile || profileOf_(code);
+  if (!p) return 'none';
+  const problems = missing || profileMissing_(p, photosOf_(code));
+  const next = problems.length ? 'draft' : 'approved';
+  if (p.review_status !== next) {
+    update_('Profiles', p, { review_status: next, reject_reason: '' });
+    log_(code, 'profile.completion', code, next);
+  }
+  // Hàng đợi làm mới cả khi chuyển sang bản nháp để loại khỏi gợi ý.
   queueRecompute_(code);
-  log_('auto', 'review', code, 'approve');
-  return true;
+  return next;
 }
