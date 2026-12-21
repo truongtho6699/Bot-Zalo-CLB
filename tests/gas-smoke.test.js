@@ -208,18 +208,19 @@ function fillProfile(tok, gender, seeking, name, birth) {
     zalo_phone: '0911111111', height_cm: 170, marital: 'single', bio: 'Thích đọc sách, đi bộ', photo_visibility: 'blur' },
   criteria: { age: { level: 'important', min: 25, max: 40 }, province: { level: 'nice', values: ['P01'] } }, submit: true }, tok);
 }
-step('Hồ sơ: chặn dưới 18 tuổi, chặn số điện thoại trong giới thiệu, gửi duyệt', () => {
+step('Hồ sơ: chặn dưới 18 tuổi, chặn số điện thoại trong giới thiệu, tự hoàn thiện', () => {
   assert.strictEqual(err('profile.save', { profile: { birth_date: '2015-01-01' } }, a), 'VALIDATION');
   assert.strictEqual(err('profile.save', { profile: { bio: 'gọi em 0912345678 nhé' } }, a), 'MESSAGE_REJECTED');
-  assert.strictEqual(fillProfile(a, 'male', 'female', 'An', '1992-05-10').profile.review_status, 'pending');
-  assert.strictEqual(fillProfile(b, 'female', 'male', 'Bình', '1994-08-20').profile.review_status, 'pending');
+  assert.strictEqual(ok('profile.save', { profile: { display_name: 'An' } }, a).profile.review_status, 'draft');
   assert.strictEqual(err('invite.send', { to: codeB }, a), 'PROFILE_NOT_APPROVED');
+  assert.strictEqual(fillProfile(a, 'male', 'female', 'An', '1992-05-10').profile.review_status, 'approved');
+  assert.strictEqual(fillProfile(b, 'female', 'male', 'Bình', '1994-08-20').profile.review_status, 'approved');
+  assert.strictEqual(ok('profile.save', {profile:{display_name:'An cập nhật'}}, a).profile.review_status, 'approved');
+  assert.strictEqual(ok('photo.upload', { position: 1, original: IMG, blur: IMG, blur_light: IMG }, a).profile_status, 'approved');
 });
-step('Admin duyệt hồ sơ; gợi ý tính lại', () => {
-  const list = ok('admin.review.list', {}, owner);
-  assert.strictEqual(list.length, 2);
-  ok('admin.review.decide', { member_code: codeA, approve: true }, owner);
-  ok('admin.review.decide', { member_code: codeB, approve: true }, owner);
+step('API duyệt hồ sơ đã bỏ; gợi ý tính lại', () => {
+  assert.strictEqual(err('admin.review.list', {}, owner), 'VALIDATION');
+  assert.strictEqual(err('admin.review.decide', { member_code: codeA, approve: true }, owner), 'VALIDATION');
   G.jobRecomputeQueue();
   const m = ok('match.list', {}, a);
   assert(m.items.length === 1 && String(m.items[0].member_code) === codeB, 'An phải thấy Bình: ' + JSON.stringify(m));
@@ -307,9 +308,10 @@ step('Thông báo qua Zalo Bot: liên kết bằng mã (chỉ chat riêng), gử
 });
 step('Thông báo quan trọng gửi ngay, không chờ job', () => {
   const before = sentBot.length;
-  ok('admin.review.decide', { member_code: codeA, approve: true }, owner);
-  assert.strictEqual(sentBot.length, before + 1, 'Tin duyệt hồ sơ phải gửi ngay');
-  assert(G.rows_('Notifications').some(n => n.type === 'review_approved' && n.status === 'sent'));
+  resetRun();
+  vm.runInContext('queueNotify_(' + JSON.stringify(codeA) + ', "invite_new", {})', sandbox);
+  assert.strictEqual(sentBot.length, before + 1, 'Tin lời mời phải gửi ngay');
+  assert(G.rows_('Notifications').some(n => n.type === 'invite_new' && n.status === 'sent'));
 });
 step('Tính gợi ý cả đêm: ghi một lần, chạy tiếp được', () => {
   G.jobRecomputeSuggestions();
@@ -374,14 +376,12 @@ step('Xóa tài khoản: cần xác nhận XOA', () => {
   ok('account.delete', { confirm: 'XOA' }, b);
   assert(!G.rows_('Profiles').some(p => String(p.member_code) === codeB));
 });
-step('Tài khoản kiểm duyệt trong auto_approve_members: hồ sơ được duyệt ngay khi gửi', () => {
+step('Tất cả hội viên tự hoàn thiện, không cần cấu hình ngoại lệ', () => {
   const rv = ok('admin.member.create', { full_name: 'Kiểm duyệt 9', phone: '0900000009', gender: 'male', package_code: 'G6' }, owner);
   const t = ok('auth.login', { user_id: '1000000077' }).session_token;
   ok('auth.activate', { code: rv.activation_code }, t);
   ok('consent.accept', {}, t);
-  G.setCfg_('auto_approve_members', '4, ' + rv.member_code);
   assert.strictEqual(fillProfile(t, 'male', 'female', 'Kiểm duyệt', '1990-01-01').profile.review_status, 'approved');
-  G.setCfg_('auto_approve_members', '');
 });
 step('Zalo báo người dùng rút đồng ý: xóa hồ sơ hội viên và đăng ký khách', () => {
   const post = body => JSON.parse(G.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
