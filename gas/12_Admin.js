@@ -40,30 +40,6 @@ function apiAdminLeadUpdate_(ctx, data) {
   return { ok: true };
 }
 
-function apiAdminReviewList_() {
-  return filter_('Profiles', p => p.review_status === 'pending').map(p => {
-    const m = memberByCode_(p.member_code) || {};
-    return Object.assign(profileOut_(p), { full_name: m.full_name || '', phone: m.phone || '', age: ageFrom_(p.birth_date),
-      photos: photosOf_(p.member_code).map(photoOut_) });
-  });
-}
-
-function apiAdminReviewDecide_(ctx, data) {
-  const p = profileOf_(data.member_code);
-  if (!p) throw apiError_('VALIDATION', 'Không tìm thấy hồ sơ');
-  if (data.approve) {
-    update_('Profiles', p, { review_status: 'approved', reject_reason: '', reviewed_by: actor_(ctx), reviewed_at: nowIso_() });
-    queueRecompute_(p.member_code);
-    queueNotify_(p.member_code, 'review_approved', {});
-  } else {
-    if (!data.reason) throw apiError_('VALIDATION', 'Nhập lý do để hội viên sửa');
-    update_('Profiles', p, { review_status: 'rejected', reject_reason: String(data.reason).slice(0, 300), reviewed_by: actor_(ctx), reviewed_at: nowIso_() });
-    queueNotify_(p.member_code, 'review_rejected', { reason: data.reason });
-  }
-  log_(actor_(ctx), 'review', p.member_code, data.approve ? 'approve' : data.reason);
-  return { ok: true };
-}
-
 function apiAdminMemberSearch_(ctx, data) {
   const q = stripVn_(data.q || '').trim();
   const all = rows_('Members').slice();
@@ -260,7 +236,6 @@ function apiAdminSetBlur_(ctx, data) {
 function apiAdminSummary_(ctx) {
   const admin = [ROLE.ADMIN, ROLE.OWNER].indexOf(ctx.role) >= 0;
   return {
-    review: filter_('Profiles', p => p.review_status === 'pending').length,
     leads: filter_('Leads', l => l.status === 'new').length,
     reports: admin ? filter_('Reports', r => r.status === 'open').length : 0,
     blur: admin ? filter_('Photos', p => Number(p.position) === 1 && p.original_file_id && (!p.blur_file_id || !p.blur_light_file_id)).length : 0,

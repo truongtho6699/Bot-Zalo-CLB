@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'zmp-ui';
 import { getAccessToken, getPhoneNumber } from 'zmp-sdk/apis';
 import { api } from '../lib/api';
 import { pickPhoto } from '../lib/image';
@@ -36,8 +35,7 @@ const MIN_CRIT = [
 ];
 
 export default function ProfileEdit() {
-  const { meta, refresh } = useSession();
-  const navigate = useNavigate();
+  const { meta, refresh, account } = useSession();
   const { busy, run, toast } = useAction();
   const { data, loading, error, reload } = useLoad(() => api('profile.me'));
   const [tab, setTab] = useState<'info' | 'photos' | 'criteria'>('info');
@@ -69,7 +67,7 @@ export default function ProfileEdit() {
     setUploading(position);
     const r = await run(() => api('photo.upload', { position, original: img.original, blur: img.blur, blur_light: img.blurLight }), 'Đã tải ảnh');
     setUploading(0);
-    if (r) setPhotos((r as any).photos);
+    if (r) { setPhotos((r as any).photos); await refresh(); }
   }
   async function removeAt(position: number) {
     const r = await run(() => api('photo.delete', { position }));
@@ -82,14 +80,14 @@ export default function ProfileEdit() {
       if (r?.phone) set('zalo_phone')(r.phone);
     } catch (e) { toast('Chưa cho phép chia sẻ số điện thoại', 'error'); }
   }
-  async function save(submit: boolean) {
-    const r = await run(() => api('profile.save', { profile: p, criteria: crit, submit }), submit ? 'Đã gửi hồ sơ cho CLB duyệt' : 'Đã lưu');
-    if (r) { await refresh(); if (submit) navigate('/', { replace: true }); else reload(); }
+  async function save() {
+    const r = await run(() => api<any>('profile.save', { profile: p, criteria: crit }), 'Đã lưu hồ sơ');
+    if (r) { await refresh(); reload(); }
   }
 
   if (loading) return <Screen title="Hồ sơ của tôi"><Loading /></Screen>;
   if (error) return <Screen title="Hồ sơ của tôi"><ErrorBox text={error} onRetry={reload} /></Screen>;
-  const status = data?.profile?.review_status || 'draft';
+  const status = account?.profile_status || data?.profile?.review_status || 'draft';
   const photoAt = (pos: number) => photos.find(x => x.position === pos);
 
   return (
@@ -98,8 +96,7 @@ export default function ProfileEdit() {
         <span className="muted">Trạng thái</span><span className="spacer" />
         <span className={'badge ' + (status === 'approved' ? 'ok' : status === 'pending' ? 'warn' : status === 'rejected' ? 'danger' : 'gray')}>{STATUS_LABEL[status]}</span>
       </div>
-      {status === 'rejected' && data?.profile?.reject_reason && <div className="alert danger">CLB đề nghị sửa: {data.profile.reject_reason}</div>}
-      {status === 'approved' && <div className="alert info">Đổi tên hiển thị, ngày sinh, giới tính hoặc ảnh sẽ cần CLB duyệt lại.</div>}
+      {status !== 'approved' && <div className="alert info">Tự cập nhật thông tin và ảnh. Hồ sơ được sử dụng ngay khi đủ thông tin bắt buộc.</div>}
       {(() => {
         const checks: [string, boolean][] = [
           ['Tên hiển thị', !!p.display_name], ['Giới tính', !!p.gender], ['Ngày sinh', !!p.birth_date],
@@ -113,7 +110,7 @@ export default function ProfileEdit() {
           <div className="card progress-card" style={{ marginBottom: 12 }}>
             <div className="row"><b>Hồ sơ hoàn thiện {Math.round(done / checks.length * 100)}%</b></div>
             <div className="bar"><i style={{ width: (done / checks.length * 100) + '%' }} /></div>
-            <div className="small">Còn thiếu: {missing.join(', ')}. Đủ các mục này mới gửi duyệt được.</div>
+            <div className="small">Còn thiếu: {missing.join(', ')}. Bổ sung các mục còn thiếu để hoàn thiện hồ sơ.</div>
           </div>
         );
       })()}
@@ -238,8 +235,7 @@ export default function ProfileEdit() {
       )}
 
       <div className="btn-row sticky-actions">
-        <Btn kind="secondary" busy={busy} onClick={() => save(false)}>Lưu</Btn>
-        {status !== 'approved' && status !== 'pending' && <Btn busy={busy} onClick={() => save(true)}>Gửi duyệt</Btn>}
+        <Btn busy={busy || uploading > 0} onClick={save}>Lưu hồ sơ</Btn>
       </div>
     </Screen>
   );

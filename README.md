@@ -1,6 +1,6 @@
 # Bot Zalo CLB Kết nối
 
-Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm quen hiện có khoảng 2.000 hội viên, hướng tới 5.000. Hội viên tạo hồ sơ, xem gợi ý theo tiêu chí hai chiều, gửi lời mời có ảnh mờ và mở hồ sơ đầy đủ khi hai bên đồng ý. Ban quản trị duyệt hồ sơ, quản lý gói và xử lý vi phạm. Thông báo gửi cho hội viên qua Zalo Bot của CLB.
+Zalo Mini App cho CLB Kết nối, một câu lạc bộ giới thiệu làm quen hiện có khoảng 2.000 hội viên, hướng tới 5.000. Hội viên tạo hồ sơ, xem gợi ý theo tiêu chí hai chiều, gửi lời mời có ảnh mờ và mở hồ sơ đầy đủ khi hai bên đồng ý. Hội viên tự cập nhật hồ sơ; đủ thông tin và ảnh chính thì hoàn thiện ngay. Ban quản trị quản lý gói và xử lý vi phạm. Thông báo gửi cho hội viên qua Zalo Bot của CLB.
 
 > Trạng thái: đã có mã nguồn V1 đầy đủ (Apps Script, Worker, Mini App). Chờ App ID Mini App để đẩy lên Zalo. Xem [DEPLOY.md](DEPLOY.md).
 

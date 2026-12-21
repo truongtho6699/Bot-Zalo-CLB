@@ -27,7 +27,6 @@ export default function AdminHome() {
     );
   }
   const items = [
-    { to: '/admin/review', icon: 'zi-user-check', t: 'Duyệt hồ sơ', d: 'Hồ sơ mới hoặc vừa sửa', n: sum?.review },
     { to: '/admin/leads', icon: 'zi-add-user', t: 'Khách đăng ký', d: 'Liên hệ, tư vấn, kích hoạt hội viên', n: sum?.leads },
     { to: '/admin/members', icon: 'zi-members', t: 'Hội viên', d: 'Tra cứu, gia hạn, cộng lượt, khóa' },
     { to: '/admin/events', icon: 'zi-calendar', t: 'Sự kiện', d: 'Tạo, mở đăng ký, điểm danh, ảnh' },

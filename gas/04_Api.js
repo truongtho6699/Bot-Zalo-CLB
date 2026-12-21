@@ -47,8 +47,6 @@ const ROUTES = {
   'event.cancel': { fn: apiEventCancel_, auth: 'active', write: true, queue: true },
 
   'admin.summary': { fn: apiAdminSummary_, auth: 'staff' },
-  'admin.review.list': { fn: apiAdminReviewList_, auth: 'staff' },
-  'admin.review.decide': { fn: apiAdminReviewDecide_, auth: 'staff', write: true },
   'admin.lead.list': { fn: apiAdminLeadList_, auth: 'staff' },
   'admin.lead.update': { fn: apiAdminLeadUpdate_, auth: 'staff', write: true },
   'admin.member.search': { fn: apiAdminMemberSearch_, auth: 'staff' },

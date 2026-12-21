@@ -23,7 +23,7 @@ function Welcome() {
         <img className="hero-logo" src={logo} alt="" />
         <div className="h1">Chào mừng đến {meta?.club_name || 'Góc Kết Nối Yêu Thương'}</div>
         <div className="muted" style={{ marginTop: 6 }}>
-          Nơi kết nối những người nghiêm túc tìm hiểu để tiến tới hôn nhân. Hồ sơ được CLB xác minh, ảnh được làm mờ để bảo vệ bạn.
+          Nơi kết nối những người nghiêm túc tìm hiểu để tiến tới hôn nhân. Hội viên tự cung cấp thông tin, ảnh có thể được làm mờ để bảo vệ quyền riêng tư.
         </div>
       </div>
       <div className="stack" style={{ marginTop: 16 }}>
@@ -54,7 +54,7 @@ function Welcome() {
       <div className="h2">Cách CLB hoạt động</div>
       <div className="card stack">
         <div>1. Đăng ký, CLB liên hệ tư vấn và kích hoạt gói hội viên.</div>
-        <div>2. Hoàn thiện hồ sơ, CLB duyệt trong 24 giờ.</div>
+        <div>2. Hoàn thiện thông tin và ảnh hồ sơ, không cần chờ duyệt.</div>
         <div>3. Xem gợi ý phù hợp, gửi lời mời kèm lời nhắn.</div>
         <div>4. Hai bên đồng ý thì mở hồ sơ đầy đủ và liên hệ Zalo.</div>
       </div>
@@ -80,9 +80,8 @@ function MemberHome() {
       <Screen title="Gợi ý" back={false} nav>
         <div className="card stack">
           <div className="row"><b>Hồ sơ của bạn</b><span className="spacer" /><span className={'badge ' + (ps === 'pending' ? 'warn' : ps === 'rejected' ? 'danger' : 'gray')}>{STATUS_LABEL[ps]}</span></div>
-          {ps === 'pending' && <div className="muted">CLB đang duyệt hồ sơ, thường trong 24 giờ. Bạn sẽ nhận thông báo khi xong.</div>}
-          {ps !== 'pending' && <div className="muted">Hoàn thiện hồ sơ và ảnh chính để CLB duyệt, sau đó bạn sẽ thấy gợi ý phù hợp.</div>}
-          <Btn onClick={() => navigate('/profile/edit')}>{ps === 'pending' ? 'Xem lại hồ sơ' : 'Hoàn thiện hồ sơ'}</Btn>
+          <div className="muted">Hoàn thiện thông tin và ảnh chính. Hồ sơ đủ thông tin được sử dụng ngay sau khi lưu.</div>
+          <Btn onClick={() => navigate('/profile/edit')}>Hoàn thiện hồ sơ</Btn>
         </div>
       </Screen>
     );
@@ -106,7 +105,7 @@ function Discover() {
   const [draft, setDraft] = useState<Filters>({});
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
-  // Gợi ý: người hợp tiêu chí, CLB tính mỗi đêm. Tìm kiếm: mọi hồ sơ đã duyệt, lọc tự do.
+  // Gợi ý: người hợp tiêu chí, CLB tính mỗi đêm. Tìm kiếm: mọi hồ sơ hoàn thiện, lọc tự do.
   const [mode, setMode] = useState<'suggest' | 'search'>('suggest');
   const [kw, setKw] = useState('');
   const { data, loading, error, reload } = useLoad(() => api<{ items: Card[]; total: number; page: number; quota: any; limit_reached?: boolean }>('match.list', { filters, page, mode }), [filters, page, mode],
@@ -144,7 +143,7 @@ function Discover() {
             action={mode === 'suggest' ? 'Tìm với bộ lọc này' : 'Xóa bộ lọc'} onAction={() => { if (mode === 'suggest') switchMode('search'); else { setFilters({}); setDraft({}); setKw(''); setPage(1); } }} />
         : mode === 'suggest'
           ? <Empty text="Chưa có gợi ý đủ hợp tiêu chí của bạn. CLB cập nhật gợi ý mỗi đêm; trong lúc chờ, bạn có thể tự tìm trong toàn bộ hội viên." action="Tìm kiếm tự do" onAction={() => switchMode('search')} />
-          : <Empty text="Chưa có hội viên nào đã duyệt hồ sơ. Bạn quay lại sau nhé." />)}
+          : <Empty text="Chưa có hội viên nào hoàn thiện hồ sơ. Bạn quay lại sau nhé." />)}
       <div className="grid2">
         {items.map(c => <ProfileCard key={c.member_code} card={c} onClick={() => navigate('/card/' + c.member_code, { state: { card: c } })} />)}
       </div>
