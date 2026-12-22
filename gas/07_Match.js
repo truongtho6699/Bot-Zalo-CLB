@@ -198,8 +198,9 @@ function computeSuggestions_(code, pool, neighbors) {
   const threshold = cfgNum_('match_threshold');
   let items = [];
   if (me) {
+    const sb = sandboxSet_();
     pool.forEach(o => {
-      if (o.member_code === me.member_code) return;
+      if (o.member_code === me.member_code || !sameSide_(me.member_code, o.member_code, sb)) return;
       const s = pairScore_(me, o, neighbors);
       if (s !== null && s >= threshold) items.push([o.member_code, s]);
     });
@@ -301,8 +302,10 @@ function apiMatchList_(ctx, data) {
   const members = {};
   rows_('Members').forEach(m => { members[String(m.member_code)] = m; });
 
+  const sb = sandboxSet_();
   items = items.filter(([code]) => {
     const p = profiles[code], m = members[code];
+    if (!sameSide_(ctx.code, code, sb)) return false;
     if (!p || !m || p.review_status !== 'approved' || !isActiveMember_(m) || exclude[code]) return false;
     const q = quotaOf_(m);
     if (q.connections_left <= 0 || q.received_today >= cfgNum_('invites_received_per_day')) return false;
@@ -335,8 +338,9 @@ function searchPool_(code, f) {
   const mine = profileOf_(code) || {};
   const seeking = f.gender ? [f.gender] : parseJson_(mine.seeking_genders, []);
   const out = [];
+  const sb = sandboxSet_();
   pool.forEach(o => {
-    if (o.member_code === String(code)) return;
+    if (o.member_code === String(code) || !sameSide_(code, o.member_code, sb)) return;
     if (seeking.length && seeking.indexOf(o.gender) < 0) return;
     const s = me ? pairScore_(me, o, neighbors) : null;
     out.push([o.member_code, s === null ? 0 : s, String(o.updated_at || '')]);

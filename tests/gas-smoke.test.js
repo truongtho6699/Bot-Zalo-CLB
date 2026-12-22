@@ -119,7 +119,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, jobDrainQueue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, jobDrainQueue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE, seedReviewData };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
@@ -381,6 +381,34 @@ step('Tài khoản kiểm duyệt trong auto_approve_members: hồ sơ được 
   ok('consent.accept', {}, t);
   G.setCfg_('auto_approve_members', '4, ' + rv.member_code);
   assert.strictEqual(fillProfile(t, 'male', 'female', 'Kiểm duyệt', '1990-01-01').profile.review_status, 'approved');
+  G.setCfg_('auto_approve_members', '');
+});
+step('Khu dữ liệu mẫu cho kiểm duyệt: tách khỏi hội viên thật, hồ sơ mẫu tự đồng ý lời mời', () => {
+  const rv = ok('admin.member.create', { full_name: 'Kiểm duyệt nam', phone: '0900000010', gender: 'male', package_code: 'G6' }, owner);
+  const t = ok('auth.login', { user_id: '1000000078' }).session_token;
+  ok('auth.activate', { code: rv.activation_code }, t); ok('consent.accept', {}, t);
+  const rcode = String(rv.member_code);
+  G.setCfg_('auto_approve_members', rcode);
+  fillProfile(t, 'male', 'female', 'Kiểm duyệt nam', '1990-01-01');
+  resetRun(); assert(/hồ sơ mẫu/.test(G.seedReviewData({ male: rcode })));
+  resetRun(); assert.strictEqual(G.seedReviewData({ male: rcode }), 'Đã có dữ liệu mẫu');
+  const demo = new Set(G.rows_('Members').filter(m => String(m.zalo_id).indexOf('demo-') === 0).map(m => String(m.member_code)));
+  assert.strictEqual(demo.size, 12);
+  const sug = ok('match.list', { mode: 'suggest', page: 1, filters: {} }, t).items.map(c => String(c.member_code));
+  const srch = ok('match.list', { mode: 'search', page: 1, filters: {} }, t).items.map(c => String(c.member_code));
+  assert(srch.length >= 3 && srch.every(c => demo.has(c)), 'Kiểm duyệt chỉ thấy hồ sơ mẫu: ' + srch);
+  assert(sug.every(c => demo.has(c)));
+  const real = ok('match.list', { mode: 'search', page: 1, filters: { gender: 'female' } }, a).items.map(c => String(c.member_code));
+  assert(!real.some(c => demo.has(c) || c === rcode), 'Hội viên thật không thấy khu mẫu');
+  const inv = ok('invite.list', {}, t);
+  assert.strictEqual(inv.received.filter(i => i.status === 'pending').length, 2);
+  assert.strictEqual(ok('conn.list', {}, t).items.length, 1);
+  const r = ok('invite.send', { to: srch[0], message: 'Chào bạn' }, t);
+  assert.strictEqual(r.status, 'accepted');
+  assert.strictEqual(err('invite.send', { to: codeA }, t), 'VALIDATION');
+  const evR = ok('event.list', {}, t), evA = ok('event.list', {}, a);
+  assert(evR.upcoming.some(e => /sự kiện mẫu/.test(e.title)) && evR.past.some(e => /sự kiện mẫu/.test(e.title)));
+  assert(!evA.upcoming.concat(evA.past).some(e => /sự kiện mẫu/.test(e.title)), 'Hội viên thật không thấy sự kiện mẫu');
   G.setCfg_('auto_approve_members', '');
 });
 step('Zalo báo người dùng rút đồng ý: xóa hồ sơ hội viên và đăng ký khách', () => {

@@ -65,6 +65,7 @@ function apiInviteSend_(ctx, data) {
   if (!to || to === ctx.code) throw apiError_('VALIDATION', 'Người nhận không hợp lệ');
   const target = memberByCode_(to), tp = profileOf_(to);
   if (!target || !tp || tp.review_status !== 'approved' || !isActiveMember_(target)) throw apiError_('VALIDATION', 'Hồ sơ này hiện không nhận lời mời');
+  if (!sameSide_(ctx.code, to)) throw apiError_('VALIDATION', 'Hồ sơ này hiện không nhận lời mời');
 
   const myQ = quotaOf_(ctx.member), theirQ = quotaOf_(target);
   if (myQ.connections_left <= 0) throw apiError_('CONNECTION_LIMIT', LIMIT_MSG);
@@ -92,6 +93,8 @@ function apiInviteSend_(ctx, data) {
     inv_id: newId_('I'), from_code: ctx.code, to_code: to, message: message, status: 'pending',
     expires_at: addDaysIso_(cfgNum_('invite_ttl_days')),
   });
+  // Hồ sơ mẫu (khu kiểm duyệt) tự đồng ý ngay để người kiểm duyệt thử được bước kết nối
+  if (isDemoMember_(target)) return acceptInvitation_(inv, { code: to, member: target });
   queueNotify_(to, 'invite_new', { from: ctx.code });
   return { inv_id: inv.inv_id, remaining_today: myQ.invites_left - 1 };
 }

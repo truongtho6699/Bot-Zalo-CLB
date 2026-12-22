@@ -24,7 +24,8 @@ function eventOut_(ev, viewerCode, withDetail) {
 function apiEventList_(ctx) {
   const member = ctx.member && isActiveMember_(ctx.member);
   const staff = STAFF_ROLES.indexOf(ctx.role) >= 0;
-  const all = rows_('Events').filter(e => e.status !== 'draft' || staff);
+  const sb = sandboxSet_();
+  const all = rows_('Events').filter(e => (e.status !== 'draft' || staff) && eventVisibleTo_(e, ctx.code, sb));
   const upcoming = (member || staff) ? all.filter(e => eventPhase_(e) === 'upcoming' && e.status !== 'cancelled')
     .sort((a, b) => String(a.start_at).localeCompare(b.start_at)).map(e => eventOut_(e, ctx.code, false)) : [];
   const past = all.filter(e => eventPhase_(e) === 'past' && e.status !== 'cancelled' && e.status !== 'draft')
@@ -34,7 +35,7 @@ function apiEventList_(ctx) {
 
 function apiEventGet_(ctx, data) {
   const ev = byKey_('Events', 'event_id', data.event_id);
-  if (!ev || ev.status === 'draft' && STAFF_ROLES.indexOf(ctx.role) < 0) throw apiError_('VALIDATION', 'Không tìm thấy sự kiện');
+  if (!ev || ev.status === 'draft' && STAFF_ROLES.indexOf(ctx.role) < 0 || !eventVisibleTo_(ev, ctx.code)) throw apiError_('VALIDATION', 'Không tìm thấy sự kiện');
   const member = ctx.member && isActiveMember_(ctx.member);
   if (eventPhase_(ev) === 'upcoming' && !member && STAFF_ROLES.indexOf(ctx.role) < 0) throw apiError_('FORBIDDEN', 'Sự kiện sắp tới chỉ dành cho hội viên');
   return eventOut_(ev, ctx.code, true);
@@ -42,7 +43,7 @@ function apiEventGet_(ctx, data) {
 
 function apiEventRegister_(ctx, data) {
   const ev = byKey_('Events', 'event_id', data.event_id);
-  if (!ev || ev.status !== 'open') throw apiError_('VALIDATION', 'Sự kiện không mở đăng ký');
+  if (!ev || ev.status !== 'open' || !eventVisibleTo_(ev, ctx.code)) throw apiError_('VALIDATION', 'Sự kiện không mở đăng ký');
   if (eventPhase_(ev) === 'past' || (ev.register_deadline && isPast_(ev.register_deadline))) throw apiError_('VALIDATION', 'Đã hết hạn đăng ký');
   const cap = Number(ev.capacity) || 0;
   if (cap && regsOf_(ev.event_id).length >= cap) throw apiError_('VALIDATION', 'Sự kiện đã đủ chỗ');
