@@ -178,7 +178,7 @@ function neighborsMap_() {
   return map;
 }
 
-/** Danh sách hồ sơ đủ điều kiện xuất hiện trong gợi ý (đã duyệt, còn hạn, chưa khóa). */
+/** Danh sách hồ sơ đủ điều kiện xuất hiện trong gợi ý (hoàn thiện, còn hạn, chưa khóa). */
 function eligibleProfiles_() {
   const members = {};
   rows_('Members').forEach(m => { members[String(m.member_code)] = m; });
@@ -248,7 +248,7 @@ function saveSuggestions_(results) {
   invalidate_('Suggestions');
 }
 
-/** Tính và ghi gợi ý cho một người (hồ sơ vừa duyệt, vừa sửa tiêu chí). */
+/** Tính và ghi gợi ý cho một người (hồ sơ vừa hoàn thiện, vừa sửa tiêu chí). */
 function recomputeFor_(code, pool, neighbors) {
   pool = pool || eligibleProfiles_();
   neighbors = neighbors || neighborsMap_();
@@ -283,14 +283,14 @@ function cardOf_(p, score, viewerProfile) {
 /** match.list: thẻ gợi ý, 20 thẻ/trang, lọc theo giới tính, tuổi, tỉnh, xã, thông tin khác. */
 function apiMatchList_(ctx, data) {
   const me = profileOf_(ctx.code);
-  if (!me || me.review_status !== 'approved') throw apiError_('PROFILE_NOT_APPROVED', 'Hồ sơ của bạn chưa được duyệt');
+  if (!me || me.review_status !== 'approved') throw apiError_('PROFILE_NOT_APPROVED', 'Hồ sơ của bạn chưa hoàn thiện');
   const quota = quotaOf_(ctx.member);
   if (quota.connections_left <= 0) return { items: [], total: 0, quota: quota, limit_reached: true };
 
   const f = data.filters || {};
   let items;
   if (data.mode === 'search') {
-    // Tìm kiếm tự do: mọi hồ sơ đã duyệt, không cần đạt ngưỡng điểm gợi ý; người hợp tiêu chí hơn đứng trước
+    // Tìm kiếm tự do: mọi hồ sơ hoàn thiện, không cần đạt ngưỡng điểm gợi ý; người hợp tiêu chí hơn đứng trước
     items = searchPool_(ctx.code, f);
   } else {
     const row = byKey_('Suggestions', 'member_code', ctx.code);

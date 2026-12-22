@@ -59,8 +59,8 @@ function apiPhotoUpload_(ctx, data) {
   } else {
     insert_('Photos', { photo_id: newId_('P'), member_code: ctx.code, position: pos, original_file_id: orig, blur_file_id: blur, blur_light_file_id: light });
   }
-  markProfileForReview_(ctx.code);
-  return { photos: photosOf_(ctx.code).map(photoOut_) };
+  const profileStatus = refreshProfileCompletion_(ctx.code);
+  return { photos: photosOf_(ctx.code).map(photoOut_), profile_status: profileStatus };
 }
 
 function apiPhotoDelete_(ctx, data) {
@@ -82,11 +82,6 @@ function apiPhotoReorder_(ctx, data) {
   const byPos = {}; list.forEach(p => { byPos[p.position] = p; });
   order.forEach((oldPos, i) => { if (byPos[oldPos]) update_('Photos', byPos[oldPos], { position: i + 2 }); });
   return { photos: photosOf_(ctx.code).map(photoOut_) };
-}
-
-function markProfileForReview_(code) {
-  const p = profileOf_(code);
-  if (p && p.review_status === 'approved') update_('Profiles', p, { review_status: 'pending', reject_reason: '' });
 }
 
 /** Người xem có được xem ảnh gốc của target không. */

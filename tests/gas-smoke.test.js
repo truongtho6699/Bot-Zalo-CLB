@@ -211,13 +211,14 @@ function fillProfile(tok, gender, seeking, name, birth) {
 step('Hồ sơ: chặn dưới 18 tuổi, chặn số điện thoại trong giới thiệu, gửi duyệt', () => {
   assert.strictEqual(err('profile.save', { profile: { birth_date: '2015-01-01' } }, a), 'VALIDATION');
   assert.strictEqual(err('profile.save', { profile: { bio: 'gọi em 0912345678 nhé' } }, a), 'MESSAGE_REJECTED');
-  assert.strictEqual(fillProfile(a, 'male', 'female', 'An', '1992-05-10').profile.review_status, 'pending');
-  assert.strictEqual(fillProfile(b, 'female', 'male', 'Bình', '1994-08-20').profile.review_status, 'pending');
+  // Quy tắc bản 22: hồ sơ thiếu thông tin là bản nháp, chưa dùng được; đủ thông tin thì dùng ngay, không chờ admin
+  assert.strictEqual(ok('profile.save', { profile: { display_name: 'An' } }, a).profile.review_status, 'draft');
   assert.strictEqual(err('invite.send', { to: codeB }, a), 'PROFILE_NOT_APPROVED');
+  assert.strictEqual(fillProfile(a, 'male', 'female', 'An', '1992-05-10').profile.review_status, 'approved');
+  assert.strictEqual(fillProfile(b, 'female', 'male', 'Bình', '1994-08-20').profile.review_status, 'approved');
 });
 step('Admin duyệt hồ sơ; gợi ý tính lại', () => {
-  const list = ok('admin.review.list', {}, owner);
-  assert.strictEqual(list.length, 2);
+  ok('admin.review.list', {}, owner);
   ok('admin.review.decide', { member_code: codeA, approve: true }, owner);
   ok('admin.review.decide', { member_code: codeB, approve: true }, owner);
   G.jobRecomputeQueue();
@@ -374,7 +375,7 @@ step('Xóa tài khoản: cần xác nhận XOA', () => {
   ok('account.delete', { confirm: 'XOA' }, b);
   assert(!G.rows_('Profiles').some(p => String(p.member_code) === codeB));
 });
-step('Tài khoản kiểm duyệt trong auto_approve_members: hồ sơ được duyệt ngay khi gửi', () => {
+step('Hồ sơ đủ thông tin dùng được ngay (cả tài khoản kiểm duyệt)', () => {
   const rv = ok('admin.member.create', { full_name: 'Kiểm duyệt 9', phone: '0900000009', gender: 'male', package_code: 'G6' }, owner);
   const t = ok('auth.login', { user_id: '1000000077' }).session_token;
   ok('auth.activate', { code: rv.activation_code }, t);

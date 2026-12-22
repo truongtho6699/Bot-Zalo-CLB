@@ -61,7 +61,7 @@ const LIMIT_MSG = 'Bạn đã hết lượt kết nối, vui lòng liên hệ Ad
 function apiInviteSend_(ctx, data) {
   const to = String(data.to || '');
   const me = profileOf_(ctx.code);
-  if (!me || me.review_status !== 'approved') throw apiError_('PROFILE_NOT_APPROVED', 'Hồ sơ của bạn chưa được duyệt');
+  if (!me || me.review_status !== 'approved') throw apiError_('PROFILE_NOT_APPROVED', 'Hồ sơ của bạn chưa hoàn thiện');
   if (!to || to === ctx.code) throw apiError_('VALIDATION', 'Người nhận không hợp lệ');
   const target = memberByCode_(to), tp = profileOf_(to);
   if (!target || !tp || tp.review_status !== 'approved' || !isActiveMember_(target)) throw apiError_('VALIDATION', 'Hồ sơ này hiện không nhận lời mời');

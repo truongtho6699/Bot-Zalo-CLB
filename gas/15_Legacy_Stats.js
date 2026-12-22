@@ -60,7 +60,7 @@ function jobBuildStats() {
   write('Tổng quan', ['Chỉ số', 'Giá trị'], [
     ['Cập nhật', nowIso_()], ['Hội viên còn hạn', active.length], ['Sắp hết hạn trong 30 ngày', soon.length],
     ['Khách đăng ký mới (chưa xử lý)', filter_('Leads', l => l.status === 'new').length],
-    ['Hồ sơ chờ duyệt', filter_('Profiles', p => p.review_status === 'pending').length],
+    ['Hồ sơ chưa hoàn thiện', filter_('Profiles', p => p.review_status !== 'approved').length],
     ['Cặp đang kết nối', filter_('Connections', c => c.status === 'active').length],
     ['Lời mời đang chờ', filter_('Invitations', i => i.status === 'pending').length],
     ['Báo cáo vi phạm chưa xử lý', filter_('Reports', r => r.status === 'open').length],
