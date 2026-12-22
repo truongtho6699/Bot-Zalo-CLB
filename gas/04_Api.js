@@ -89,7 +89,7 @@ function doPost(e) {
     const data = req.data || {};
     let result;
     if (route.write && route.nolock) {
-      result = route.fn(ctx, data, req.token);
+      result = runRoute_(req.action, route, ctx, data, req.token);
       SpreadsheetApp.flush(); sharedTouchAll_();
     } else if (route.write) {
       const lock = LockService.getScriptLock();
@@ -99,9 +99,9 @@ function doPost(e) {
         if (canQueue) return jsonOut_({ ok: true, data: enqueueWrite_(req.action, ctx, data) });
         throw apiError_('SERVER_BUSY', 'Hệ thống đang bận, vui lòng thử lại');
       }
-      try { result = route.fn(ctx, data, req.token); } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
+      try { result = runRoute_(req.action, route, ctx, data, req.token); } finally { SpreadsheetApp.flush(); sharedTouchAll_(); lock.releaseLock(); }
     } else {
-      result = route.fn(ctx, data, req.token);
+      result = runRoute_(req.action, route, ctx, data, req.token);
     }
     return jsonOut_({ ok: true, data: result === undefined ? null : result });
   } catch (err) {
@@ -131,7 +131,7 @@ function checkAuth_(route, ctx) {
     case 'admin': if (ADMIN_ROLES.indexOf(ctx.role) < 0) throw apiError_('FORBIDDEN', 'Chỉ admin'); break;
     case 'owner': if (ctx.role !== ROLE.OWNER) throw apiError_('FORBIDDEN', 'Chỉ admin chính'); break;
   }
-  if (['staff', 'admin', 'owner'].indexOf(route.auth) >= 0 && !ctx.elevated) throw apiError_('PIN_REQUIRED', 'Nhập PIN quản trị để tiếp tục');
+  if (['staff', 'admin', 'owner'].indexOf(route.auth) >= 0 && !ctx.elevated && !isReviewer_(ctx)) throw apiError_('PIN_REQUIRED', 'Nhập PIN quản trị để tiếp tục');
   if (route.terms && m && !hasCurrentTerms_(m.member_code)) throw apiError_('CONSENT_REQUIRED', 'Vui lòng đồng ý điều khoản trước');
   return ctx;
 }

@@ -87,7 +87,7 @@ function apiPhotoReorder_(ctx, data) {
 /** Người xem có được xem ảnh gốc của target không. */
 function canSeeOriginal_(ctx, target) {
   if (String(target) === ctx.code) return true;
-  if (STAFF_ROLES.indexOf(ctx.role) >= 0) return true;
+  if (STAFF_ROLES.indexOf(ctx.role) >= 0 && (!isReviewer_(ctx) || inSandbox_(target))) return true;
   if (activeConnection_(ctx.code, target)) return true;
   const p = profileOf_(target);
   return !!(p && p.photo_visibility === 'public' && p.review_status === 'approved' && isActiveMember_(ctx.member) && !isBlocked_(ctx.code, target));

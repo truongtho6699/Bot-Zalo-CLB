@@ -42,6 +42,8 @@ function memberByCode_(code) { return byKey_('Members', 'member_code', code); }
 function roleOf_(member, zaloId) {
   if (zaloId && cfg_('owner_zalo_id') && String(zaloId) === cfg_('owner_zalo_id')) return ROLE.OWNER;
   if (!member) return ROLE.GUEST;
+  // Tài khoản kiểm duyệt Zalo: hiện như quản trị viên để xem đủ chức năng, nhưng chỉ thao tác trên dữ liệu mẫu (18_Review)
+  if ((member.role || ROLE.MEMBER) === ROLE.MEMBER && reviewCodes_()[String(member.member_code)]) return ROLE.ADMIN;
   return member.role || ROLE.MEMBER;
 }
 
@@ -107,7 +109,7 @@ function accountInfo_(zaloId, zaloName, elevated) {
   const m = memberByZalo_(zaloId);
   const role = roleOf_(m, zaloId);
   const info = { zalo_id: zaloId, name: zaloName || (m && m.full_name) || '', role: role, member_code: m ? String(m.member_code) : '' };
-  if (STAFF_ROLES.indexOf(role) >= 0) { info.elevated = !pinRequired_() || !!elevated; info.pin_set = hasPin_(zaloId); }
+  if (STAFF_ROLES.indexOf(role) >= 0) { info.elevated = !pinRequired_() || !!elevated || !!(m && reviewCodes_()[String(m.member_code)]); info.pin_set = hasPin_(zaloId); }
   if (m) {
     const p = byKey_('Profiles', 'member_code', m.member_code);
     const termsOk = !!find_('Consents', r => String(r.member_code) === String(m.member_code) && r.doc_type === 'terms' && String(r.version) === cfg_('terms_version'));

@@ -18,7 +18,7 @@ function apiConnList_(ctx) {
 /** Hồ sơ đầy đủ: chỉ khi hai bên đang kết nối (hoặc CTV/admin). Có link mở chat Zalo. */
 function apiConnProfile_(ctx, data) {
   const other = String(data.member_code || '');
-  const staff = STAFF_ROLES.indexOf(ctx.role) >= 0;
+  const staff = STAFF_ROLES.indexOf(ctx.role) >= 0 && (!isReviewer_(ctx) || inSandbox_(other));
   if (!staff && !activeConnection_(ctx.code, other)) throw apiError_('NOT_CONNECTED', 'Hai bạn chưa kết nối');
   const p = profileOf_(other);
   if (!p) throw apiError_('VALIDATION', 'Không tìm thấy hồ sơ');

@@ -81,8 +81,9 @@ function apiAdminEventSave_(ctx, data) {
     fields.recap_photo_ids = JSON.stringify(ids.slice(-10));
   }
   if (ev) update_('Events', ev, fields);
-  else ev = insert_('Events', Object.assign({ event_id: newId_('E'), status: 'draft', created_by: ctx.code || ctx.zaloId }, fields));
-  if (ev.status === 'open' && !wasOpen) {
+  else ev = insert_('Events', Object.assign({ event_id: newId_('E'), status: 'draft', created_by: isReviewer_(ctx) ? 'demo' : (ctx.code || ctx.zaloId) }, fields));
+  // Sự kiện do tài khoản kiểm duyệt tạo là sự kiện mẫu: không báo cho hội viên thật
+  if (ev.status === 'open' && !wasOpen && !isReviewer_(ctx)) {
     const payload = { title: ev.title, when: whenText_(ev), location: ev.location };
     rows_('NotifyChannels').filter(c => c.status === 'active').forEach(c => {
       const m = memberByCode_(c.member_code);

@@ -27,9 +27,59 @@ function sandboxSet_() {
 function inSandbox_(code, set) { return !!(set || sandboxSet_())[String(code)]; }
 function sameSide_(a, b, set) { set = set || sandboxSet_(); return !!set[String(a)] === !!set[String(b)]; }
 
-/** Sự kiện mẫu chỉ hiện với khu mẫu; sự kiện thật hiện với mọi người. */
+/** Khu mẫu chỉ thấy sự kiện mẫu; hội viên thật chỉ thấy sự kiện thật. */
 function eventVisibleTo_(ev, code, set) {
-  return String(ev.created_by) !== 'demo' || inSandbox_(code, set);
+  return (String(ev.created_by) === 'demo') === inSandbox_(code, set);
+}
+
+/** Tài khoản kiểm duyệt (mã trong auto_approve_members) đang đăng nhập. */
+function isReviewer_(ctx) { return !!(ctx && ctx.code && reviewCodes_()[String(ctx.code)]); }
+
+/**
+ * Chạy một lệnh API. Với tài khoản kiểm duyệt, mọi lệnh admin.* chỉ được thao tác và chỉ thấy dữ liệu khu mẫu.
+ */
+function runRoute_(action, route, ctx, data, token) {
+  if (action.indexOf('admin.') !== 0 || !isReviewer_(ctx)) return route.fn(ctx, data, token);
+  const sb = sandboxSet_();
+  const deny = () => { throw apiError_('FORBIDDEN', 'Tài khoản kiểm duyệt chỉ thao tác được trên dữ liệu mẫu'); };
+  const demoLead = id => { const l = byKey_('Leads', 'lead_id', id); return !!l && String(l.zalo_id).indexOf(DEMO_PREFIX) === 0; };
+  const demoEvent = id => { const e = byKey_('Events', 'event_id', id); return !!e && String(e.created_by) === 'demo'; };
+  if (action === 'admin.role.set') deny();
+  // Không cho khóa, gỡ liên kết chính các tài khoản kiểm duyệt (tránh tự chặn nhau khi đang xét duyệt)
+  if (['admin.member.lock', 'admin.member.unlink'].indexOf(action) >= 0 && reviewCodes_()[String(data.member_code)]) deny();
+  if (data.member_code !== undefined && data.member_code !== '' && !sb[String(data.member_code)]) deny();
+  if (data.lead_id && !demoLead(data.lead_id)) deny();
+  if (data.event_id && !demoEvent(data.event_id)) deny();
+  if (data.report_id) { const r = byKey_('Reports', 'report_id', data.report_id); if (!r || !sb[String(r.target_code)]) deny(); }
+  if (data.photo_id) { const ph = byKey_('Photos', 'photo_id', data.photo_id); if (!ph || !sb[String(ph.member_code)]) deny(); }
+
+  let out = route.fn(ctx, data, token);
+  const inSb = x => sb[String(x.member_code)];
+  switch (action) {
+    case 'admin.review.list': case 'admin.member.search': out = out.filter(inSb); break;
+    case 'admin.lead.list': out = out.filter(l => demoLead(l.lead_id)); break;
+    case 'admin.report.list': out = out.filter(r => sb[String(r.target_code)] || sb[String(r.reporter_code)]); break;
+    case 'admin.photo.blurQueue': { const items = out.items.filter(inSb); out = { total: items.length, items: items }; break; }
+    case 'admin.summary':
+      out = {
+        review: filter_('Profiles', p => p.review_status === 'pending' && sb[String(p.member_code)]).length,
+        leads: filter_('Leads', l => l.status === 'new' && String(l.zalo_id).indexOf(DEMO_PREFIX) === 0).length,
+        reports: filter_('Reports', r => r.status === 'open' && sb[String(r.target_code)]).length,
+        blur: 0, stats_url: '',
+      };
+      break;
+    case 'admin.event.save': {
+      const ev = byKey_('Events', 'event_id', out.event_id);
+      if (ev && String(ev.created_by) !== 'demo') update_('Events', ev, { created_by: 'demo' });
+      break;
+    }
+    case 'admin.member.create': {
+      const m = memberByCode_(out.member_code);
+      if (m && !m.zalo_id) update_('Members', m, { zalo_id: DEMO_PREFIX + 'new-' + m.member_code });
+      break;
+    }
+  }
+  return out;
 }
 
 /**
@@ -110,6 +160,13 @@ function seedReviewData(reviewers) {
       connect(codes.male[0], r, 'Chào em, rất vui được làm quen.');
     }
 
+    // Khách đăng ký mẫu cho trang Quản trị
+    [['Phạm Thu Trang', 'female', 'P08', 'Muốn tìm người chín chắn, cùng quê Thanh Hóa.'],
+     ['Nguyễn Văn Hải', 'male', 'P09', 'Đi làm xa, muốn CLB giới thiệu người hiền lành.'],
+     ['Lê Thị Hoa', 'female', 'P19', 'Đã ly hôn, có một bé, mong gặp người thật lòng.']].forEach((x, i) =>
+      insert_('Leads', { lead_id: newId_('L'), zalo_id: DEMO_PREFIX + 'lead-' + (i + 1), phone: '', full_name: x[0] + ' (khách mẫu)', gender: x[1],
+        province_code: x[2], need: x[3], package_interest: 'G6', photo_file_id: '', status: 'new', assignee: '', note: '', created_at: now, updated_at: now }));
+
     // Sự kiện mẫu: một sắp tới (mở đăng ký), một đã diễn ra
     const day = n => { const d = new Date(Date.now() + n * 864e5); d.setHours(9, 0, 0, 0); return Utilities.formatDate(d, 'Asia/Ho_Chi_Minh', "yyyy-MM-dd'T'HH:mm:ss"); };
     const evUp = insert_('Events', { event_id: newId_('E'), title: 'Cà phê làm quen cuối tuần (sự kiện mẫu)',
@@ -124,9 +181,22 @@ function seedReviewData(reviewers) {
       insert_('EventRegistrations', { event_id: evUp.event_id, member_code: c, status: 'registered', registered_at: now, updated_at: now }));
 
     SpreadsheetApp.flush();
-    ['Members', 'Profiles', 'Criteria', 'Consents', 'Invitations', 'Connections', 'Events', 'EventRegistrations'].forEach(t => sharedTouch_(t));
+    ['Members', 'Profiles', 'Criteria', 'Consents', 'Invitations', 'Connections', 'Events', 'EventRegistrations', 'Leads'].forEach(t => sharedTouch_(t));
     jobRecomputeSuggestions();
     log_('setup', 'seed_review', '', JSON.stringify(codes));
     return 'Đã tạo ' + (codes.female.length + codes.male.length) + ' hồ sơ mẫu';
   } finally { lock.releaseLock(); }
+}
+
+/** Bổ sung khách đăng ký mẫu khi dữ liệu mẫu đã được tạo trước đó (chạy từ trình soạn thảo). */
+function seedReviewLeads() {
+  if (find_('Leads', l => String(l.zalo_id).indexOf(DEMO_PREFIX) === 0)) return 'Đã có khách mẫu';
+  const now = nowIso_();
+  [['Phạm Thu Trang', 'female', 'P08', 'Muốn tìm người chín chắn, cùng quê Thanh Hóa.'],
+   ['Nguyễn Văn Hải', 'male', 'P09', 'Đi làm xa, muốn CLB giới thiệu người hiền lành.'],
+   ['Lê Thị Hoa', 'female', 'P19', 'Đã ly hôn, có một bé, mong gặp người thật lòng.']].forEach((x, i) =>
+    insert_('Leads', { lead_id: newId_('L'), zalo_id: DEMO_PREFIX + 'lead-' + (i + 1), phone: '', full_name: x[0] + ' (khách mẫu)', gender: x[1],
+      province_code: x[2], need: x[3], package_interest: 'G6', photo_file_id: '', status: 'new', assignee: '', note: '', created_at: now, updated_at: now }));
+  SpreadsheetApp.flush(); sharedTouch_('Leads');
+  return 'Đã tạo 3 khách mẫu';
 }

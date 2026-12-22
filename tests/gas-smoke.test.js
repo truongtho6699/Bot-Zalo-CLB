@@ -410,6 +410,26 @@ step('Khu dữ liệu mẫu cho kiểm duyệt: tách khỏi hội viên thật,
   const evR = ok('event.list', {}, t), evA = ok('event.list', {}, a);
   assert(evR.upcoming.some(e => /sự kiện mẫu/.test(e.title)) && evR.past.some(e => /sự kiện mẫu/.test(e.title)));
   assert(!evA.upcoming.concat(evA.past).some(e => /sự kiện mẫu/.test(e.title)), 'Hội viên thật không thấy sự kiện mẫu');
+  // Tài khoản kiểm duyệt vào được Quản trị nhưng chỉ thấy và thao tác trên dữ liệu mẫu
+  const me = ok('auth.me', {}, t);
+  assert.strictEqual(me.role, 'admin');
+  const sum = ok('admin.summary', {}, t);
+  assert.strictEqual(sum.stats_url, '');
+  const ms = ok('admin.member.search', { q: '' }, t).map(m => String(m.member_code));
+  assert(ms.length >= 12 && ms.every(c => demo.has(c) || c === rcode), 'Chỉ thấy hội viên mẫu: ' + ms);
+  assert.strictEqual(err('admin.member.get', { member_code: codeA }, t), 'FORBIDDEN');
+  assert(ok('admin.member.get', { member_code: srch[1] }, t).member);
+  const leads = ok('admin.lead.list', {}, t);
+  assert(leads.length === 3 && leads.every(l => /khách mẫu/.test(l.full_name)), 'Chỉ thấy khách mẫu');
+  assert.strictEqual(err('conn.profile', { member_code: codeA }, t), 'NOT_CONNECTED');
+  assert.strictEqual(err('admin.role.set', { member_code: srch[1], role: 'admin' }, t), 'FORBIDDEN');
+  const before = G.rows_('Notifications').length;
+  const ev = ok('admin.event.save', { title: 'Sự kiện thử của kiểm duyệt', start_at: '2027-02-01T09:00:00', location: 'Thanh Hóa', status: 'open' }, t);
+  assert.strictEqual(G.rows_('Notifications').length, before, 'Không báo sự kiện mẫu cho hội viên thật');
+  assert(!ok('event.list', {}, a).upcoming.some(e => e.event_id === ev.event_id), 'Hội viên thật không thấy sự kiện kiểm duyệt tạo');
+  assert(ok('event.list', {}, t).upcoming.some(e => e.event_id === ev.event_id));
+  const realSum = ok('admin.summary', {}, owner);
+  assert(realSum.stats_url !== undefined);
   G.setCfg_('auto_approve_members', '');
 });
 step('Zalo báo người dùng rút đồng ý: xóa hồ sơ hội viên và đăng ký khách', () => {
