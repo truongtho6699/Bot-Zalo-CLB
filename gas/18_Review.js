@@ -200,3 +200,46 @@ function seedReviewLeads() {
   SpreadsheetApp.flush(); sharedTouch_('Leads');
   return 'Đã tạo 3 khách mẫu';
 }
+
+/**
+ * Bổ sung lời mời, kết nối mẫu và lượt kết nối cho tài khoản kiểm duyệt (chạy từ trình soạn thảo).
+ * codes: mã hội viên kiểm duyệt, VD ['4', '5']. Mỗi tài khoản có ít nhất 2 lời mời đang chờ, 1 kết nối, 10 lượt kết nối cộng thêm.
+ */
+function seedReviewerSocial(codes) {
+  codes = (codes || Object.keys(reviewCodes_())).map(String);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Đang bận, thử lại');
+  const done = [];
+  try {
+    const now = nowIso_(), ttl = addDaysIso_(cfgNum_('invite_ttl_days'));
+    const demos = rows_('Members').filter(isDemoMember_).filter(m => profileOf_(m.member_code));
+    codes.forEach(code => {
+      const m = memberByCode_(code);
+      if (!m) return;
+      const p = profileOf_(code);
+      const seek = parseJson_(p && p.seeking_genders, [m.gender === 'male' ? 'female' : 'male']);
+      const linked = c => !!find_('Invitations', i => (String(i.from_code) === code && String(i.to_code) === c) || (String(i.to_code) === code && String(i.from_code) === c));
+      const pool = demos.filter(d => seek.indexOf(profileOf_(d.member_code).gender) >= 0 && !linked(String(d.member_code)));
+      const pending = filter_('Invitations', i => String(i.to_code) === code && i.status === 'pending').length;
+      const conns = filter_('Connections', c => c.status === 'active' && (String(c.code_a) === code || String(c.code_b) === code)).length;
+      const msgs = ['Chào bạn, mình thấy hồ sơ hợp ý, muốn làm quen ạ.', 'Chào bạn, mình cùng ở Thanh Hóa, kết bạn nhé.', 'Rất vui được làm quen với bạn.'];
+      let k = 0;
+      for (let n = pending; n < 2 && k < pool.length; n++, k++)
+        insert_('Invitations', { inv_id: newId_('I'), from_code: String(pool[k].member_code), to_code: code, message: msgs[n % 3], status: 'pending',
+          created_at: now, responded_at: '', expires_at: ttl });
+      if (!conns && k < pool.length) {
+        const from = String(pool[k++].member_code);
+        const inv = insert_('Invitations', { inv_id: newId_('I'), from_code: from, to_code: code, message: msgs[2], status: 'accepted',
+          created_at: now, responded_at: now, expires_at: ttl });
+        insert_('Connections', { conn_id: newId_('C'), code_a: from, code_b: code, inv_id: inv.inv_id, status: 'active', created_at: now });
+      }
+      if ((Number(m.bonus_connections) || 0) < 10) update_('Members', m, { bonus_connections: 10 });
+      done.push(code);
+    });
+    SpreadsheetApp.flush();
+    ['Members', 'Invitations', 'Connections'].forEach(t => sharedTouch_(t));
+    codes.forEach(c => queueRecompute_(c));
+    jobRecomputeQueue();
+    return 'Đã bổ sung cho ' + done.join(', ');
+  } finally { lock.releaseLock(); }
+}

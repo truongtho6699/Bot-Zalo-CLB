@@ -25,7 +25,7 @@ export default function Terms() {
         <b style={{ fontSize: 15 }}>Điều khoản sử dụng và Chính sách quyền riêng tư của Mini App Góc Kết Nối Yêu Thương</b>
         <div className="small">Đơn vị vận hành: Hộ kinh doanh Kết Nối Yêu Thương ({club}, Zalo OA “Góc Kết Nối Yêu Thương”). Phiên bản {meta?.terms_version}. Liên hệ: mục Tôi › Liên hệ CLB qua Zalo.</div>
         <b style={{ marginTop: 8 }}>Điều khoản sử dụng</b>
-        <div>• Thông tin hồ sơ phải đúng sự thật; CLB có quyền từ chối hoặc khóa hồ sơ sai lệch.</div>
+        <div>• Bạn tự đăng thông tin và ảnh, tự chịu trách nhiệm về tính đúng sự thật; CLB có quyền ẩn hoặc khóa hồ sơ sai lệch, vi phạm.</div>
         <div>• Không chia sẻ số điện thoại, đường link hoặc tài khoản mạng xã hội trong lời nhắn trước khi kết nối.</div>
         <div>• Không chụp, lưu hay phát tán ảnh và thông tin của hội viên khác. Ảnh gốc có dấu mã người xem.</div>
         <div>• Không đòi hỏi tiền, quà hoặc lợi ích từ hội viên khác. Báo ngay cho CLB nếu gặp trường hợp này.</div>

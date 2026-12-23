@@ -20,7 +20,6 @@ import Me from './pages/Me';
 import Account from './pages/Account';
 import Notify from './pages/Notify';
 import AdminHome from './pages/admin/AdminHome';
-import AdminReview from './pages/admin/AdminReview';
 import AdminLeads from './pages/admin/AdminLeads';
 import AdminMembers from './pages/admin/AdminMembers';
 import AdminMember from './pages/admin/AdminMember';
@@ -92,7 +91,6 @@ function Gate() {
         <Route path="/account" element={<Account />} />
         <Route path="/notify" element={<Notify />} />
         <Route path="/admin" element={<AdminHome />} />
-        <Route path="/admin/review" element={<AdminReview />} />
         <Route path="/admin/leads" element={<AdminLeads />} />
         <Route path="/admin/members" element={<AdminMembers />} />
         <Route path="/admin/member/:code" element={<AdminMember />} />

@@ -28,7 +28,7 @@ export function timeLeft(iso?: string) {
 }
 export const GENDER_LABEL: Record<string, string> = { male: 'Nam', female: 'Nữ' };
 export const STATUS_LABEL: Record<string, string> = {
-  draft: 'Bản nháp', pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Cần sửa', none: 'Chưa có hồ sơ',
+  draft: 'Chưa hoàn thiện', pending: 'Chưa hoàn thiện', approved: 'Đã hoàn thiện', rejected: 'Chưa hoàn thiện', none: 'Chưa có hồ sơ',
 };
 export const INVITE_STATUS: Record<string, string> = {
   pending: 'Đang chờ', accepted: 'Đã kết nối', declined: 'Đã từ chối', expired: 'Hết hạn', cancelled: 'Đã hủy',

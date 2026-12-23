@@ -83,7 +83,7 @@ export default function ProfileEdit() {
     } catch (e) { toast('Chưa cho phép chia sẻ số điện thoại', 'error'); }
   }
   async function save(submit: boolean) {
-    const r = await run(() => api('profile.save', { profile: p, criteria: crit, submit }), submit ? 'Đã gửi hồ sơ cho CLB duyệt' : 'Đã lưu');
+    const r = await run(() => api('profile.save', { profile: p, criteria: crit, submit }), submit ? 'Hồ sơ đã hoàn thiện, bạn có thể xem gợi ý' : 'Đã lưu');
     if (r) { await refresh(); if (submit) navigate('/', { replace: true }); else reload(); }
   }
 
@@ -96,10 +96,9 @@ export default function ProfileEdit() {
     <Screen title="Hồ sơ của tôi">
       <div className="row" style={{ marginBottom: 10 }}>
         <span className="muted">Trạng thái</span><span className="spacer" />
-        <span className={'badge ' + (status === 'approved' ? 'ok' : status === 'pending' ? 'warn' : status === 'rejected' ? 'danger' : 'gray')}>{STATUS_LABEL[status]}</span>
+        <span className={'badge ' + (status === 'approved' ? 'ok' : 'gray')}>{STATUS_LABEL[status]}</span>
       </div>
-      {status === 'rejected' && data?.profile?.reject_reason && <div className="alert danger">CLB đề nghị sửa: {data.profile.reject_reason}</div>}
-      {status === 'approved' && <div className="alert info">Đổi tên hiển thị, ngày sinh, giới tính hoặc ảnh sẽ cần CLB duyệt lại.</div>}
+      {status === 'approved' && <div className="alert info">Hồ sơ đang hiện trong gợi ý. Bạn tự sửa thông tin và ảnh bất cứ lúc nào, không cần chờ duyệt.</div>}
       {(() => {
         const checks: [string, boolean][] = [
           ['Tên hiển thị', !!p.display_name], ['Giới tính', !!p.gender], ['Ngày sinh', !!p.birth_date],
@@ -113,7 +112,7 @@ export default function ProfileEdit() {
           <div className="card progress-card" style={{ marginBottom: 12 }}>
             <div className="row"><b>Hồ sơ hoàn thiện {Math.round(done / checks.length * 100)}%</b></div>
             <div className="bar"><i style={{ width: (done / checks.length * 100) + '%' }} /></div>
-            <div className="small">Còn thiếu: {missing.join(', ')}. Đủ các mục này mới gửi duyệt được.</div>
+            <div className="small">Còn thiếu: {missing.join(', ')}. Đủ các mục này là hồ sơ hiện trong gợi ý ngay.</div>
           </div>
         );
       })()}
@@ -239,7 +238,7 @@ export default function ProfileEdit() {
 
       <div className="btn-row sticky-actions">
         <Btn kind="secondary" busy={busy} onClick={() => save(false)}>Lưu</Btn>
-        {status !== 'approved' && status !== 'pending' && <Btn busy={busy} onClick={() => save(true)}>Gửi duyệt</Btn>}
+        {status !== 'approved' && <Btn busy={busy} onClick={() => save(true)}>Hoàn tất hồ sơ</Btn>}
       </div>
     </Screen>
   );

@@ -48,7 +48,7 @@ export default function Notify() {
       {error && !data && <ErrorBox text={error} onRetry={reload} />}
       <div className="card stack">
         <div className="row"><b className="grow">Trạng thái</b><span className={'badge ' + (active ? 'ok' : 'gray')}>{active ? 'Đang bật' : 'Chưa bật'}</span></div>
-        <div className="muted">Bot của {meta?.club_name || 'CLB'} nhắn bạn khi có lời mời mới, khi được chấp nhận, hồ sơ được duyệt, gói sắp hết hạn và sự kiện mới. Gửi “TẮT” cho bot để dừng bất kỳ lúc nào.</div>
+        <div className="muted">Bot của {meta?.club_name || 'CLB'} nhắn bạn khi có lời mời mới, khi được chấp nhận, gói sắp hết hạn và sự kiện mới. Gửi “TẮT” cho bot để dừng bất kỳ lúc nào.</div>
       </div>
       {!active && (
         <div className="card stack" style={{ marginTop: 14 }}>

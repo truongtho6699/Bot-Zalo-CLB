@@ -119,7 +119,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const gasDir = path.join(__dirname, '..', 'gas');
 const src = fs.readdirSync(gasDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(gasDir, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, jobDrainQueue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE, seedReviewData };', sandbox, { filename: 'gas-bundle.js' });
+vm.runInContext(src + '\n;this.__g = { doPost, update_, menuUpdateCatalogs, chiOf_, criterionMatch_, pairScore_, wardLabel_, menuSetup, jobRecomputeSuggestions, jobRecomputeQueue, jobSendNotifications, jobExpireInvitations, jobMemberships, jobEvents, jobCleanup, jobBuildStats, jobRecomputeContinue, jobDrainQueue, saveSuggestions_, installTriggers, setStaffPin_, apiAdminMemberCreate_, apiAdminMemberGrant_, setCfg_, rows_, invalidate_, ROLE, seedReviewData, seedReviewerSocial };', sandbox, { filename: 'gas-bundle.js' });
 const G = sandbox.__g;
 G.toast_ = () => {};
 
@@ -410,6 +410,11 @@ step('Khu dữ liệu mẫu cho kiểm duyệt: tách khỏi hội viên thật,
   const evR = ok('event.list', {}, t), evA = ok('event.list', {}, a);
   assert(evR.upcoming.some(e => /sự kiện mẫu/.test(e.title)) && evR.past.some(e => /sự kiện mẫu/.test(e.title)));
   assert(!evA.upcoming.concat(evA.past).some(e => /sự kiện mẫu/.test(e.title)), 'Hội viên thật không thấy sự kiện mẫu');
+  // Bổ sung cho tài khoản kiểm duyệt chưa có gì: 2 lời mời chờ, 1 kết nối, 10 lượt cộng thêm; chạy lại không trùng
+  resetRun(); G.seedReviewerSocial([rcode]); resetRun(); G.seedReviewerSocial([rcode]);
+  assert.strictEqual(ok('invite.list', {}, t).received.filter(i => i.status === 'pending').length, 2);
+  assert(ok('conn.list', {}, t).items.length >= 1);
+  assert.strictEqual(Number(G.rows_('Members').find(m => String(m.member_code) === rcode).bonus_connections), 10);
   // Tài khoản kiểm duyệt vào được Quản trị nhưng chỉ thấy và thao tác trên dữ liệu mẫu
   const me = ok('auth.me', {}, t);
   assert.strictEqual(me.role, 'admin');
